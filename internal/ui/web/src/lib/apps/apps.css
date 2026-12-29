@@ -1,0 +1,128 @@
+/* The look of an app's page, for visitors and in the editor alike. */
+.app-root {
+	/* Series colours that stay apart from each other (the first is the accent,
+	   caramel unless the app sets one, so no other orange follows it). */
+	--chart-1: var(--ring);
+	--chart-2: #b8457e;
+	--chart-3: #1f8fd1;
+	--chart-4: #6a55a8;
+	--chart-5: #4d6485;
+	--chart-6: #c79a1e;
+	--chart-7: #2f6db5;
+	--chart-8: #d98bb4;
+	background: var(--background);
+	color: var(--foreground);
+	font-family: var(--font-sans);
+}
+.dark .app-root:not(.light),
+.app-root.dark {
+	--chart-1: var(--ring);
+	--chart-2: #e07fb0;
+	--chart-3: #4fb3e8;
+	--chart-4: #9a86d6;
+	--chart-5: #8fa6c9;
+	--chart-6: #e3b93c;
+	--chart-7: #6f9be0;
+	--chart-8: #f0b3d0;
+}
+
+/* A block that draws its own box, or was set to "plain", has no card inside. */
+.app-block[data-plain] [data-slot='card'] {
+	background: transparent;
+	border: 0;
+	box-shadow: none;
+	padding-block: 0;
+}
+.app-block[data-plain] [data-slot='card'] > * {
+	padding-inline: 0;
+}
+/* The reverse: a card around blocks that normally have none. */
+.app-block[data-card] {
+	background: var(--card);
+	border: 1px solid var(--border);
+	border-radius: var(--radius-panel);
+	padding: 16px;
+}
+
+/* Text sizes. */
+.app-block[data-size='sm'] { font-size: 0.875rem; }
+.app-block[data-size='lg'] { font-size: 1.125rem; }
+.app-block[data-size='xl'] { font-size: 1.3rem; }
+.app-block[data-size='sm'] :is(h2, [data-slot='card-title'].app-figure) { font-size: 1.35rem; }
+.app-block[data-size='lg'] :is(h2, [data-slot='card-title'].app-figure) { font-size: 2.6rem; line-height: 1.08; }
+.app-block[data-size='xl'] :is(h2, [data-slot='card-title'].app-figure) { font-size: clamp(2.4rem, 5.2vw, 4rem); line-height: 1.04; }
+
+/* Alignment reaches the things that are not plain text. */
+.app-block[data-align='center'] :is(.app-row, [data-slot='card-header']) { justify-content: center; justify-items: center; }
+.app-block[data-align='right'] :is(.app-row, [data-slot='card-header']) { justify-content: flex-end; justify-items: end; }
+
+/* Vertical alignment: where the content sits inside the block's box. Most
+   blocks are a column (so it is the main axis); rows align across. */
+.app-block[data-valign='top'] { --app-valign: flex-start; }
+.app-block[data-valign='middle'] { --app-valign: center; }
+.app-block[data-valign='bottom'] { --app-valign: flex-end; }
+.app-block[data-valign] > .app-inner > :not(.app-row, img, video) {
+	display: flex;
+	flex-direction: column;
+	justify-content: var(--app-valign);
+}
+.app-block[data-valign] > .app-inner > .app-row { align-items: var(--app-valign); }
+
+/* Text weight. */
+.app-block[data-weight='normal'] { --app-weight: 400; }
+.app-block[data-weight='medium'] { --app-weight: 500; }
+.app-block[data-weight='bold'] { --app-weight: 700; }
+.app-block[data-weight],
+.app-block[data-weight] :is(h2, p, li, a, [data-slot='card-title'], [data-slot='button']) { font-weight: var(--app-weight); }
+
+/* A card that leads somewhere is pressed anywhere; the links of its text stay
+   links of their own. */
+.app-block .card-link::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.app-block [data-slot='card']:has(.card-link):hover { border-color: var(--ring); }
+.app-block [data-slot='card']:has(.card-link) .prose-app a { position: relative; z-index: 1; }
+
+/* Pictures and notes set apart in the texts of an app. */
+.prose-app img {
+	display: block;
+	max-width: 100%;
+	height: auto;
+	margin: 1em 0 1.4em;
+	border: 1px solid var(--border);
+	border-radius: var(--radius-panel);
+}
+.prose-app img[role='button'] { cursor: zoom-in; }
+.prose-app .md-note {
+	--note: var(--ring);
+	margin: 1em 0 1.4em;
+	padding: 0.8em 1em 0.8em 1.1em;
+	border-left: 3px solid var(--note);
+	border-radius: 0 var(--radius-panel) var(--radius-panel) 0;
+	background: color-mix(in srgb, var(--note) 9%, var(--background));
+}
+.prose-app .md-note[data-note='note'] { --note: var(--chart-3); }
+.prose-app .md-note[data-note='tip'] { --note: var(--ring); }
+.prose-app .md-note[data-note='warning'] { --note: var(--warning); }
+.prose-app .md-note[data-note='danger'] { --note: var(--destructive); }
+.prose-app .md-note .md-note-title { margin-bottom: 0.2em; font-weight: 600; }
+.prose-app .md-note > :last-child { margin-bottom: 0; }
+
+/* Code, coloured by highlight.js: the names stand out and the values stay in
+   the colour of the text, so a file reads as what it says. */
+.prose-app {
+	--code-name: #1a6da3;
+	--code-value: #9a4a12;
+	--code-other: #7a3e9d;
+}
+.dark .app-root:not(.light) .prose-app,
+.app-root.dark .prose-app {
+	--code-name: #7cc4f0;
+	--code-value: #f0b48a;
+	--code-other: #c9a6ee;
+}
+.prose-app :is(.hljs-attr, .hljs-attribute, .hljs-title, .hljs-property, .hljs-built_in, .hljs-name, .hljs-section) { color: var(--code-name); }
+.prose-app :is(.hljs-string, .hljs-regexp, .hljs-addition) { color: var(--code-value); }
+.prose-app [data-lang='yaml'] .hljs-string { color: inherit; }
+.prose-app :is(.hljs-keyword, .hljs-number, .hljs-literal, .hljs-variable, .hljs-template-variable, .hljs-type, .hljs-symbol, .hljs-selector-tag) { color: var(--code-other); }
+.prose-app :is(.hljs-comment, .hljs-quote, .hljs-meta) { color: var(--muted-foreground); font-style: italic; }
+.prose-app .hljs-bullet { color: var(--muted-foreground); }
+.prose-app .hljs-deletion { color: var(--destructive); }

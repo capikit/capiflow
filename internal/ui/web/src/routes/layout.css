@@ -1,0 +1,776 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+@import 'shadcn-svelte/tailwind.css';
+@import '@fontsource-variable/jetbrains-mono';
+@import '@fontsource-variable/ibm-plex-sans';
+@import '@xyflow/svelte/dist/base.css';
+
+/* .light forces the light theme on a part of the page (an app with its own
+   theme), even when the rest is dark. */
+@custom-variant dark (&:is(.dark *):not(.light *));
+@plugin '@tailwindcss/forms';
+
+/*
+ * Identity: a quiet graphite workbench. capiflow is the panel where a person
+ * and an AI wire up what runs on their own server, so the frame stays neutral
+ * (graphite greys, no blue cast) and lets the work stand out. One accent, the
+ * capybara's caramel, marks the main action of a screen (primary buttons,
+ * links, switches that are on) and nothing decorative. Labels are set in an
+ * engineering face (IBM Plex Sans). Wire colours tell the three layers apart:
+ *
+ *   automations  orange wire   workflows and their steps
+ *   data         rose wire     the user's tables
+ *   apps         violet wire   low-code screens
+ *
+ * Steps that work with containers and servers have a steel wire on the canvas.
+ *
+ * Sky blue is the indicator lamp: it marks what the AI is doing and nothing
+ * else. No green anywhere but "it worked". Dark is the default; light is the
+ * same bench by day.
+ */
+:root,
+.light {
+	color-scheme: light;
+	--font-ui: 'IBM Plex Sans Variable';
+	--font-head: 'IBM Plex Sans Variable';
+	--font-code: 'JetBrains Mono Variable';
+	--radius: 0.5rem;
+	--radius-panel: 0.625rem;
+	--background: #ffffff;
+	--foreground: #17181c;
+	--card: #ffffff;
+	--popover: #ffffff;
+	--primary: #ef8336; /* caramel */
+	--primary-foreground: #1f1206;
+	--secondary: #f1f2f4;
+	--muted: #f4f5f7;
+	--muted-foreground: #5b606b;
+	--accent: #eef0f3;
+	--destructive: #d23b30;
+	--border: #e6e8ec;
+	--input: #d6d9df;
+	--ring: #e07524;
+	--agent: #0a84c6; /* indicator lamp */
+	--agent-soft: rgb(10 132 198 / 12%);
+	--agent-foreground: #075a8a;
+	--success: #2f8a4c;
+	--warning: #b7791f;
+	--canvas: #f6f7f9;
+	--canvas-line: #e3e5e9;
+	--node-shadow: 0 1px 2px rgb(23 24 28 / 6%);
+	--brand-accent: #ef8336;
+	--layer-flow: #c8642a;
+	--layer-data: #b8457e;
+	--layer-apps: #6a55a8;
+	--cat-infra: #4d6485;
+}
+.dark {
+	color-scheme: dark;
+	--background: #17181c; /* graphite */
+	--foreground: #eceef2;
+	--card: #1c1d22;
+	--popover: #202127;
+	--primary: #f08a3c;
+	--primary-foreground: #1f1206;
+	--secondary: #24252c;
+	--muted: #202127;
+	--muted-foreground: #a0a4af;
+	--accent: #2a2c33;
+	--destructive: #f0645a;
+	--border: #2a2c33;
+	--input: #35373f;
+	--ring: #f08a3c;
+	--agent: #5cc3f5;
+	--agent-soft: rgb(92 195 245 / 12%);
+	--agent-foreground: #a3dcf9;
+	--success: #5cbf7a;
+	--warning: #e9a23b;
+	--canvas: #121316;
+	--canvas-line: #222329;
+	--node-shadow: 0 1px 0 rgb(0 0 0 / 40%);
+	--brand-accent: #f08a3c;
+	--layer-flow: #e58650;
+	--layer-data: #e07fb0;
+	--layer-apps: #9a86d6;
+	--cat-infra: #8fa6c9;
+}
+:root,
+.dark,
+.light {
+	/* The categories of steps wear the wire colour of the automations, but for
+	   the one of containers and servers (--cat-infra, above). */
+	--cat-trigger: var(--layer-flow);
+	--cat-logic: var(--layer-flow);
+	--cat-data: var(--layer-flow);
+	--cat-http: var(--layer-flow);
+	--cat-ai: var(--layer-flow);
+	--cat-communication: var(--layer-flow);
+}
+
+/* Repeated wherever the base colours can change (a forced theme, an app's
+   own colours), so these follow them. */
+:root,
+.dark,
+.light,
+.app-root {
+	--card-foreground: var(--foreground);
+	--popover-foreground: var(--foreground);
+	--secondary-foreground: var(--foreground);
+	--accent-foreground: var(--foreground);
+	--sidebar: var(--card);
+	--sidebar-foreground: var(--foreground);
+	--sidebar-primary: var(--primary);
+	--sidebar-primary-foreground: var(--primary-foreground);
+	--sidebar-accent: var(--accent);
+	--sidebar-accent-foreground: var(--foreground);
+	--sidebar-border: var(--border);
+	--sidebar-ring: var(--ring);
+}
+
+/* Series colours of charts (apps, usage): eight hues far enough apart to tell
+   lines, bars and slices apart, caramel first. No green: it means "it worked". */
+:root,
+.light {
+	--chart-1: #e07524;
+	--chart-2: #1f8fd1;
+	--chart-3: #cc4f86;
+	--chart-4: #7a5bd6;
+	--chart-5: #b8893a;
+	--chart-6: #5f7aa3;
+	--chart-7: #d9503f;
+	--chart-8: #a56fc4;
+}
+.dark {
+	--chart-1: #f08a3c;
+	--chart-2: #4fb3e8;
+	--chart-3: #e06c9f;
+	--chart-4: #9b7ee8;
+	--chart-5: #d9b36c;
+	--chart-6: #8fa6c9;
+	--chart-7: #f26d5b;
+	--chart-8: #c79be0;
+}
+
+@theme inline {
+	--font-sans: var(--font-ui), ui-sans-serif, system-ui, sans-serif;
+	--font-mono: var(--font-code), ui-monospace, monospace;
+	--font-display: var(--font-head), var(--font-ui), ui-sans-serif, sans-serif;
+	--color-layer-flow: var(--layer-flow);
+	--color-layer-data: var(--layer-data);
+	--color-layer-apps: var(--layer-apps);
+	--color-background: var(--background);
+	--color-foreground: var(--foreground);
+	--color-card: var(--card);
+	--color-card-foreground: var(--card-foreground);
+	--color-popover: var(--popover);
+	--color-popover-foreground: var(--popover-foreground);
+	--color-primary: var(--primary);
+	--color-primary-foreground: var(--primary-foreground);
+	--color-secondary: var(--secondary);
+	--color-secondary-foreground: var(--secondary-foreground);
+	--color-muted: var(--muted);
+	--color-muted-foreground: var(--muted-foreground);
+	--color-accent: var(--accent);
+	--color-accent-foreground: var(--accent-foreground);
+	--color-destructive: var(--destructive);
+	--color-border: var(--border);
+	--color-input: var(--input);
+	--color-ring: var(--ring);
+	--color-agent: var(--agent);
+	--color-agent-soft: var(--agent-soft);
+	--color-agent-foreground: var(--agent-foreground);
+	--color-success: var(--success);
+	--color-warning: var(--warning);
+	--color-canvas: var(--canvas);
+	--color-sidebar: var(--sidebar);
+	--color-sidebar-foreground: var(--sidebar-foreground);
+	--color-sidebar-primary: var(--sidebar-primary);
+	--color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+	--color-sidebar-accent: var(--sidebar-accent);
+	--color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+	--color-sidebar-border: var(--sidebar-border);
+	--color-sidebar-ring: var(--sidebar-ring);
+	--color-chart-1: var(--chart-1);
+	--color-chart-2: var(--chart-2);
+	--color-chart-3: var(--chart-3);
+	--color-chart-4: var(--chart-4);
+	--color-chart-5: var(--chart-5);
+	--color-chart-6: var(--chart-6);
+	--color-chart-7: var(--chart-7);
+	--color-chart-8: var(--chart-8);
+	--radius-sm: calc(var(--radius) - 4px);
+	--radius-md: calc(var(--radius) - 2px);
+	--radius-lg: var(--radius);
+	--radius-xl: var(--radius-panel);
+}
+
+@layer base {
+	* {
+		@apply border-border outline-ring/50;
+	}
+	html,
+	body {
+		@apply h-full bg-background text-foreground antialiased;
+	}
+	/* Behave like an app on phones: no page zoom (pinch or double tap), no
+	   rubber-band bounce, no grey flash on tap. The canvas zooms on its own. */
+	html {
+		-webkit-text-size-adjust: 100%;
+		text-size-adjust: 100%;
+		touch-action: pan-x pan-y;
+		-webkit-tap-highlight-color: transparent;
+	}
+	body {
+		overscroll-behavior: none;
+	}
+	/* Nothing may push the page sideways; wide content scrolls in its own box. */
+	html,
+	body {
+		overflow-x: clip;
+	}
+	/* iOS zooms into any field whose text is smaller than 16px. */
+	@media (pointer: coarse) {
+		input:not([type='checkbox'], [type='radio'], [type='range']),
+		textarea,
+		select,
+		.cm-content {
+			font-size: 16px !important;
+		}
+	}
+	:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+}
+
+/* ---- canvas ------------------------------------------------------------ */
+.svelte-flow {
+	touch-action: none;
+	--xy-background-color: var(--canvas);
+	--xy-edge-stroke: color-mix(in oklch, var(--muted-foreground) 45%, transparent);
+	--xy-edge-stroke-selected: var(--foreground);
+	--xy-edge-stroke-width: 1.5;
+	--xy-connectionline-stroke: var(--agent);
+	--xy-handle-background-color: var(--card);
+	--xy-handle-border-color: var(--muted-foreground);
+	--xy-selection-background-color: var(--agent-soft);
+	--xy-selection-border: 1px dashed var(--agent);
+	--xy-minimap-background-color: var(--card);
+	--xy-minimap-mask-background-color: color-mix(in oklch, var(--background) 70%, transparent);
+	--xy-controls-button-background-color: var(--card);
+	--xy-controls-button-background-color-hover: var(--accent);
+	--xy-controls-button-color: var(--foreground);
+	--xy-controls-button-border-color: var(--border);
+	--xy-attribution-background-color: transparent;
+}
+.svelte-flow__attribution {
+	display: none;
+}
+.svelte-flow__controls {
+	border-radius: var(--radius);
+	overflow: hidden;
+	border: 1px solid var(--border);
+	box-shadow: 0 1px 2px oklch(0 0 0 / 6%);
+}
+.svelte-flow__minimap {
+	border-radius: var(--radius);
+	border: 1px solid var(--border);
+	overflow: hidden;
+}
+.svelte-flow__edge.running path.svelte-flow__edge-path {
+	stroke: var(--success);
+	stroke-dasharray: 6 5;
+	animation: flow-dash 0.6s linear infinite;
+}
+.svelte-flow__edge.agent-new path.svelte-flow__edge-path {
+	stroke: var(--agent);
+}
+@keyframes flow-dash {
+	to {
+		stroke-dashoffset: -11;
+	}
+}
+
+/* The agent's touch: a node the AI just created or changed carries a halo in
+   the theme's AI colour that fades out — the one deliberate motion in the product. */
+@keyframes agent-touch {
+	0% {
+		box-shadow:
+			0 0 0 2px var(--agent),
+			0 0 0 10px var(--agent-soft);
+	}
+	100% {
+		box-shadow:
+			0 0 0 2px transparent,
+			0 0 0 22px transparent;
+	}
+}
+.agent-touch {
+	animation: agent-touch 2.4s ease-out 1;
+}
+@keyframes agent-breathe {
+	50% {
+		opacity: 0.45;
+	}
+}
+.agent-breathe {
+	animation: agent-breathe 1.6s ease-in-out infinite;
+}
+
+/* Movement: short, and always an answer to what the person did. The timings
+   are the same as in lib/motion.ts. */
+:root {
+	--motion-fast: 220ms;
+	--motion: 380ms;
+	--motion-ease: cubic-bezier(0.45, 0, 0.25, 1);
+}
+@layer base {
+	/* colours ease in on everything one can press or type in */
+	a,
+	button,
+	[role='button'],
+	[role='tab'],
+	[role='menuitem'],
+	[role='option'],
+	input,
+	textarea,
+	label,
+	tr {
+		transition:
+			color var(--motion-fast) ease,
+			background-color var(--motion-fast) ease,
+			border-color var(--motion-fast) ease,
+			box-shadow var(--motion-fast) ease,
+			opacity var(--motion-fast) ease;
+	}
+}
+/* content that takes the place of other content: a tab, a pane, a list */
+@keyframes appear {
+	from {
+		opacity: 0;
+	}
+}
+.appear,
+[data-slot='tabs-content'][data-state='active'] {
+	animation: appear 160ms ease-out both;
+}
+/* blocks that fold open and shut */
+@keyframes fold-down {
+	from {
+		height: 0;
+		opacity: 0;
+	}
+	to {
+		height: var(--bits-collapsible-content-height);
+	}
+}
+@keyframes fold-up {
+	from {
+		height: var(--bits-collapsible-content-height);
+	}
+	to {
+		height: 0;
+		opacity: 0;
+	}
+}
+[data-slot='collapsible-content'] {
+	overflow: hidden;
+}
+[data-slot='collapsible-content'][data-state='open'] {
+	animation: fold-down var(--motion) var(--motion-ease);
+}
+[data-slot='collapsible-content'][data-state='closed'] {
+	animation: fold-up var(--motion-fast) ease-in;
+}
+/* a side pane opened or closed by a button glides; dragged by hand it follows the hand */
+.pane-glide > [data-pane] {
+	transition: flex-grow var(--motion) var(--motion-ease);
+}
+/* one page gives way to the next in a short cross-fade */
+::view-transition-old(root),
+::view-transition-new(root) {
+	animation-duration: var(--motion-fast);
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		transition-duration: 0.01ms !important;
+	}
+	.appear,
+	[data-slot='tabs-content'],
+	[data-slot='collapsible-content'],
+	::view-transition-old(root),
+	::view-transition-new(root) {
+		animation: none !important;
+	}
+}
+
+@media (prefers-reduced-motion: reduce) {
+	.agent-touch,
+	.agent-breathe,
+	.svelte-flow__edge.running path.svelte-flow__edge-path {
+		animation: none;
+	}
+}
+
+.scrollbar-thin {
+	scrollbar-width: thin;
+}
+
+/* --- Code editor (CodeMirror) -------------------------------------------
+   Colours come from theme tokens, so the editor follows every theme in
+   light and dark mode. Token classes are lezer's classHighlighter. */
+.code-editor .cm-editor {
+	background: transparent;
+	color: var(--foreground);
+	font-family: var(--font-mono);
+}
+.code-editor .cm-editor.cm-focused {
+	outline: none;
+}
+.code-editor:focus-within {
+	border-color: var(--ring);
+	box-shadow: 0 0 0 3px color-mix(in oklch, var(--ring) 30%, transparent);
+}
+.code-editor .cm-scroller {
+	font-family: var(--font-mono);
+	line-height: 1.6;
+}
+.code-editor .cm-gutters {
+	background: color-mix(in oklch, var(--muted) 55%, transparent);
+	border-right: 1px solid var(--border);
+	color: var(--muted-foreground);
+}
+.code-editor .cm-activeLine {
+	background-color: color-mix(in oklch, var(--primary) 6%, transparent);
+}
+.code-editor .cm-activeLineGutter {
+	background: color-mix(in oklch, var(--primary) 10%, transparent);
+	color: var(--foreground);
+}
+.code-editor .cm-cursor {
+	border-left-color: var(--primary);
+}
+.code-editor .cm-selectionBackground,
+.code-editor .cm-editor.cm-focused .cm-selectionBackground,
+.code-editor .cm-content ::selection {
+	background: color-mix(in oklch, var(--primary) 22%, transparent) !important;
+}
+.code-editor .cm-selectionMatch {
+	background: color-mix(in oklch, var(--warning) 22%, transparent);
+}
+.code-editor .cm-matchingBracket {
+	background: color-mix(in oklch, var(--primary) 18%, transparent);
+	outline: 1px solid color-mix(in oklch, var(--primary) 45%, transparent);
+}
+.code-editor .cm-placeholder {
+	color: var(--muted-foreground);
+}
+.code-editor .cm-tooltip {
+	background: var(--popover);
+	color: var(--popover-foreground);
+	border: 1px solid var(--border);
+	border-radius: calc(var(--radius) - 2px);
+	box-shadow: var(--node-shadow);
+	overflow: hidden;
+}
+.code-editor .cm-tooltip-autocomplete > ul > li[aria-selected] {
+	background: var(--accent);
+	color: var(--accent-foreground);
+}
+.code-editor .cm-completionDetail {
+	color: var(--muted-foreground);
+	font-style: normal;
+	margin-left: 0.75em;
+}
+.code-editor .cm-panels {
+	background: var(--muted);
+	color: var(--foreground);
+	border-color: var(--border);
+}
+.code-editor .cm-panels input,
+.code-editor .cm-panels button {
+	font: inherit;
+	color: inherit;
+}
+/* The find bar and the go-to-line box, dressed like the rest of the panel. */
+.code-editor .cm-panels-top {
+	border-bottom: 1px solid var(--border);
+}
+.code-editor .cm-search,
+.code-editor .cm-gotoLine {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.375rem;
+	padding: 0.5rem 2rem 0.5rem 0.625rem;
+	font-family: var(--font-sans);
+	font-size: 12px;
+}
+.code-editor .cm-search br {
+	flex-basis: 100%;
+	height: 0;
+}
+.code-editor .cm-panels .cm-textfield {
+	margin: 0;
+	height: 1.75rem;
+	min-width: 11rem;
+	padding: 0 0.5rem;
+	border: 1px solid var(--input);
+	border-radius: calc(var(--radius) - 4px);
+	background: var(--background);
+	font-family: var(--font-mono);
+	font-size: 12px;
+}
+.code-editor .cm-panels .cm-textfield:focus {
+	outline: none;
+	border-color: var(--ring);
+	box-shadow: 0 0 0 2px color-mix(in oklch, var(--ring) 30%, transparent);
+}
+.code-editor .cm-panels .cm-button {
+	margin: 0;
+	height: 1.75rem;
+	padding: 0 0.625rem;
+	border: 1px solid var(--border);
+	border-radius: calc(var(--radius) - 4px);
+	background: var(--background);
+	background-image: none;
+	cursor: pointer;
+}
+.code-editor .cm-panels .cm-button:hover {
+	background: var(--accent);
+	color: var(--accent-foreground);
+}
+.code-editor .cm-search label {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25rem;
+	margin: 0 0.25rem;
+	color: var(--muted-foreground);
+}
+.code-editor .cm-search input[type='checkbox'] {
+	accent-color: var(--primary);
+}
+.code-editor .cm-panels button[name='close'] {
+	position: absolute;
+	top: 0.375rem;
+	right: 0.5rem;
+	width: 1.5rem;
+	height: 1.5rem;
+	border-radius: calc(var(--radius) - 4px);
+	font-size: 16px;
+	line-height: 1;
+	color: var(--muted-foreground);
+	cursor: pointer;
+}
+.code-editor .cm-panels button[name='close']:hover {
+	background: var(--accent);
+	color: var(--accent-foreground);
+}
+.code-editor .cm-searchMatch {
+	background: color-mix(in oklch, var(--warning) 28%, transparent);
+	outline: 1px solid color-mix(in oklch, var(--warning) 55%, transparent);
+}
+.code-editor .cm-searchMatch-selected {
+	background: color-mix(in oklch, var(--primary) 35%, transparent);
+	outline-color: var(--primary);
+}
+/* Indentation guides: one thin line per level, drawn behind the text. */
+.code-editor .cm-line.cm-guides {
+	background-image: repeating-linear-gradient(
+		to right,
+		color-mix(in oklch, var(--foreground) 14%, transparent) 0 1px,
+		transparent 1px var(--guide-unit)
+	);
+	background-size: calc(var(--guides) * var(--guide-unit)) 100%;
+	background-position: 6px 0;
+	background-repeat: no-repeat;
+}
+.code-editor .cm-highlightSpace {
+	background-image: radial-gradient(circle at 50% 55%, color-mix(in oklch, var(--foreground) 30%, transparent) 20%, transparent 5%);
+}
+.code-editor .cm-highlightTab {
+	opacity: 0.45;
+}
+.code-editor .cm-trailingSpace {
+	background-color: color-mix(in oklch, var(--destructive) 22%, transparent);
+}
+.code-editor .cm-lintRange-warning {
+	background-image: none;
+	text-decoration: underline wavy var(--warning);
+	text-underline-offset: 3px;
+}
+.code-editor .cm-minimap-gutter {
+	background: color-mix(in srgb, var(--muted) 40%, var(--background));
+	border-left: 1px solid var(--border);
+}
+/* A code field in a form has its own frame; the editor inside goes without. */
+.code-field .code-editor:focus-within {
+	box-shadow: none;
+}
+.code-editor .cm-lintRange-error {
+	background-image: none;
+	text-decoration: underline wavy var(--destructive);
+	text-underline-offset: 3px;
+}
+.code-editor .cm-diagnostic {
+	border-left-color: var(--destructive);
+	font-family: var(--font-sans);
+}
+.code-editor .cm-gutter-lint {
+	width: 0.9em;
+}
+.code-editor .cm-foldPlaceholder {
+	background: var(--muted);
+	border-color: var(--border);
+	color: var(--muted-foreground);
+}
+.code-editor .tok-keyword,
+.code-editor .tok-operatorKeyword {
+	color: var(--cat-logic);
+	font-weight: 500;
+}
+.code-editor .tok-string,
+.code-editor .tok-string2 {
+	color: var(--cat-data);
+}
+.code-editor .tok-number,
+.code-editor .tok-bool,
+.code-editor .tok-atom {
+	color: var(--cat-trigger);
+}
+.code-editor .tok-comment {
+	color: var(--muted-foreground);
+	font-style: italic;
+}
+.code-editor .tok-variableName.tok-definition,
+.code-editor .tok-propertyName.tok-definition {
+	color: var(--cat-http);
+}
+.code-editor .tok-typeName,
+.code-editor .tok-className {
+	color: var(--cat-infra);
+}
+.code-editor .tok-propertyName {
+	color: var(--foreground);
+}
+.code-editor .tok-punctuation,
+.code-editor .tok-operator {
+	color: var(--muted-foreground);
+}
+.code-editor .tok-invalid {
+	color: var(--destructive);
+}
+
+/* ---- assistant messages (AgentPanel, StreamingText) ------------------- */
+.prose-agent {
+	overflow-wrap: anywhere;
+}
+.prose-agent > :first-child { margin-top: 0; }
+.prose-agent > :last-child { margin-bottom: 0; }
+.prose-agent p { margin: 0 0 0.6em; }
+.prose-agent ul, .prose-agent ol { margin: 0.25em 0 0.7em; padding-left: 1.35em; }
+.prose-agent ul { list-style: disc; }
+.prose-agent ul ul { list-style: circle; }
+.prose-agent ol { list-style: decimal; }
+.prose-agent li { margin: 0.2em 0; }
+.prose-agent li > ul, .prose-agent li > ol { margin: 0.2em 0; }
+.prose-agent li > p { margin: 0; }
+.prose-agent li:has(> .md-check) { list-style: none; margin-left: -1.25em; }
+.prose-agent .md-check {
+	display: inline-grid; place-items: center; width: 1em; height: 1em; margin-right: 0.45em; vertical-align: -0.12em;
+	border: 1.5px solid var(--muted-foreground); border-radius: 3px;
+}
+.prose-agent .md-checked { background: var(--primary); border-color: var(--primary); }
+.prose-agent .md-checked::after {
+	content: ''; width: 0.3em; height: 0.55em; margin-top: -0.1em;
+	border: solid var(--primary-foreground); border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+}
+.prose-agent h1, .prose-agent h2, .prose-agent h3, .prose-agent h4, .prose-agent h5, .prose-agent h6 {
+	font-weight: 600; line-height: 1.3; margin: 1em 0 0.4em; text-wrap: balance;
+}
+.prose-agent h1 { font-size: 1.3em; }
+.prose-agent h2 { font-size: 1.18em; }
+.prose-agent h3 { font-size: 1.07em; }
+.prose-agent h4, .prose-agent h5, .prose-agent h6 { font-size: 1em; }
+.prose-agent strong { font-weight: 600; }
+.prose-agent del { opacity: 0.7; }
+.prose-agent hr { border: 0; border-top: 1px solid var(--border); margin: 0.9em 0; }
+.prose-agent blockquote {
+	margin: 0.4em 0 0.7em; padding: 0.1em 0 0.1em 0.8em; border-left: 3px solid var(--border); color: var(--muted-foreground);
+}
+/* Code is for typing too: -- must not be drawn as one long dash. */
+.prose-agent code { font-variant-ligatures: none; font-family: var(--font-mono); font-size: 0.86em; background: var(--muted); padding: 0.12em 0.35em; border-radius: 4px; }
+.prose-agent .md-whole { white-space: nowrap; }
+.prose-agent .md-code { margin: 0.5em 0 0.8em; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; background: var(--muted); }
+.prose-agent .md-code-head {
+	display: flex; align-items: center; justify-content: space-between; gap: 0.5em;
+	padding: 0.25em 0.4em 0.25em 0.8em; border-bottom: 1px solid var(--border);
+	font-size: 11.5px; color: var(--muted-foreground);
+}
+.prose-agent .md-code-head button { padding: 0.15em 0.55em; border-radius: 5px; }
+.prose-agent .md-code-head button:hover { background: var(--accent); color: var(--foreground); }
+.prose-agent pre { max-width: 100%; padding: 0.7em 0.9em; overflow-x: auto; margin: 0; }
+.prose-agent pre code { background: none; padding: 0; font-size: 12px; line-height: 1.55; overflow-wrap: normal; white-space: pre; }
+.prose-agent pre[data-wrap] code { overflow-wrap: anywhere; white-space: pre-wrap; }
+.prose-agent .md-table { max-width: 100%; overflow-x: auto; margin: 0.5em 0 0.8em; border: 1px solid var(--border); border-radius: 8px; }
+.prose-agent table { width: 100%; border-collapse: collapse; font-size: 0.92em; }
+.prose-agent th, .prose-agent td { padding: 0.4em 0.7em; text-align: left; overflow-wrap: normal; border-bottom: 1px solid var(--border); }
+.prose-agent tr:last-child td { border-bottom: 0; }
+.prose-agent th { background: var(--muted); font-weight: 600; white-space: nowrap; }
+.prose-agent a { text-decoration: underline; text-underline-offset: 2px; }
+
+/* Message actions (copy, edit, try again) show when the pointer is over the
+   message or the keyboard is in it; on a touch screen, where nothing hovers,
+   they are always there. */
+.msg-actions { opacity: 0; transition: opacity 0.12s; }
+.group\/msg:hover .msg-actions, .group\/msg:focus-within .msg-actions { opacity: 1; }
+@media (hover: none) { .msg-actions { opacity: 1; } }
+
+/* A finger needs 40 px. On a touch screen the shared controls are at least
+   that high (pointer-coarse:min-h-10), and what stays smaller (a button in a
+   toolbar, a link in a list) also answers in the space around it. The control
+   has to be positioned (relative, absolute…). */
+@utility touch-area {
+	@media (pointer: coarse) {
+		&::after {
+			content: '';
+			position: absolute;
+			top: 50%;
+			left: 50%;
+			width: max(100%, 2.5rem);
+			height: max(100%, 2.5rem);
+			transform: translate(-50%, -50%);
+		}
+	}
+}
+
+/* The messages at the foot of the page (toasts) use the panel's font. */
+.toaster [data-sonner-toast] { font-family: var(--font-sans); }
+
+/* Every main page (Automations, Data, Apps, Rooms…) starts its
+   content at the same place with the same title, so moving between them
+   does not shift the page. */
+/* pb-24: the end of a page scrolls clear of the assistant's round button */
+@utility page-frame {
+	@apply w-full max-w-7xl px-4 pt-6 pb-24 sm:px-8 sm:pt-7;
+}
+@utility page-title {
+	@apply font-display text-[26px] leading-tight font-semibold tracking-tight;
+}
+/* What the page is for, under the title. */
+@utility page-lead {
+	@apply mt-1.5 max-w-3xl text-[15px] text-pretty text-muted-foreground;
+}
+/* A section inside a page (Projects, Recently changed). */
+@utility section-title {
+	@apply font-display text-[16px] font-semibold tracking-tight;
+}
+/* The header row of a list the product draws (the runs): shaded, with short
+   upper-case column names. Tables of the user's own data keep their column
+   names as written. */
+@utility list-head {
+	@apply bg-muted [&_th]:h-11 [&_th]:px-4 [&_th]:text-[12px] [&_th]:font-semibold [&_th]:tracking-wide [&_th]:text-muted-foreground [&_th]:uppercase;
+}

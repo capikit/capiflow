@@ -1,0 +1,16 @@
+# Only long videos need the job. The server that runs the scenarios has no
+# capibox, so the video sent is a short one.
+scenario: Long videos go through a job
+ask: |
+  Quando chegar por webhook um vídeo com titulo e minutos, os de mais de 10
+  minutos têm que passar antes pelo job cortar-video do nosso capibox, com o
+  título na variável TITULO. Guarde todos numa tabela videos_teste com a
+  situação cortado ou inteiro.
+timeout: 12m
+expect:
+  steps: [trigger.webhook, "core.if|core.switch|core.filter", capibox.job, "table.insert|table.upsert"]
+  mentions: [cortar-video, TITULO]
+  requests:
+    - send: {titulo: Receita de bolo, minutos: 4}
+  rows:
+    - [Receita de bolo, 4, inteiro]

@@ -1,0 +1,3 @@
+# The tools of the panel run on Bun, also on a computer that has Node.
+[run]
+bun = true

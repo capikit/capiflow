@@ -1,0 +1,222 @@
+# Tests every push to main and every pull request. A pull request runs only the
+# jobs its files need (the job "changes" decides). main is protected and needs
+# test, web and e2e to pass; a job skipped by its condition counts as passed.
+#   - only documentation (the pages, their words and pictures): test and web run
+#     just the tests that read it;
+#   - only LICENSE or VERSION (a release): every job is skipped;
+#   - only the panel (internal/ui/web): web and e2e run, and of test only what
+#     reads the panel's texts;
+#   - anything else: test, databases and e2e run, and web when the panel changed.
+# Pushes to main that touch only a page, LICENSE or VERSION skip it.
+#
+# Two caches keep it fast: Go's (what is compiled and tested, and the modules;
+# saved on main after every run, trimmed to what that run used) and the built
+# panel (made again only when its sources change).
+#
+# scripts/battery.sh runs the same on your computer.
+name: CI
+
+on:
+  push:
+    branches: [main]
+    paths-ignore: ["**.md", "LICENSE", "VERSION"]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Which jobs this change needs. A push to main runs them all.
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      app: ${{ steps.files.outputs.app }}
+      go: ${{ steps.files.outputs.go }}
+      web: ${{ steps.files.outputs.web }}
+      texts: ${{ steps.files.outputs.texts }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Sort the changed files
+        id: files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ -z "$BASE" ]; then # a push to main
+            printf '%s=true\n' app go web texts >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          files="$(git diff --name-only "$BASE" "$GITHUB_SHA")"
+          printf '%s\n' "$files"
+          # those LIST PATTERN, but LIST PATTERN: the files that are like it, or not.
+          those() { printf '%s\n' "$1" | grep -E "$2" || true; }
+          but() { printf '%s\n' "$1" | grep -vE "$2" || true; }
+          say() { if [ -n "$2" ]; then echo "$1=true"; else echo "$1=false"; fi >> "$GITHUB_OUTPUT"; }
+          # docs/ has code too: what puts the guide in the program, and the
+          # examples that tests run.
+          app="$(but "$files" '^docs/.*\.(json|png|webp)$|\.md$|^LICENSE$|^VERSION$')"
+          panel="$(those "$app" '^internal/ui/web/')"
+          # Go's tests read the panel's dictionaries: every step, setting and
+          # message has its words there.
+          words="$(those "$panel" '^internal/ui/web/src/lib/i18n/')"
+          say app "$app"
+          say web "$panel"
+          say go "$(but "$app" '^internal/ui/web/')$words"
+          # What tells people how capiflow is used, the pages and the panel: the
+          # commands and the names on the screen that they mention must exist.
+          say texts "$(those "$files" '^docs/|\.md$')$panel"
+
+  test:
+    needs: changes
+    if: needs.changes.outputs.go == 'true' || needs.changes.outputs.texts == 'true'
+    runs-on: ubuntu-latest
+    env:
+      FULL: ${{ needs.changes.outputs.go }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0 # the coverage check compares with the base branch
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: false
+      - name: Restore the Go caches
+        id: go-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: go-${{ runner.os }}-${{ hashFiles('go.sum') }}-${{ github.sha }}
+          restore-keys: |
+            go-${{ runner.os }}-${{ hashFiles('go.sum') }}-
+            go-${{ runner.os }}-
+      # Only the documentation or the panel changed: the tests that read them.
+      # None opens the panel, so an empty page takes its place in the program.
+      - name: Test what the pages and the panel say
+        if: env.FULL != 'true'
+        run: |
+          mkdir -p internal/ui/web/build && touch internal/ui/web/build/index.html
+          go test ./internal/cli -run 'Guide|TestMentionedCommandsExist|TestHelpExamplesExist'
+          go test ./internal/agent ./internal/mdpage
+      - name: Restore the built panel
+        if: env.FULL == 'true'
+        id: web-cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: internal/ui/web/build
+          key: web-${{ hashFiles('internal/ui/web/**', 'scripts/pack/**', 'go.mod') }}
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+        if: env.FULL == 'true' && steps.web-cache.outputs.cache-hit != 'true'
+      - name: Build the panel
+        if: env.FULL == 'true' && steps.web-cache.outputs.cache-hit != 'true'
+        run: make web
+      - name: Check formatting
+        if: env.FULL == 'true'
+        run: test -z "$(gofmt -l .)" || { gofmt -l .; exit 1; }
+      - name: Vet
+        if: env.FULL == 'true'
+        run: go vet ./...
+      - name: Test (with coverage)
+        if: env.FULL == 'true'
+        run: go test -coverpkg=./... -coverprofile=cover.out ./...
+      # The rule in AGENTS.md: a change covers at least 85% of the statements it
+      # adds or edits, and the total never falls below .coverage-baseline.
+      - name: Check coverage
+        if: env.FULL == 'true'
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            go run ./scripts/covercheck -profile cover.out -base "${{ github.event.pull_request.base.sha }}"
+          else
+            go run ./scripts/covercheck -profile cover.out
+          fi
+      - name: Test concurrency (race detector)
+        if: env.FULL == 'true'
+        run: make race
+      - name: Check the installer and the scripts
+        if: env.FULL == 'true'
+        run: |
+          for f in scripts/*.sh; do sh -n "$f"; done
+          shellcheck -S warning deploy/install.sh
+      - name: Build the release binaries (Linux amd64, arm64)
+        if: env.FULL == 'true'
+        run: make release VERSION=ci-${{ github.sha }}
+      # Go marks a cache entry as used by touching it (when it is over an hour
+      # old). Entries this run did not touch are from older code: dropping
+      # them keeps the cache to what the current code needs, instead of
+      # growing with every commit (it had reached 4 GB, two minutes to restore).
+      - name: Trim the Go build cache
+        if: github.ref == 'refs/heads/main'
+        run: |
+          du -sh ~/.cache/go-build
+          find ~/.cache/go-build -type f -mmin +90 -delete
+          du -sh ~/.cache/go-build
+      - name: Save the Go caches
+        if: github.ref == 'refs/heads/main'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            ~/.cache/go-build
+            ~/go/pkg/mod
+          key: ${{ steps.go-cache.outputs.cache-primary-key }}
+
+  # The migrations and the store on the databases other than SQLite.
+  databases:
+    needs: changes
+    if: needs.changes.outputs.go == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - name: Test on Postgres, MySQL and MariaDB
+        run: scripts/test-databases.sh
+
+  # Browser tests (Playwright): a throwaway server from this commit, used on a
+  # desktop and on a phone screen. Runs beside the Go job.
+  e2e:
+    needs: changes
+    if: needs.changes.outputs.app == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Build the server
+        run: make web && CGO_ENABLED=0 go build -o "$RUNNER_TEMP/capiflow" .
+      - name: Install the test browser
+        run: cd internal/ui/web && bun run playwright install --with-deps chromium
+      - name: Browser tests
+        run: cd internal/ui/web && CAPIFLOW_BIN="$RUNNER_TEMP/capiflow" bun run e2e
+      - name: Keep the report of a failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: playwright-report
+          path: internal/ui/web/playwright-report
+          retention-days: 7
+
+  # The panel. One of its tests reads docs/guide: a name in bold there is one on
+  # the screen.
+  web:
+    needs: changes
+    if: needs.changes.outputs.texts == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      - name: Get what the panel is built with
+        run: cd internal/ui/web && bun install --frozen-lockfile
+      - name: Check the panel's types
+        if: needs.changes.outputs.web == 'true'
+        run: cd internal/ui/web && bun run check
+      - name: Unit tests of the panel
+        run: cd internal/ui/web && bun test src

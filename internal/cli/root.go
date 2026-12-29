@@ -1,0 +1,142 @@
+// Package cli defines the capiflow command line with cobra. Every command
+// reads its configuration through viper (flags > env > capiflow.yaml >
+// defaults).
+package cli
+
+import (
+	"cmp"
+	"errors"
+	"fmt"
+	"os"
+
+	"github.com/spf13/cobra"
+	"github.com/spf13/pflag"
+	"github.com/spf13/viper"
+
+	"github.com/capikit/capiflow/internal/app"
+	"github.com/capikit/capiflow/internal/config"
+	"github.com/capikit/capiflow/internal/ctl"
+)
+
+type cli struct {
+	cfgFile string
+	v       *viper.Viper
+}
+
+// Execute runs the CLI.
+func Execute() error { return newRoot().Execute() }
+
+// newRoot builds the whole command line.
+func newRoot() *cobra.Command {
+	c := &cli{v: config.New()}
+	root := &cobra.Command{
+		Use:   "capiflow",
+		Short: "Workflows, tables and apps on your own server, in a single binary",
+		Long: "capiflow runs workflows on your own server, keeps tables and serves apps that show and\n" +
+			"change them, with an assistant that builds all three. This one binary is the server and\n" +
+			"the client that controls servers from any machine.\n\n" +
+			"Every kind of thing has its command, and the verbs are the same: list (ls), show, create,\n" +
+			"edit and delete (rm). Workflows, tables and apps can also be written in YAML files:\n" +
+			"\"capiflow apply -f FILE\" makes them, and \"capiflow explain\" says how they are written.\n\n" +
+			"They act on one workspace of one server: sign in to a server once with \"capiflow login URL\",\n" +
+			"see where you are with \"capiflow status\" and switch with \"capiflow use WORKSPACE\" or\n" +
+			"\"capiflow use SERVER\"; for a single command, add --workspace NAME or --context SERVER.\n" +
+			"A command that changes something prints its target first: → SERVER (address), workspace NAME.\n\n" +
+			"\"capiflow admin update\" updates that server; \"capiflow local update\" updates this machine.\n" +
+			"\"capiflow local\" acts on this machine's own server (install, start, config), not through a context.",
+		SilenceUsage: true,
+		PersistentPreRunE: func(cmd *cobra.Command, _ []string) error {
+			ctl.Begin(cmd)
+			// Client commands and those that need no server settings run
+			// anywhere, by anyone, without reading the server's config file.
+			for p := cmd; p != nil; p = p.Parent() {
+				if p.Annotations[noConfig] != "" {
+					return nil
+				}
+			}
+			err := config.ReadFile(c.v, c.cfgFile)
+			// The service already has what the environment file holds: systemd
+			// reads it as root, and the service's user may not be able to.
+			var env *config.EnvFileError
+			if errors.As(err, &env) && cmd.Annotations[envGiven] != "" {
+				fmt.Fprintln(os.Stderr, "warning:", env)
+				return nil
+			}
+			if bad := (viper.ConfigParseError{}); errors.As(err, &bad) {
+				return cmp.Or(c.checkFile(), err)
+			}
+			return err
+		},
+	}
+	// The server's own settings: the config file, the database and how it
+	// listens. One set of flags, shared by every command that reads them.
+	serverFlags := pflag.NewFlagSet("server", pflag.ContinueOnError)
+	serverFlags.StringVar(&c.cfgFile, "config", os.Getenv("CAPIFLOW_CONFIG"), "config file (default: $CAPIFLOW_CONFIG, ./capiflow.yaml, the user config dir, /etc/capiflow, then the install folder's config.yaml)")
+	config.BindDBFlags(c.v, serverFlags)
+	serveFlags := pflag.NewFlagSet("serve", pflag.ContinueOnError)
+	config.BindServeFlags(c.v, serveFlags)
+
+	ctl.Version = app.Version
+	ctl.GlobalFlags(root)
+	root.AddGroup(ctl.HelpGroups()...)
+	client := map[string]string{noConfig: "1"}
+	root.AddCommand(ctl.Commands(client)...)
+	addModuleAuthoring(root)
+	root.AddCommand(c.localCmd(serverFlags, serveFlags), versionCmd())
+
+	return root
+}
+
+// noConfig marks a command that does not read the server configuration.
+const noConfig = "capiflow/no-config"
+
+// envGiven marks a command that runs without the environment file when it
+// cannot read it.
+const envGiven = "capiflow/env-given"
+
+func (c *cli) config() *config.Config { return config.Load(c.v) }
+
+// localCmd is "capiflow local": this machine's own server, run here and not
+// through a context. The service commands (install, start, stop...) are
+// right under it; "run" starts the server in the foreground.
+func (c *cli) localCmd(serverFlags, serveFlags *pflag.FlagSet) *cobra.Command {
+	cmd := &cobra.Command{
+		Use:     "local",
+		GroupID: ctl.GroupServer,
+		Short:   "THIS machine: update its capiflow or its server; install the server as a service, start and stop it, its config, accounts, keys and recovery",
+		Long: `Commands that act on THIS machine: they run where the server runs and read its
+configuration (flags > CAPIFLOW_* environment > capiflow.env > config file >
+defaults), not through a context. To control a server, this one included, use the other commands:
+"capiflow login URL" (or the context "local" on the server itself) and "capiflow status".
+
+install, uninstall, start, stop, restart, enable, disable, status and logs manage the
+systemd service under /opt/capiflow; run starts the server in the foreground
+(without systemd, in a container image).`,
+		Example: `  capiflow local update                            # this machine, not a context's server
+  sudo capiflow local install --public-ports
+  sudo capiflow local user create --email ana@example.com --admin
+  sudo capiflow local config validate && sudo capiflow local restart
+  capiflow local logs -f
+  capiflow local run                               # in the foreground
+  sudo capiflow local recover --install v0.1.29    # with the server down`,
+	}
+	cmd.PersistentFlags().AddFlagSet(serverFlags)
+	run := c.serveCmd(serveFlags)
+	run.Use, run.Short, run.Aliases = "run", "Start the server in the foreground (the service runs this)", []string{"serve"}
+	run.Annotations = map[string]string{envGiven: "1"}
+	users := c.userCmd()
+	users.Use, users.Aliases = "user", []string{"users"}
+	restore := c.backupCmd().Commands()[0]
+	restore.Short = "Put a backup back into data_dir (stop the server first)"
+	recover := c.updateCmd()
+	recover.Use = "recover"
+	cmd.AddCommand(run, c.migrateCmd(), c.configCmd(), users, keygenCmd(), c.rotateKeyCmd(), recover, restore, roleCmd())
+	own := c.localUpdateCmd()
+	own.Annotations = map[string]string{noConfig: "1"}
+	cmd.AddCommand(own)
+	for _, sub := range serviceCmd().Commands() {
+		sub.Annotations = map[string]string{noConfig: "1"}
+		cmd.AddCommand(sub)
+	}
+	return cmd
+}

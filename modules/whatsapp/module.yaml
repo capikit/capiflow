@@ -1,0 +1,167 @@
+module: whatsapp
+version: 1.1.0
+name: WhatsApp
+description: Send and receive WhatsApp messages on a business number (WhatsApp Business Platform, Cloud API).
+product: WhatsApp
+icon: icon.svg
+iconDark: icon-dark.svg
+license: Apache-2.0
+hosts: [graph.facebook.com]
+credentials:
+  - name: number
+    displayName: WhatsApp business number
+    fields:
+      - {name: token, label: Access token, type: string, secret: true, required: true, description: A permanent token of a system user with the whatsapp_business_messaging permission.}
+      - {name: phoneId, label: Phone number ID, type: string, required: true, description: 'The ID of the number in the WhatsApp panel of the app, not the number itself.'}
+      - {name: verifyToken, label: Verify token, type: string, secret: true, description: 'Only to receive messages: a value you choose and type again in the webhook settings of the app.'}
+      - {name: appSecret, label: App secret, type: string, secret: true, description: 'Only to receive messages: the app secret (App settings, Basic). It proves each call comes from Meta.'}
+nodes:
+  - type: sendText
+    displayName: Send a message
+    description: Sends a text message. Outside the 24 hours after the person last wrote, only templates are delivered.
+    category: communication
+    risk: write
+    credential: number
+    params:
+      - {name: to, label: To, type: string, required: true, placeholder: "5511999990000", description: 'The number with country code, digits only.'}
+      - {name: text, label: Text, type: string, multiline: true, required: true}
+      - {name: preview, advanced: true, label: Show a preview of links, type: boolean, default: false}
+      - {name: replyTo, advanced: true, label: In answer to, type: string, description: The id of a message received.}
+    request:
+      method: POST
+      url: "https://graph.facebook.com/v21.0/{{ credential.phoneId }}/messages"
+      headers: {Authorization: "Bearer {{ credential.token }}"}
+      body:
+        messaging_product: whatsapp
+        to: "{{ String(params.to).replace(/\\D/g, '') }}"
+        type: text
+        text: "{{ ({ body: params.text, preview_url: !!params.preview }) }}"
+        context: "{{ params.replyTo ? { message_id: params.replyTo } : '' }}"
+      output: "{{ ({ id: ((response.body.messages || [])[0] || {}).id, to: ((response.body.contacts || [])[0] || {}).wa_id }) }}"
+    agentHints: 'Output is {id, to}. A first contact, or one after 24 hours of silence, must use Send a template.'
+  - type: reply
+    displayName: Reply to a message
+    description: Answers a message received by the trigger Message received, to the person who wrote it, quoting their message.
+    category: communication
+    risk: write
+    credential: number
+    params:
+      - {name: message, label: Message to reply to, type: json, required: true, default: '{{ $json }}', description: 'The event of the trigger Message received (its from, messageId and phoneNumberId). The answer goes to whoever wrote it.'}
+      - {name: text, label: Text, type: string, multiline: true, required: true}
+      - {name: preview, label: Show a preview of links, type: boolean, default: false}
+    request:
+      method: POST
+      url: >-
+        {{ (() => { const m = params.message || {}; if (!m.from || !m.messageId) throw new Error('map the message to reply to: the event of the trigger Message received');
+        return 'https://graph.facebook.com/v21.0/' + (String(m.phoneNumberId || '').replace(/\D/g, '') || credential.phoneId) + '/messages'; })() }}
+      headers: {Authorization: "Bearer {{ credential.token }}"}
+      body:
+        messaging_product: whatsapp
+        to: "{{ String(params.message.from).replace(/\\D/g, '') }}"
+        type: text
+        text: "{{ ({ body: params.text, preview_url: !!params.preview }) }}"
+        context: "{{ ({ message_id: params.message.messageId }) }}"
+      output: "{{ ({ id: ((response.body.messages || [])[0] || {}).id, to: ((response.body.contacts || [])[0] || {}).wa_id, replyTo: params.message.messageId }) }}"
+    agentHints: 'Use after the trigger whatsapp.messageReceived: message is that event, by default the current item ({{ $json }}); when steps in between change the item, use {{ $("<trigger step name>").item.json }}. There is no number to choose: it answers whoever wrote. Output is {id, to, replyTo}.'
+  - type: sendTemplate
+    displayName: Send a template
+    description: Sends an approved message template, the only kind that starts a conversation.
+    category: communication
+    risk: write
+    credential: number
+    params:
+      - {name: to, label: To, type: string, required: true, placeholder: "5511999990000"}
+      - {name: template, label: Template, type: string, required: true, description: Its name in the WhatsApp manager.}
+      - {name: language, label: Language, type: string, default: pt_BR, placeholder: en_US}
+      - {name: values, label: Values of the text, type: json, description: 'A list with the values of {{1}}, {{2}}... of the template text, in order.', noExpr: false}
+    request:
+      method: POST
+      url: "https://graph.facebook.com/v21.0/{{ credential.phoneId }}/messages"
+      headers: {Authorization: "Bearer {{ credential.token }}"}
+      body:
+        messaging_product: whatsapp
+        to: "{{ String(params.to).replace(/\\D/g, '') }}"
+        type: template
+        template: >-
+          {{ (() => { const v = Array.isArray(params.values) ? params.values : []; const t = { name: params.template, language: { code: params.language || 'pt_BR' } };
+          if (v.length) t.components = [{ type: 'body', parameters: v.map(x => ({ type: 'text', text: String(x) })) }]; return t; })() }}
+      output: "{{ ({ id: ((response.body.messages || [])[0] || {}).id, to: ((response.body.contacts || [])[0] || {}).wa_id }) }}"
+  - type: sendMedia
+    displayName: Send a file
+    description: Sends a picture, document, audio or video from a public address.
+    category: communication
+    risk: write
+    credential: number
+    params:
+      - {name: to, label: To, type: string, required: true, placeholder: "5511999990000"}
+      - name: kind
+        label: Kind
+        type: options
+        default: image
+        options: [{value: image, label: Picture}, {value: document, label: Document}, {value: audio, label: Audio}, {value: video, label: Video}]
+      - {name: link, label: Address of the file, type: string, required: true, placeholder: "https://…"}
+      - {name: caption, label: Caption, type: string, showIf: {kind: [image, document, video]}}
+      - {name: filename, advanced: true, label: File name, type: string, showIf: {kind: [document]}}
+    request:
+      method: POST
+      url: "https://graph.facebook.com/v21.0/{{ credential.phoneId }}/messages"
+      headers: {Authorization: "Bearer {{ credential.token }}"}
+      body: >-
+        {{ (() => { const m = { link: params.link }; if (params.caption && params.kind !== 'audio') m.caption = params.caption;
+        if (params.filename && params.kind === 'document') m.filename = params.filename;
+        const b = { messaging_product: 'whatsapp', to: String(params.to).replace(/\D/g, ''), type: params.kind }; b[params.kind] = m; return b; })() }}
+      output: "{{ ({ id: ((response.body.messages || [])[0] || {}).id }) }}"
+  - type: markRead
+    displayName: Mark as read
+    description: Shows the person that their message was read.
+    category: communication
+    risk: write
+    credential: number
+    params:
+      - {name: id, label: Message, type: string, required: true, description: The id of a message received.}
+    request:
+      method: POST
+      url: "https://graph.facebook.com/v21.0/{{ credential.phoneId }}/messages"
+      headers: {Authorization: "Bearer {{ credential.token }}"}
+      body: {messaging_product: whatsapp, status: read, message_id: "{{ params.id }}"}
+      output: "{{ ({ ok: !!response.body.success }) }}"
+triggers:
+  - type: messageReceived
+    displayName: Message received
+    description: Starts the workflow for each message sent to the business number (and, if chosen, for delivery and read statuses).
+    credential: number
+    params:
+      - name: events
+        label: Start on
+        type: options
+        default: message
+        noExpr: true
+        options: [{value: message, label: Messages}, {value: status, label: Delivery and read statuses}, {value: 'message,status', label: Messages and statuses}]
+      - {name: types, label: Only these message types, type: string, noExpr: true, placeholder: 'text, image', description: 'Empty: every type. Types: text, image, audio, video, document, sticker, location, contacts, interactive, button, reaction.'}
+    verify:
+      query: {mode: hub.mode, token: hub.verify_token, challenge: hub.challenge}
+      expectMode: subscribe
+      tokenFrom: verifyToken
+    signature: {scheme: hmac-sha256, header: X-Hub-Signature-256, prefix: 'sha256=', keyFrom: appSecret, encoding: hex}
+    events: events.js
+    filters:
+      - {param: events, field: kind}
+      - {param: types, field: type}
+    idField: [messageId, status]
+    output:
+      - {name: kind, description: 'message or status', sample: message}
+      - {name: messageId, description: 'the id of the message', sample: wamid.HBgNNTUxMTk5OTk5MDAwMBUCABIYFjNFQjBDMEE4}
+      - {name: from, description: 'the WhatsApp id (number) of who wrote', sample: '5511999990000'}
+      - {name: name, description: 'their profile name', sample: Ana}
+      - {name: timestamp, description: 'when it was sent (ISO 8601)', sample: '2026-12-17T12:00:00.000Z'}
+      - {name: type, description: 'text, image, audio, video, document, sticker, location, interactive...', sample: text}
+      - {name: text, description: 'the text (or the chosen button or list option)', sample: '!ia Quanto é 7 vezes 8?'}
+      - {name: phoneNumberId, description: 'the business number that received it', sample: '100000000000001'}
+      - {name: mediaId, description: 'the id of the picture, audio, video, document or sticker', sample: ''}
+      - {name: mimeType, description: 'the media type of the file', sample: ''}
+      - {name: caption, description: 'the caption of a picture, video or document', sample: ''}
+      - {name: filename, description: 'the name of a document', sample: ''}
+      - {name: replyTo, description: 'the id of the message it answers, if any', sample: ''}
+      - {name: status, description: 'for statuses: sent, delivered, read or failed', sample: ''}
+      - {name: recipientId, description: 'for statuses: who the message was sent to', sample: ''}
+    agentHints: 'Usual flow: this trigger, then core.if on text (mode compare, startsWith), core.text to strip a prefix, ai.llm, and whatsapp.reply with message = this event.'

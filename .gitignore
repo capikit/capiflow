@@ -1,0 +1,27 @@
+# Build
+dist/
+*.log
+
+# Panel
+internal/ui/web/node_modules/
+internal/ui/web/.svelte-kit/
+internal/ui/web/build/*
+!internal/ui/web/build/.gitkeep
+
+# A development server's settings and data
+capiflow.yaml
+config.yaml
+*.db
+*.db-wal
+*.db-shm
+/data/
+
+# Keys and secrets
+secret.key
+*.key
+.env
+
+# Tools
+.claude/*
+!.claude/skills/
+/cover.out

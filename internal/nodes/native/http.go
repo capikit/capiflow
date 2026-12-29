@@ -1,0 +1,255 @@
+package native
+
+import (
+	"bytes"
+	"context"
+	"encoding/json"
+	"fmt"
+	"io"
+	"mime"
+	"net"
+	"net/http"
+	"net/url"
+	"path"
+	"strings"
+	"time"
+
+	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/capiflow/internal/nodes"
+	"github.com/capikit/capiflow/internal/nodes/core"
+	"github.com/capikit/capiflow/internal/script"
+)
+
+func httpRequest() nodes.Node {
+	return define(nodes.Descriptor{
+		Type: "http.request", DisplayName: "HTTP call", Category: "http", Icon: "globe", Risk: nodes.RiskWrite, Check: true,
+		Description: "Calls any REST API or web page.",
+		Credentials: []string{"httpBearer", "httpHeader", "httpBasic", "httpQuery"}, CredentialOptional: true,
+		Params: []nodes.ParamSpec{
+			{Name: "method", Label: "Method", Type: nodes.TOptions, Default: "GET", Options: []nodes.Option{
+				{Value: "GET", Label: "GET"}, {Value: "POST", Label: "POST"}, {Value: "PUT", Label: "PUT"},
+				{Value: "PATCH", Label: "PATCH"}, {Value: "DELETE", Label: "DELETE"}, {Value: "HEAD", Label: "HEAD"}}},
+			{Name: "url", Label: "URL", Type: nodes.TString, Required: true, Placeholder: "https://api.example.com/orders"},
+			{Name: "query", Label: "Query parameters", Type: nodes.TKeyValue},
+			{Name: "headers", Label: "Headers", Type: nodes.TKeyValue},
+			{Name: "bodyType", Label: "Body", Type: nodes.TOptions, Default: "none", NoExpr: true, Options: []nodes.Option{
+				{Value: "none", Label: "None"}, {Value: "json", Label: "JSON"}, {Value: "form", Label: "Form URL-encoded"}, {Value: "raw", Label: "Raw"}}},
+			{Name: "json", Label: "JSON body", Type: nodes.TJSON, ShowIf: map[string][]string{"bodyType": {"json"}},
+				Placeholder: `{"name": "{{ $json.name }}"}`},
+			{Name: "form", Label: "Form fields", Type: nodes.TKeyValue, ShowIf: map[string][]string{"bodyType": {"form"}}},
+			{Name: "raw", Label: "Raw body", Type: nodes.TString, Multiline: true, ShowIf: map[string][]string{"bodyType": {"raw"}}},
+			{Name: "contentType", Label: "Content-Type", Type: nodes.TString, ShowIf: map[string][]string{"bodyType": {"raw"}}, Placeholder: "text/plain"},
+			{Name: "splitArray", Advanced: true, Label: "Split JSON arrays into items", Type: nodes.TBoolean, Default: true, NoExpr: true},
+			{Name: "asFile", Advanced: true, Label: "Save the response as a file", Type: nodes.TBoolean, Default: false, NoExpr: true,
+				Description: "For downloads (PDF, images, spreadsheets): the body goes to a file field instead of being read as JSON or text."},
+			{Name: "fullResponse", Advanced: true, Label: "Include status and headers", Type: nodes.TBoolean, Default: false, NoExpr: true},
+			{Name: "neverError", Advanced: true, Label: "Do not fail on 4xx/5xx", Type: nodes.TBoolean, Default: false, NoExpr: true},
+			{Name: "timeout", Advanced: true, Label: "Timeout (seconds)", Type: nodes.TNumber, Default: 60, NoExpr: true},
+			concurrencyParam(),
+		},
+		AgentHints: `Runs once per input item. JSON responses: an object becomes one item; an array becomes one item per element when splitArray=true. Text responses become {"data": "..."}. asFile=true puts the body in a file object at "file" ({fileName, mimeType, size, data Base64}; see Read a file) for downloads. Example: {"method":"POST","url":"https://api.example.com/x","bodyType":"json","json":"{\"id\": {{ $json.id }}}"}. For auth, set the node "credential" to a credential id of type httpBearer/httpHeader/httpBasic/httpQuery (ask the user to create it with request_credential). Never put secrets in params. An application of the workspace is reached by its name as the host, e.g. "http://myapp:8080/health" (no domain needed, the port is the one it listens on inside its container).`,
+	}, func(c nodes.Context) (nodes.Result, error) {
+		credType, cred, err := c.Credential()
+		if err != nil {
+			return nil, err
+		}
+		timeout := intParam(c, "timeout", 60)
+		client := &http.Client{Timeout: time.Duration(timeout) * time.Second, Transport: dialTransport(c.Dial)}
+		defer client.CloseIdleConnections()
+		split, _ := c.Bool("splitArray", 0)
+		full, _ := c.Bool("fullResponse", 0)
+		never, _ := c.Bool("neverError", 0)
+		asFile, _ := c.Bool("asFile", 0)
+		out, err := perItem(c, intParam(c, "concurrency", 1), func(i int, _ domain.Item) ([]domain.Item, error) {
+			method, _ := c.String("method", i)
+			rawURL, err := c.String("url", i)
+			if err != nil {
+				return nil, err
+			}
+			u, err := url.Parse(strings.TrimSpace(rawURL))
+			if err != nil || u.Scheme == "" || u.Host == "" {
+				return nil, fmt.Errorf("invalid URL %q", rawURL)
+			}
+			q := nodes.QueryOf(u)
+			query, err := textPairs(c, "query", i)
+			if err != nil {
+				return nil, err
+			}
+			for _, kv := range query {
+				q.Add(kv[0], kv[1])
+			}
+			headers, err := textPairs(c, "headers", i)
+			if err != nil {
+				return nil, err
+			}
+			var body io.Reader
+			contentType := ""
+			bodyType, _ := c.String("bodyType", i)
+			switch bodyType {
+			case "json":
+				v, err := c.Param("json", i)
+				if err != nil {
+					return nil, err
+				}
+				var b []byte
+				if s, ok := v.(string); ok {
+					if !json.Valid([]byte(s)) {
+						return nil, fmt.Errorf("JSON body is not valid JSON: %s", truncate(s, 200))
+					}
+					b = []byte(s)
+				} else {
+					b, _ = json.Marshal(v)
+				}
+				body, contentType = bytes.NewReader(b), "application/json"
+			case "form":
+				form, err := textPairs(c, "form", i)
+				if err != nil {
+					return nil, err
+				}
+				f := url.Values{}
+				for _, kv := range form {
+					f.Add(kv[0], kv[1])
+				}
+				body, contentType = strings.NewReader(f.Encode()), "application/x-www-form-urlencoded"
+			case "raw":
+				s, _ := c.String("raw", i)
+				ct, _ := c.String("contentType", i)
+				body, contentType = strings.NewReader(s), ct
+			}
+			switch credType {
+			case "httpQuery":
+				q.Set(credString(cred, "name"), credString(cred, "value"))
+			}
+			if m := strings.ToUpper(method); c.Check() && m != "" && m != http.MethodGet && m != http.MethodHead && m != http.MethodOptions {
+				// Reading goes ahead in a check run; a call that may change
+				// something on the other side is only announced. The address
+				// is shown without its query, which may hold a key.
+				return []domain.Item{{"url": u.Scheme + "://" + u.Host + u.Path, "method": m, "changed": true, "action": m + " request"}}, nil
+			}
+			u.RawQuery = q.Encode()
+			req, err := http.NewRequestWithContext(c.Ctx(), method, u.String(), body)
+			if err != nil {
+				return nil, err
+			}
+			if contentType != "" {
+				req.Header.Set("Content-Type", contentType)
+			}
+			req.Header.Set("User-Agent", "capiflow")
+			for _, kv := range headers {
+				req.Header.Set(kv[0], kv[1])
+			}
+			switch credType {
+			case "httpBearer":
+				req.Header.Set("Authorization", "Bearer "+credString(cred, "token"))
+			case "httpHeader":
+				req.Header.Set(credString(cred, "name"), credString(cred, "value"))
+			case "httpBasic":
+				req.SetBasicAuth(credString(cred, "user"), credString(cred, "password"))
+			}
+			resp, err := client.Do(req)
+			if err != nil {
+				return nil, nodes.CallError(err)
+			}
+			defer resp.Body.Close()
+			raw, err := io.ReadAll(io.LimitReader(resp.Body, 50<<20))
+			if err != nil {
+				return nil, err
+			}
+			if asFile && (resp.StatusCode < 400 || never) {
+				if len(raw) > core.FileMaxBytes {
+					return nil, fmt.Errorf("the download is larger than %d MB", core.FileMaxBytes>>20)
+				}
+				it := domain.Item{"file": core.NewFile(downloadName(resp, u), resp.Header.Get("Content-Type"), raw)}
+				if full {
+					it["statusCode"] = resp.StatusCode
+				}
+				return []domain.Item{it}, nil
+			}
+			var parsed any
+			isJSON := strings.Contains(resp.Header.Get("Content-Type"), "json") || json.Valid(bytes.TrimSpace(raw))
+			if isJSON && len(bytes.TrimSpace(raw)) > 0 {
+				if err := json.Unmarshal(raw, &parsed); err != nil {
+					parsed = string(raw)
+				}
+			} else {
+				parsed = string(raw)
+			}
+			if resp.StatusCode >= 400 && !never {
+				return nil, statusErr(resp.StatusCode, parsed)
+			}
+			if full {
+				h := map[string]any{}
+				for k := range resp.Header {
+					h[strings.ToLower(k)] = resp.Header.Get(k)
+				}
+				return []domain.Item{{"statusCode": resp.StatusCode, "headers": h, "body": parsed}}, nil
+			}
+			switch x := parsed.(type) {
+			case map[string]any:
+				return []domain.Item{x}, nil
+			case []any:
+				if !split {
+					return []domain.Item{{"data": x}}, nil
+				}
+				items := make([]domain.Item, 0, len(x))
+				for _, e := range x {
+					if m, ok := e.(map[string]any); ok {
+						items = append(items, m)
+					} else {
+						items = append(items, domain.Item{"value": e})
+					}
+				}
+				return items, nil
+			default:
+				return []domain.Item{{"data": x, "statusCode": resp.StatusCode}}, nil
+			}
+		})
+		if err != nil {
+			return nil, err
+		}
+		return nodes.Main(out), nil
+	})
+}
+
+// textPairs reads a name/value setting of a request for item i.
+func textPairs(c nodes.Context, setting string, i int) ([][2]string, error) {
+	ps, err := nodes.Pairs(c, setting, i)
+	if err != nil {
+		return nil, fmt.Errorf("%s: %w", setting, err)
+	}
+	out := make([][2]string, len(ps))
+	for n, p := range ps {
+		out[n] = [2]string{p.Name, script.Stringify(p.Value)}
+	}
+	return out, nil
+}
+
+func truncate(s string, n int) string {
+	if len(s) > n {
+		return s[:n] + "…"
+	}
+	return s
+}
+
+// downloadName is the file name a server suggests, else the URL's last part.
+func downloadName(resp *http.Response, u *url.URL) string {
+	if _, params, err := mime.ParseMediaType(resp.Header.Get("Content-Disposition")); err == nil && params["filename"] != "" {
+		return path.Base(params["filename"])
+	}
+	if b := path.Base(u.Path); b != "." && b != "/" && b != "" {
+		return b
+	}
+	return "download"
+}
+
+// dialTransport is the default transport with connections opened by dial
+// (nodes.Context.Dial), so a host that names an application of the
+// workspace reaches it and every other host passes the outbound guard
+// (internal/netguard), redirects included. No proxy from the environment is
+// used: it would fetch the address on capiflow's behalf, past the guard.
+func dialTransport(dial func(ctx context.Context, addr string) (net.Conn, error)) *http.Transport {
+	t := http.DefaultTransport.(*http.Transport).Clone()
+	t.DialContext = func(ctx context.Context, _, addr string) (net.Conn, error) { return dial(ctx, addr) }
+	t.Proxy = nil
+	return t
+}

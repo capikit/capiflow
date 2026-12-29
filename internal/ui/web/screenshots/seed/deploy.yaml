@@ -1,0 +1,27 @@
+# The workflow of docs/guide/deploy-from-git.md.
+workflow: Update the shop
+steps:
+  - name: When the code changes
+    type: trigger.git
+    with: {provider: github, path: shop-code, secret: made-up, branches: main}
+  - name: Get the code
+    type: git.fetch
+    with: {volume: shop-code}
+  - name: How the image is made
+    type: files.apply
+    with:
+      repository: "{{ $('Get the code').first().json.repository }}"
+      ref: "{{ $('Get the code').first().json.ref }}"
+      folder: deploy/build.yaml
+  - name: Build image
+    type: capibox.build
+    with: {build: shop}
+  - name: What the repository says
+    type: files.apply
+    with:
+      repository: "{{ $('Get the code').first().json.repository }}"
+      ref: "{{ $('Get the code').first().json.ref }}"
+      folder: deploy
+  - name: Put it to work
+    type: capibox.action
+    with: {kind: container, name: shop, action: restart}

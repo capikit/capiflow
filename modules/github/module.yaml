@@ -1,0 +1,84 @@
+module: github
+version: 1.1.0
+name: GitHub
+description: Issues, releases and commit checks of GitHub repositories.
+product: GitHub
+icon: icon.svg
+iconDark: icon-dark.svg
+license: MIT
+hosts: [api.github.com]
+credentials:
+  - name: token
+    displayName: GitHub token
+    fields:
+      - {name: token, label: Token, type: string, secret: true, required: true, description: A fine-grained personal access token with access to the repositories.}
+nodes:
+  - type: listIssues
+    displayName: List issues
+    description: Open or closed issues of a repository, one item per issue.
+    category: communication
+    risk: read
+    credential: token
+    params:
+      - {name: repo, label: Repository, type: string, placeholder: owner/name, required: true}
+      - name: state
+        label: State
+        type: options
+        default: open
+        options: [{value: open, label: Open}, {value: closed, label: Closed}, {value: all, label: All}]
+    request:
+      method: GET
+      url: "https://api.github.com/repos/{{ params.repo }}/issues"
+      headers: {Authorization: "Bearer {{ credential.token }}", Accept: application/vnd.github+json}
+      query: {state: "{{ params.state }}", per_page: "100"}
+      output: >-
+        {{ response.body.filter(i => !i.pull_request).map(i => ({ number: i.number, title: i.title,
+        state: i.state, author: i.user.login, url: i.html_url, createdAt: i.created_at })) }}
+  - type: createIssue
+    displayName: Open an issue
+    description: Opens an issue in a repository.
+    category: communication
+    risk: write
+    credential: token
+    params:
+      - {name: repo, label: Repository, type: string, placeholder: owner/name, required: true}
+      - {name: title, label: Title, type: string, required: true}
+      - {name: body, label: Text, type: string, multiline: true}
+    request:
+      method: POST
+      url: "https://api.github.com/repos/{{ params.repo }}/issues"
+      headers: {Authorization: "Bearer {{ credential.token }}", Accept: application/vnd.github+json}
+      body: {title: "{{ params.title }}", body: "{{ params.body }}"}
+      output: "{{ ({ number: response.body.number, url: response.body.html_url }) }}"
+  - type: commitStatus
+    displayName: Mark a commit
+    description: Shows on a commit (and its pull request) that a check is running, passed or failed.
+    category: communication
+    risk: write
+    credential: token
+    params:
+      - {name: repo, label: Repository, type: string, placeholder: owner/name, required: true}
+      - {name: commit, label: Commit, type: string, required: true}
+      - name: state
+        label: State
+        type: options
+        default: success
+        options: [{value: pending, label: Running}, {value: success, label: Passed}, {value: failure, label: Failed}, {value: error, label: Could not run}]
+      - {name: context, advanced: true, label: Name of the check, type: string, default: capiflow}
+      - {name: description, advanced: true, label: Text, type: string}
+      - {name: link, advanced: true, label: Link to the details, type: string, placeholder: "https://…"}
+    request:
+      method: POST
+      url: "https://api.github.com/repos/{{ params.repo }}/statuses/{{ params.commit }}"
+      headers: {Authorization: "Bearer {{ credential.token }}", Accept: application/vnd.github+json}
+      body: {state: "{{ params.state }}", context: "{{ params.context }}", description: "{{ params.description }}", target_url: "{{ params.link }}"}
+      output: "{{ ({ state: response.body.state, context: response.body.context, url: response.body.url }) }}"
+  - type: releaseNotes
+    displayName: Changes since a release
+    description: The latest release and the commits made after it.
+    category: communication
+    risk: read
+    credential: token
+    params:
+      - {name: repo, label: Repository, type: string, placeholder: owner/name, required: true}
+    script: release-notes.js

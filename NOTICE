@@ -1,0 +1,12 @@
+capiflow
+Licensed under the Apache License 2.0 (see LICENSE).
+
+The Go modules linked into the released binaries and the packages of the panel
+are listed with their licences in THIRD_PARTY_NOTICES.txt, published beside the
+binaries of each release (made by scripts/licenses).
+
+The panel draws the logos of the products that its steps and connections work
+with, so that people recognise them; they are trademarks of their owners, who do
+not endorse capiflow. The drawings come from simple-icons (CC0), lobe-icons (MIT,
+Copyright (c) LobeHub) and Ionicons (MIT, Copyright (c) 2015-present Ionic,
+http://ionic.io/).

@@ -1,0 +1,230 @@
+package cli
+
+import (
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io/fs"
+	"os"
+	"path/filepath"
+	"sort"
+	"strings"
+
+	"github.com/spf13/cobra"
+	"go.yaml.in/yaml/v3"
+
+	"github.com/capikit/capiflow/internal/config"
+)
+
+func (c *cli) configCmd() *cobra.Command {
+	cmd := &cobra.Command{
+		Use:   "config",
+		Short: "Create, check and show the server configuration",
+		Long: `A setting can come from four places. When two of them disagree, the first in
+this list wins:
+
+  1. a flag of the command (--port 8000)
+  2. a CAPIFLOW_* environment variable; the ones of an installed server are in
+     capiflow.env, beside the config file
+  3. the config file, in YAML
+  4. the default
+
+  capiflow local config init         write a commented config file to fill in
+  capiflow local config validate     check a file for typos and wrong values
+  capiflow local config show         print the settings in effect (secrets hidden)
+  capiflow local config example      print the commented file with every default`,
+		Args: cobra.NoArgs,
+		RunE: func(cmd *cobra.Command, _ []string) error { return c.showConfig("yaml") },
+	}
+	var output string
+	show := &cobra.Command{
+		Use: "show", Aliases: []string{"get"},
+		Short: "Print the settings in effect, with secrets hidden",
+		Example: `  capiflow local config show
+  capiflow local config show -o env     # as CAPIFLOW_* variables, for an environment file`,
+		Args: cobra.NoArgs,
+		RunE: func(*cobra.Command, []string) error { return c.showConfig(output) },
+	}
+	show.Flags().StringVarP(&output, "output", "o", "yaml", "yaml, json or env")
+
+	example := &cobra.Command{
+		Use:         "example",
+		Short:       "Print a commented config file with every key and its default",
+		Annotations: map[string]string{noConfig: "1"},
+		Args:        cobra.NoArgs,
+		RunE: func(*cobra.Command, []string) error {
+			_, err := os.Stdout.Write(config.Example())
+			return err
+		},
+	}
+
+	var force bool
+	var out string
+	initCmd := &cobra.Command{
+		Use:   "init",
+		Short: "Write a commented config file to fill in",
+		Long: `Writes a config file with every key, its explanation and its current value:
+the defaults, changed by any CAPIFLOW_* variables or flags given. Secrets are
+always left empty. It never overwrites a file unless --force is given.`,
+		Example: `  capiflow local config init                      # ./capiflow.yaml
+  capiflow local config init -o /etc/capiflow/capiflow.yaml
+  CAPIFLOW_PORT=8000 capiflow local config init    # start from other values`,
+		Annotations: map[string]string{noConfig: "1"},
+		Args:        cobra.NoArgs,
+		RunE: func(*cobra.Command, []string) error {
+			if out == "" {
+				out = "capiflow.yaml"
+			}
+			data := config.Template(func(k config.Key) any { return c.v.Get(k.Name) })
+			flags := os.O_WRONLY | os.O_CREATE | os.O_EXCL
+			if force {
+				flags = os.O_WRONLY | os.O_CREATE | os.O_TRUNC
+			}
+			if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+				return err
+			}
+			f, err := os.OpenFile(out, flags, 0o640)
+			if errors.Is(err, fs.ErrExist) {
+				return fmt.Errorf("%s already exists; use --force to replace it", out)
+			}
+			if err != nil {
+				return err
+			}
+			if _, err := f.Write(data); err != nil {
+				f.Close()
+				return err
+			}
+			if err := f.Close(); err != nil {
+				return err
+			}
+			fmt.Fprintf(os.Stderr, "Wrote %s. Edit it, then check it with: capiflow local config validate %s\n", out, out)
+			return nil
+		},
+	}
+	initCmd.Flags().StringVarP(&out, "output", "o", "", "file to write (default ./capiflow.yaml)")
+	initCmd.Flags().BoolVar(&force, "force", false, "replace an existing file")
+
+	validate := &cobra.Command{
+		Use:   "validate [file]",
+		Short: "Check a config file, and the capiflow.env beside it, for unknown keys and wrong values",
+		Example: `  capiflow local config validate
+  capiflow local config validate /opt/capiflow/config.yaml`,
+		Annotations: map[string]string{noConfig: "1"},
+		Args:        cobra.MaximumNArgs(1),
+		RunE: func(cmd *cobra.Command, args []string) error {
+			file := c.cfgFile
+			if len(args) == 1 {
+				file = args[0]
+			}
+			if file == "" {
+				if file = config.FindFile(); file == "" {
+					return errors.New("no config file found; name one, or create it with: capiflow local config init")
+				}
+			}
+			err := check(file, config.Validate)
+			// What the server reads beside it, too.
+			if env := config.EnvFile(file); env != "" {
+				err = errors.Join(err, check(env, config.ValidateEnv))
+			}
+			return err
+		},
+	}
+	cmd.AddCommand(show, example, initCmd, validate)
+	return cmd
+}
+
+// check prints what validate finds in a file; warnings do not make it fail.
+func check(file string, validate func([]byte) []config.Problem) error {
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return err
+	}
+	probs := validate(data)
+	errs := 0
+	for _, p := range probs {
+		level := "error"
+		if p.Warning {
+			level = "warning"
+		} else {
+			errs++
+		}
+		fmt.Printf("%s: %s: %s\n", file, level, p)
+	}
+	if errs > 0 {
+		return fmt.Errorf("%d problem(s) in %s", errs, file)
+	}
+	if len(probs) == 0 {
+		fmt.Printf("%s: ok\n", file)
+	}
+	return nil
+}
+
+// checkFile says what is wrong in the config file in use, with the lines to
+// fix, and fails when the file cannot be used. Unknown keys (typos) are only
+// said.
+func (c *cli) checkFile() error {
+	file := c.v.ConfigFileUsed()
+	data, err := os.ReadFile(file)
+	if err != nil {
+		return nil // no file in use
+	}
+	wrong := false
+	for _, p := range config.Validate(data) {
+		level := "warning"
+		if !p.Warning {
+			level, wrong = "error", true
+		}
+		fmt.Fprintf(os.Stderr, "%s: %s: %s\n", file, level, p)
+	}
+	if wrong {
+		return fmt.Errorf("fix %s and try again (check it with: capiflow local config validate %s)", file, file)
+	}
+	return nil
+}
+
+func (c *cli) showConfig(format string) error {
+	eff := config.Effective(c.v)
+	if f := c.v.ConfigFileUsed(); f != "" {
+		fmt.Fprintln(os.Stderr, "# file:", f)
+		if env := config.EnvFile(f); env != "" {
+			fmt.Fprintln(os.Stderr, "# and:", env)
+		}
+	} else {
+		fmt.Fprintln(os.Stderr, "# no config file found; using flags, environment and defaults")
+	}
+	switch format {
+	case "yaml", "":
+		b, err := yaml.Marshal(config.Nested(eff))
+		if err != nil {
+			return err
+		}
+		_, err = os.Stdout.Write(b)
+		return err
+	case "json":
+		enc := json.NewEncoder(os.Stdout)
+		enc.SetIndent("", "  ")
+		return enc.Encode(config.Nested(eff))
+	case "env":
+		keys := make([]string, 0, len(eff))
+		for k := range eff {
+			keys = append(keys, k)
+		}
+		sort.Strings(keys)
+		for _, k := range keys {
+			v := eff[k]
+			s := fmt.Sprint(v)
+			if l, ok := v.([]string); ok {
+				s = strings.Join(l, ",")
+			} else if l, ok := v.([]any); ok {
+				parts := make([]string, len(l))
+				for i, x := range l {
+					parts[i] = fmt.Sprint(x)
+				}
+				s = strings.Join(parts, ",")
+			}
+			fmt.Printf("%s=%s\n", config.EnvName(k), s)
+		}
+		return nil
+	}
+	return fmt.Errorf("unknown output %q: use yaml, json or env", format)
+}
