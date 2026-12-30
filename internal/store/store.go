@@ -69,6 +69,9 @@ func Open(driver, dsn string) (*Store, error) {
 			if err := os.MkdirAll(filepath.Dir(p), 0o750); err != nil {
 				return nil, fmt.Errorf("create data dir: %w", err)
 			}
+			if err := giveToFolder(p); err != nil {
+				return nil, fmt.Errorf("create the database: %w", err)
+			}
 		}
 		sqldb, err = sql.Open(sqliteshim.ShimName, dsn)
 		if err != nil {

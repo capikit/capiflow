@@ -35,6 +35,7 @@ test('settings tabs have their own address', async ({ page }) => {
 
 // Each tab says who it concerns, the same split as the command line.
 test('each settings tab says who it concerns', async ({ page }) => {
+	test.slow(); // over twenty pages, one after the other
 	for (const width of [1280, 390])
 		for (const theme of ['dark', 'light'] as const) {
 			await page.setViewportSize({ width, height: 844 });

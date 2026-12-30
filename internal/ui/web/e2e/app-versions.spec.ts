@@ -40,7 +40,7 @@ test('what the assistant did about one message is one step of Undo', async ({ pa
 		const panel = page.getByRole('dialog');
 		await panel.getByRole('textbox').fill('Add the prices and the hours');
 		await panel.getByRole('button', { name: 'Send', disabled: false }).click();
-		await expect(panel.getByText('Two pages are ready.')).toBeVisible();
+		await expect(panel.getByText('Two pages are ready.')).toBeVisible({ timeout: 15_000 }); // three answers of the model, and two saves
 		await panel.getByRole('button', { name: 'Close', exact: true }).first().click();
 		await expect(panel).toHaveCount(0);
 		await expect(page.getByRole('tab', { name: 'Hours' })).toBeVisible();
