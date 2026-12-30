@@ -33,46 +33,35 @@ a container needs belongs to capibox.
 
 ## Rules
 
-- **Nothing goes straight to `main`.** A short branch for each task (`feat/…`, `fix/…`, `docs/…`), a
-  pull request, and CI passes before the merge.
-- **Conventional Commits**: `fix(engine): keep the order of the items after a loop`. The body says
-  why. Before v1 there is no `!` and no `BREAKING CHANGE:`.
-- **The merge that raises `VERSION` is the release**, a pull request of its own when there is enough
-  to deliver. GitHub builds it and publishes a pre-release. Who has the release key builds the same
-  files, compares and signs them; servers take only what is signed. The official modules have
-  their own signed list.
+What is the same in every tool of the family is in [the standard of capikit](https://github.com/capikit/.github/blob/main/STANDARD.md):
+the commands, the files, the API, the panel, the languages, the mascot, what never goes in a public
+repository, tests and releases. Read it once. Here is what is particular to capiflow, or easy to forget:
+
+- **Nothing goes straight to `main`**: a short branch, a pull request, and CI passes before the merge.
+  Before 1.0.0 a commit has no `!` and no `BREAKING CHANGE:`.
 - **One way in: the REST API.** The panel, the command, the files, the manifests folder, the assistant
-  and `/mcp` go through `/api/v1` or the same services behind it. Every field is in the API and in the
-  files, and every action has a command. Every route has its entry in `internal/api/reference.go`.
+  and `/mcp` go through `/api/v1` or the same services behind it. Every route has its entry in
+  `internal/api/reference.go`.
 - **What servers keep stays good.** The schema is a series of migrations in Go, for SQLite, Postgres
   and MySQL. One that was released is never edited: a change is a new file that keeps the data.
   Settings, files, stored workflows and what the API answers keep working too. When that is not
   possible, ask first.
-- **Every change has tests.** A fix has one that fails without it. A feature has unit tests, one
-  through the API, and one in a browser when it has a screen. At least 85% of the Go statements that
-  a change adds or edits are run by tests, and the total does not go below `.coverage-baseline`.
+- **Every change has tests**, and `make cover` checks the 85% and `.coverage-baseline`.
 - **Every change is reviewed for security** with [this list](docs/development.md#security-review), and
   the pull request says what was looked at. What is loaded belongs to the workspace, input has a
   limit, connections to addresses that people choose go through `internal/netguard`.
-- **Nothing private anywhere**: code, tests, docs, commits, messages. No secret, no name or address of
-  a person, no detail of a real server. Use `Ana`, `ana@example.com`, `example.com` and `192.0.2.10`.
-- **Every screen that a change touches is used at 1280 px and at 390 px**, in the light and in the
-  dark theme. Everything can be reached and tapped, and nothing is cut or scrolls sideways.
-- **The panel speaks English, Portuguese and Spanish.** Every text goes through `t()`, with the three
-  in `internal/ui/web/src/lib/i18n`. Its components are those of `.claude/skills/shadcn-svelte`.
-- **The docs move with the code**: `docs/guide` (the assistant answers from it), `README.md`, the
-  other pages of `docs/`, the help of the commands, `capiflow explain`, `deploy/config.example.yaml`
-  and the pictures of a screen that changed, in the same pull request. Pictures come from a scratch
+- **Nothing private anywhere**: code, tests, docs, commits, messages. `scripts/check-private.sh` looks.
+- **Every text of the panel goes through `t()`**, with the three languages in
+  `internal/ui/web/src/lib/i18n`. Its components are those of `.claude/skills/shadcn-svelte`.
+- **The docs move with the code**: `docs/guide` (the assistant answers from it), `README.md` in its
+  three languages, the other pages of `docs/`, the help of the commands, `capiflow explain`,
+  `deploy/config.example.yaml` and the pictures of a screen that changed. Pictures come from a scratch
   server with made-up data.
-- **No names of other products** in code, docs or messages, except where one is the subject: an
-  integration or an AI provider. Learn from them; never copy their code, words or screens.
-- **Look for a proven component before writing one** that is not about capiflow itself: its
-  maintenance, licence and size, and how much code it saves. The pull request says what was seen.
-- **Permissive licences only** (MIT, BSD, Apache-2.0, ISC, MPL-2.0). No exception.
 - **A product's own API is a module** (`modules/`, installed by who wants it). Only open protocols and
-  stable systems are built in, so that the program does not grow with each product.
-- **One binary that needs nothing else**: `CGO_ENABLED=0`, with the panel inside. What is missing on a
-  computer, such as a capibox or Docker, turns one feature off and says so.
+  stable systems are built in, so that the program does not grow with each product. The official
+  modules have their own signed list, apart from the releases.
+- **One binary that needs nothing else**, with the panel inside. What is missing on a computer, such as
+  a capibox or Docker, turns one feature off and says so.
 - **The server never makes or writes its master key.** It reads it from `CAPIFLOW_MASTER_KEY`,
   `CAPIFLOW_MASTER_KEY_FILE` or `--master-key-file`, and does not start without one. Only
   `capiflow local install` makes one, once, and hands it to systemd, encrypted for that machine.

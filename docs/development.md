@@ -133,6 +133,8 @@ One that fails is made again as a picture, or left out.
 - A block of code says what it has: `yaml` for a workflow, a table or an app, `yaml part` for a piece of one, `yaml config` for the settings, `yaml module`, `yaml capibox` for files of a capibox, `text output` for what a program prints.
 - A page has at most three notes (`[!TIP]`, `[!NOTE]`, `[!WARNING]`), and a warning is for what loses something or opens it to others.
 
+`README.md` has three languages, English, Portuguese and Spanish, changed together. The examples, the commands and the links are the same in each: `internal/cli/readme_test.go` checks it.
+
 `internal/cli/guide_test.go` checks the links, the commands, the steps, the settings, the examples and the size of the guide, `guideNames.test.ts` the names in bold, and `doc_commands_test.go` the commands that any page mentions. `deploy_from_git_test.go` does what one of the pages says, from beginning to end.
 
 ## Security review
