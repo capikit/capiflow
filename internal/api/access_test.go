@@ -42,6 +42,7 @@ func status(t *testing.T, method, url string, headers map[string]string) int {
 // that is not public refuses a request that carries no valid session or key.
 func TestNothingWithoutSigningIn(t *testing.T) {
 	f := ctlServer(t)
+	f.api.MCP = true // turned off, its address is not there
 	attempts := []map[string]string{
 		{},
 		{"X-Requested-With": "capiflow"},

@@ -91,7 +91,7 @@ func TestClaudeCodeToolTurn(t *testing.T) {
 	c, home := fakeClaude(t)
 	var events []ExternalEvent
 	res, err := c.Turn(context.Background(), ExternalTurn{Instructions: "sys", Prompt: "use a tool",
-		MCPURL: "http://127.0.0.1:1/api/mcp/agent", MCPToken: "tok123"}, func(ev ExternalEvent) { events = append(events, ev) })
+		MCPURL: "http://127.0.0.1:1/api/v1/mcp/agent", MCPToken: "tok123"}, func(ev ExternalEvent) { events = append(events, ev) })
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -120,7 +120,7 @@ func TestClaudeCodeToolTurn(t *testing.T) {
 		t.Fatal(err)
 	}
 	s := cfg.MCPServers["capiflow"]
-	if s.Type != "http" || s.URL != "http://127.0.0.1:1/api/mcp/agent" || s.Headers["Authorization"] != "Bearer tok123" {
+	if s.Type != "http" || s.URL != "http://127.0.0.1:1/api/v1/mcp/agent" || s.Headers["Authorization"] != "Bearer tok123" {
 		t.Errorf("mcp config %+v", cfg)
 	}
 	path := strings.TrimSpace(readFile(t, filepath.Join(home, "mcp-path")))

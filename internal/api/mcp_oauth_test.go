@@ -99,7 +99,7 @@ func (o *oauthFixture) token(form url.Values, out any) *http.Response {
 
 func (o *oauthFixture) mcp(token, method string) (int, map[string]any, http.Header) {
 	o.t.Helper()
-	req, _ := http.NewRequest("POST", o.server+"/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"`+method+`","params":{}}`))
+	req, _ := http.NewRequest("POST", o.server+"/api/v1/mcp", strings.NewReader(`{"jsonrpc":"2.0","id":1,"method":"`+method+`","params":{}}`))
 	req.Header.Set("Content-Type", "application/json")
 	if token != "" {
 		req.Header.Set("Authorization", "Bearer "+token)
@@ -149,7 +149,7 @@ func (o *oauthFixture) signIn(readOnly bool) (clientID, redirect, code string) {
 	}
 	redirect = "http://127.0.0.1:5555/callback" // another port: fine on loopback
 	q := url.Values{"response_type": {"code"}, "client_id": {reg.ClientID}, "redirect_uri": {redirect}, "state": {"st4te"},
-		"code_challenge": {challengeOf(testVerifier)}, "code_challenge_method": {"S256"}, "resource": {o.server + "/mcp"}, "scope": {"mcp"}}
+		"code_challenge": {challengeOf(testVerifier)}, "code_challenge_method": {"S256"}, "resource": {o.server + "/api/v1/mcp"}, "scope": {"mcp"}}
 	res := o.get("/oauth/authorize?"+q.Encode(), nil)
 	loc := res.Header.Get("Location")
 	if res.StatusCode != 302 || !strings.HasPrefix(loc, "/oauth-consent?request=") {
@@ -170,7 +170,7 @@ func (o *oauthFixture) signIn(readOnly bool) (clientID, redirect, code string) {
 func (o *oauthFixture) exchange(clientID, redirect, code, verifier string) (tokens, int) {
 	var tk tokens
 	res := o.token(url.Values{"grant_type": {"authorization_code"}, "code": {code}, "client_id": {clientID},
-		"redirect_uri": {redirect}, "code_verifier": {verifier}, "resource": {o.server + "/mcp"}}, &tk)
+		"redirect_uri": {redirect}, "code_verifier": {verifier}, "resource": {o.server + "/api/v1/mcp"}}, &tk)
 	return tk, res.StatusCode
 }
 
@@ -205,14 +205,14 @@ func TestMCPSignInDiscovery(t *testing.T) {
 	if code, _, h := o.mcp("lf_wrong", "tools/list"); code != 401 || !strings.Contains(h.Get("WWW-Authenticate"), `error="invalid_token"`) {
 		t.Fatalf("bad key: %d %q", code, h.Get("WWW-Authenticate"))
 	}
-	for _, p := range []string{"/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/mcp"} {
+	for _, p := range []string{"/.well-known/oauth-protected-resource", "/.well-known/oauth-protected-resource/api/v1/mcp"} {
 		var prm struct {
 			Resource             string   `json:"resource"`
 			AuthorizationServers []string `json:"authorization_servers"`
 			Scopes               []string `json:"scopes_supported"`
 			Bearer               []string `json:"bearer_methods_supported"`
 		}
-		if res := o.get(p, &prm); res.StatusCode != 200 || prm.Resource != o.server+"/mcp" || prm.AuthorizationServers[0] != o.server ||
+		if res := o.get(p, &prm); res.StatusCode != 200 || prm.Resource != o.server+"/api/v1/mcp" || prm.AuthorizationServers[0] != o.server ||
 			prm.Scopes[0] != "mcp" || prm.Bearer[0] != "header" || res.Header.Get("Cache-Control") != "no-store" {
 			t.Fatalf("%s: %d %+v", p, res.StatusCode, prm)
 		}
@@ -235,7 +235,7 @@ func TestMCPSignInDiscovery(t *testing.T) {
 	var prm struct{ Resource string }
 	req, _ := http.NewRequest("GET", o.server+"/.well-known/oauth-protected-resource", nil)
 	req.Host = "evil.example.net"
-	if o.do(req, &prm); prm.Resource != "https://flows.example.com/mcp" {
+	if o.do(req, &prm); prm.Resource != "https://flows.example.com/api/v1/mcp" {
 		t.Fatalf("public host: %+v", prm)
 	}
 	o.api.PanelHost = nil
@@ -366,7 +366,7 @@ func TestMCPSignInAuthorizeChecks(t *testing.T) {
 		"plain PKCE":     {func(q url.Values) { q.Set("code_challenge_method", "plain") }, "invalid_request"},
 		"token response": {func(q url.Values) { q.Set("response_type", "token") }, "unsupported_response_type"},
 		"no state":       {func(q url.Values) { q.Del("state") }, "invalid_request"},
-		"other resource": {func(q url.Values) { q.Set("resource", "https://other.example.com/mcp") }, "invalid_target"},
+		"other resource": {func(q url.Values) { q.Set("resource", "https://other.example.com/api/v1/mcp") }, "invalid_target"},
 	} {
 		q := base()
 		c.change(q)
@@ -450,7 +450,7 @@ func TestMCPSignInFlow(t *testing.T) {
 	clientID, redirect, code = o.signIn(false)
 	var tk tokens
 	res := o.token(url.Values{"grant_type": {"authorization_code"}, "code": {code}, "client_id": {clientID},
-		"redirect_uri": {redirect}, "code_verifier": {testVerifier}, "resource": {"https://other.example.com/mcp"}}, &tk)
+		"redirect_uri": {redirect}, "code_verifier": {testVerifier}, "resource": {"https://other.example.com/api/v1/mcp"}}, &tk)
 	if res.StatusCode != 400 || tk.Error != "invalid_target" {
 		t.Fatalf("other resource: %d %+v", res.StatusCode, tk)
 	}
@@ -635,7 +635,36 @@ func TestRedirectMatching(t *testing.T) {
 			t.Errorf("%s vs %s: %v", c.reg, c.given, got)
 		}
 	}
-	if !sameResource("HTTPS://Flows.Example.com:443/mcp", "https://flows.example.com/mcp") || sameResource("https://flows.example.com/mcp", "https://flows.example.com/mcp2") {
+	if !sameResource("HTTPS://Flows.Example.com:443/api/v1/mcp", "https://flows.example.com/api/v1/mcp") || sameResource("https://flows.example.com/api/v1/mcp", "https://flows.example.com/mcp2") {
 		t.Fatal("sameResource")
+	}
+}
+
+// The MCP address is a route of the API and is nowhere else. An agent without
+// a key learns there how to sign in, and one that asks with GET hears that
+// only POST is taken, whether it has a key or not.
+func TestMCPAddress(t *testing.T) {
+	o := newOAuthFixture(t)
+	ask := func(method, path string) *http.Response {
+		req, _ := http.NewRequest(method, o.server+path, strings.NewReader("{}"))
+		res, err := http.DefaultClient.Do(req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		res.Body.Close()
+		return res
+	}
+	if res := ask("POST", "/api/v1/mcp"); res.StatusCode != http.StatusUnauthorized || !strings.Contains(res.Header.Get("WWW-Authenticate"), "/.well-known/oauth-protected-resource") {
+		t.Errorf("without a key: %d %q", res.StatusCode, res.Header.Get("WWW-Authenticate"))
+	}
+	for _, m := range []string{"GET", "DELETE"} {
+		if res := ask(m, "/api/v1/mcp"); res.StatusCode != http.StatusMethodNotAllowed || res.Header.Get("Allow") != "POST" {
+			t.Errorf("%s: %d, Allow %q", m, res.StatusCode, res.Header.Get("Allow"))
+		}
+	}
+	for _, p := range []string{"/mcp", "/.well-known/oauth-protected-resource/mcp"} {
+		if res := ask("POST", p); res.StatusCode != http.StatusNotFound {
+			t.Errorf("%s: %d", p, res.StatusCode)
+		}
 	}
 }

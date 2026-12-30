@@ -48,7 +48,7 @@ func TestExternalSessionLostKeepsTheNewAnswer(t *testing.T) {
 	f := setup(t)
 	ext := &external{}
 	ag := agent.New(f.st, f.eng, ext, f.bus, f.log)
-	ag.SetMCPURL("http://127.0.0.1:1/api/mcp/agent")
+	ag.SetMCPURL("http://127.0.0.1:1/api/v1/mcp/agent")
 	send := func(text string) {
 		t.Helper()
 		if _, err := ag.Send(*f.u, *f.wf, f.conv, text, agent.Options{Mode: domain.AgentAuto, Effort: "low"}); err != nil {

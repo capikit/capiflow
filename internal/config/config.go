@@ -103,7 +103,7 @@ type Config struct {
 	ACMEEmail     string
 	ACMEDirectory string
 
-	// MCPEnabled serves the control MCP endpoint (/mcp) for external agents.
+	// MCPEnabled serves the control MCP endpoint (/api/v1/mcp) for external agents.
 	MCPEnabled bool
 	// TrustedProxies are the reverse proxies whose X-Forwarded-For counts.
 	TrustedProxies []string
@@ -111,7 +111,7 @@ type Config struct {
 	// addresses to outbound connections (internal/netguard).
 	OutboundAllowPrivate bool
 	OutboundAllow        []string
-	// MCPAllowedOrigins lists browser origins allowed to call /mcp.
+	// MCPAllowedOrigins lists browser origins allowed to call /api/v1/mcp.
 	MCPAllowedOrigins []string
 
 	// Backups (internal/backup): cron schedule (empty: off), how many to keep

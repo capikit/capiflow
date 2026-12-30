@@ -38,7 +38,7 @@ func TestRoomsCLIAndMCP(t *testing.T) {
 	}
 	mcp := func(tool string, args map[string]any) string {
 		t.Helper()
-		r := httptest.NewRequest("POST", "/mcp", nil)
+		r := httptest.NewRequest("POST", "/api/v1/mcp", nil)
 		r.Header.Set("Authorization", "Bearer "+token)
 		out, err := f.api.mcpTool(r, tool, args)
 		if err != nil {

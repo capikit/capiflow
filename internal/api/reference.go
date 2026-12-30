@@ -15,7 +15,9 @@ import (
 // here, or an entry outlives its route.
 
 // endpoint documents one route. Access is who may call it: public, signedIn
-// (any user or API key), person (a user signed in to the panel, not a key),
+// (any user or API key), agent (an API key with the mcp scope), turn (a token
+// made for one turn of the assistant), person (a user signed in to the panel,
+// not a key),
 // administrator (of the server), or the workspace permission it needs (view, edit, manageConnections,
 // manageMembers, manageWorkspace). Paths are relative to /api/v1.
 type endpoint struct {
@@ -69,6 +71,8 @@ var reference = []endpoint{
 	{"Account", "GET", "/oauth/requests/{id}", "person", "an agent's waiting MCP sign-in request, to show on the consent page: {clientName (what the agent says it is, unverified), redirectUri, redirectHost, loopback, expiresAt}"},
 	{"Account", "POST", "/oauth/requests/{id}", "person", "allow {approve: true, workspace, readOnly} or refuse an agent's MCP sign-in; answers {status, redirect}, the address to send the browser back to the agent (with a single-use code, or error=access_denied). Never answered on its own"},
 	{"Account", "DELETE", "/api-keys/{id}", "person", "revoke an API key (a key of MCP sign-in: its refresh token stops working too)"},
+	{"Account", "POST", "/mcp", "agent", "MCP for external agents: API keys with the mcp scope, from Settings or from MCP sign-in; without one, 401 with WWW-Authenticate naming the metadata at /.well-known/oauth-protected-resource"},
+	{"Account", "POST", "/mcp/agent", "turn", "tools of the built-in assistant for the coding tools that power it"},
 	{"Account", "POST", "/auth/login", "public", "sign in; sets the session cookie"},
 	{"Connections", "GET", "/oauth/callback", "public", "where an outside service sends the person back after they give a connection access (?state&code); single-use state, then a redirect to Connections"},
 	{"Account", "POST", "/auth/logout", "signedIn", "sign out"},
@@ -233,7 +237,8 @@ routes start with /workspaces/{ws}, where {ws} is the workspace id. Errors
 come as {"error": {"code": "invalid|not_found|conflict|forbidden|unauthorized|internal",
 "message": "...", "field": "..."}}; field names the parameter at fault.
 
-Access: public (no sign-in), signedIn (any user or API key), person (a user
+Access: public (no sign-in), signedIn (any user or API key), agent (an API key
+with the mcp scope), turn (a token made for one turn of the assistant), person (a user
 signed in to the panel; API keys are refused), or the workspace permission
 the route needs: view (every role), edit (editor, admin, owner),
 manageConnections and manageMembers (admin, owner), manageWorkspace (owner);
@@ -250,15 +255,13 @@ type entryPoint struct {
 }
 
 var entryPoints = []entryPoint{
-	{"POST", "/mcp", "MCP for external agents: API keys with the mcp scope, from Settings or from MCP sign-in; without one, 401 with WWW-Authenticate naming the metadata below"},
-	{"*", "/api/mcp/agent", "tools of the built-in assistant for the coding tools that power it; a token made for one turn"},
 	{"*", "/webhook/*", "workflow webhooks: the address that starts a published workflow whose first step is a webhook, at the path the step gives"},
 	{"*", "/webhook-test/*", "workflow webhooks of a draft, while the editor waits for a test call"},
 	{"*", "/webhook-resume/{exec}/{token}", "resume a waiting run"},
 	{"*", "/hooks/m/{wf}", "a module trigger's address for an active workflow: GET answers the service's subscription handshake, POST takes signed deliveries (1 MB, rate-limited, deduplicated); one run per event"},
 	{"*", "/hooks/m/{wf}/{node}", "the same for one trigger step, when a workflow has several"},
-	{"GET", "/.well-known/oauth-protected-resource", "MCP sign-in: protected resource metadata (RFC 9728) of /mcp"},
-	{"GET", "/.well-known/oauth-protected-resource/mcp", "the same, at the address made from /mcp"},
+	{"GET", "/.well-known/oauth-protected-resource", "MCP sign-in: protected resource metadata (RFC 9728) of /api/v1/mcp"},
+	{"GET", "/.well-known/oauth-protected-resource/api/v1/mcp", "the same, at the address made from /api/v1/mcp"},
 	{"GET", "/.well-known/oauth-authorization-server", "MCP sign-in: authorization server metadata (RFC 8414)"},
 	{"*", "/.well-known/*", "anything else there: 404"},
 	{"POST", "/oauth/register", "MCP sign-in: an agent registers itself (RFC 7591; public clients, redirect to loopback http or https; rate-limited)"},
@@ -317,6 +320,10 @@ func routesOf(h http.Handler) []string {
 		if p, ok := strings.CutPrefix(route, "/api/v1"); ok && method != "HEAD" && method != "OPTIONS" && method != "CONNECT" && method != "TRACE" {
 			if p = strings.TrimSuffix(p, "/"); p == "" {
 				p = "/"
+			}
+			// The MCP addresses take POST only, and say so (405) themselves.
+			if (p == "/mcp" || strings.HasPrefix(p, "/mcp/")) && method != "POST" {
+				return nil
 			}
 			out = append(out, method+" "+p)
 		}

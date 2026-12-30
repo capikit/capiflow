@@ -42,7 +42,7 @@ func fakeMCP(t *testing.T, token string) string {
 		_, _ = w.Write([]byte(`{"jsonrpc":"2.0","id":1,"result":{"tools":[{"name":"get_workflow"},{"name":"apply_patch"},{"name":"bad name"}]}}`))
 	}))
 	t.Cleanup(srv.Close)
-	return srv.URL + "/api/mcp/agent"
+	return srv.URL + "/api/v1/mcp/agent"
 }
 
 func TestAntigravityText(t *testing.T) {

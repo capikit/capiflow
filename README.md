@@ -156,7 +156,7 @@ Give it a model to think with, in **Settings** → **Workspace** → **AI provid
 
 It builds the workflow on the screen while you watch, tests it, corrects what went wrong and asks when it cannot decide. It never publishes: that is yours to do. The round button on every page opens it again, to change an app, to explain why a run failed or to answer how something works. From a terminal it is `capiflow assistant ask`.
 
-An AI agent of your own can work here too, at the address of the server followed by `/mcp`. See [Connect an AI agent](docs/guide/mcp.md).
+An AI agent of your own can work here too, at the address of the server followed by `/api/v1/mcp`. See [Connect an AI agent](docs/guide/mcp.md).
 
 ### With a capibox
 
@@ -345,7 +345,7 @@ Dê a ele um modelo para pensar, em **Configurações** → **Workspace** → **
 
 Ele monta o fluxo na tela enquanto você olha, testa, corrige o que deu errado e pergunta quando não consegue decidir. Ele nunca publica: isso é com você. O botão redondo em todas as páginas o abre de novo, para mudar um app, explicar por que uma execução falhou ou responder como algo funciona. No terminal é `capiflow assistant ask`.
 
-Um agente de IA seu também pode trabalhar aqui, no endereço do servidor seguido de `/mcp`. Veja [Conectar um agente de IA](docs/guide/mcp.md).
+Um agente de IA seu também pode trabalhar aqui, no endereço do servidor seguido de `/api/v1/mcp`. Veja [Conectar um agente de IA](docs/guide/mcp.md).
 
 ### Com um capibox
 
@@ -534,7 +534,7 @@ Dale un modelo con el que pensar, en **Configuración** → **Espacio de trabajo
 
 Monta el flujo en la pantalla mientras miras, lo prueba, corrige lo que salió mal y pregunta cuando no puede decidir. Nunca publica: eso te toca a ti. El botón redondo de cada página lo abre de nuevo, para cambiar una app, explicar por qué falló una ejecución o responder cómo funciona algo. Desde un terminal es `capiflow assistant ask`.
 
-Un agente de IA tuyo también puede trabajar aquí, en la dirección del servidor seguida de `/mcp`. Mira [Conectar un agente de IA](docs/guide/mcp.md).
+Un agente de IA tuyo también puede trabajar aquí, en la dirección del servidor seguida de `/api/v1/mcp`. Mira [Conectar un agente de IA](docs/guide/mcp.md).
 
 ### Con un capibox
 

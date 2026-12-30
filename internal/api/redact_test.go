@@ -94,7 +94,7 @@ func TestWebhookSecretRedacted(t *testing.T) {
 	if _, err := f.st.CreateAPIKey(ctx, f.admin.ID, "agent", mtoken[:10], hash, []string{"mcp"}, false); err != nil {
 		t.Fatal(err)
 	}
-	r := httptest.NewRequest("POST", "/mcp", nil)
+	r := httptest.NewRequest("POST", "/api/v1/mcp", nil)
 	r.Header.Set("Authorization", "Bearer "+mtoken)
 	out, err := f.api.mcpTool(r, "get_workflow", map[string]any{"workflow": "Hook"})
 	if err != nil {

@@ -97,7 +97,7 @@
 	let keyAccess = $state<'api' | 'mcp' | 'both'>('api');
 	let keyReadOnly = $state(false);
 	let newTokenMCP = $state(false);
-	const mcpURL = typeof location === 'undefined' ? '/mcp' : `${location.origin}/mcp`;
+	const mcpURL = typeof location === 'undefined' ? '/api/v1/mcp' : `${location.origin}/api/v1/mcp`;
 	let profile = $state({ name: session.user?.name ?? '', currentPassword: '', newPassword: '' });
 
 	const err = (e: unknown) => toast.error(e instanceof ApiError ? e.message : t('error.generic'));

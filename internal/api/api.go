@@ -96,7 +96,7 @@ type Deps struct {
 	Backups *backup.Manager
 	// Manifests applies the manifests folder (nil: turned off).
 	Manifests *autodeploy.Watcher
-	// MCP serves /mcp for external agents; MCPOrigins lists browser origins
+	// MCP serves /api/v1/mcp for external agents; MCPOrigins lists browser origins
 	// allowed to call it (agents send none).
 	MCP        bool
 	MCPOrigins []string
@@ -168,15 +168,10 @@ func (s *Server) Handler() http.Handler {
 	// Module triggers: a service calls the workflow's own address.
 	r.HandleFunc("/hooks/m/{wf}", s.moduleHook)
 	r.HandleFunc("/hooks/m/{wf}/{node}", s.moduleHook)
-	// Tools for external agents (Codex); authenticated by a per-turn token.
-	r.HandleFunc("/api/mcp/agent", s.Agent.ServeMCP)
-	// Control of capiflow for external agents (Claude Code, Codex, ...),
-	// authenticated with API keys that have the mcp scope.
-	r.HandleFunc("/mcp", s.serveMCP)
 	// MCP sign-in (OAuth 2.1): an agent harness finds out how to sign in,
 	// registers itself and gets a key a person allowed (mcp_oauth.go).
 	r.Get("/.well-known/oauth-protected-resource", s.protectedResourceMetadata)
-	r.Get("/.well-known/oauth-protected-resource/mcp", s.protectedResourceMetadata)
+	r.Get("/.well-known/oauth-protected-resource/api/v1/mcp", s.protectedResourceMetadata)
 	r.Get("/.well-known/oauth-authorization-server", s.authorizationServerMetadata)
 	r.HandleFunc("/.well-known/*", func(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusNotFound, "not_found", "not found") // not the interface's page
@@ -188,6 +183,13 @@ func (s *Server) Handler() http.Handler {
 	r.Route("/api/v1", func(r chi.Router) {
 		r.Use(middleware.Compress(5, "application/json"))
 		r.Get("/health", s.health)
+		// Control of capiflow for external agents (Claude Code, Codex, ...),
+		// authenticated with API keys that have the mcp scope. It answers every
+		// method itself: an agent that asks with GET must hear 405, not 401.
+		r.HandleFunc("/mcp", s.serveMCP)
+		// Tools of the assistant for the coding tools that power it (Codex);
+		// authenticated by a per-turn token.
+		r.HandleFunc("/mcp/agent", s.Agent.ServeMCP)
 		r.Get("/setup", s.setupStatus)
 		r.Post("/setup", s.setup)
 		r.Post("/auth/login", s.login)

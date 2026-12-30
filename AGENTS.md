@@ -9,7 +9,7 @@ a rule, a command or where something is corrects this file in the same pull requ
 One program on a server that runs workflows and serves what people need around them: tables that keep
 data, apps made of blocks, rooms where people and AI agents talk, connections to other services, and
 an assistant that builds all of it from a request in plain words. People use it with the panel in the
-browser, the command `capiflow`, YAML files, the REST API, or an AI agent connected to `/mcp`.
+browser, the command `capiflow`, YAML files, the REST API, or an AI agent connected to `/api/v1/mcp`.
 
 It is one of a family. Each works alone, and each completes the others:
 
@@ -40,7 +40,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 - **Nothing goes straight to `main`**: a short branch, a pull request, and CI passes before the merge.
   Before 1.0.0 a commit has no `!` and no `BREAKING CHANGE:`.
 - **One way in: the REST API.** The panel, the command, the files, the manifests folder, the assistant
-  and `/mcp` go through `/api/v1` or the same services behind it. Every route has its entry in
+  and `/api/v1/mcp` go through `/api/v1` or the same services behind it. Every route has its entry in
   `internal/api/reference.go`.
 - **What servers keep stays good.** The schema is a series of migrations in Go, for SQLite, Postgres
   and MySQL. One that was released is never edited: a change is a new file that keeps the data.
@@ -94,7 +94,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/ctl` | the commands that act on a server, through the API |
 | `internal/config` | the settings; all of them are in `schema.go` |
 | `internal/app`, `rolelink` | puts the server together, starts it and stops it; the roles that run in processes of their own |
-| `internal/api`, `eventbus` | the REST API, signing in, webhooks, `/mcp`; what the panel hears live |
+| `internal/api`, `eventbus` | the REST API, signing in, webhooks, `/api/v1/mcp`; what the panel hears live |
 | `internal/domain` | the things capiflow knows and their rules, without input or output |
 | `internal/store` | the database: a file for each table; the schema is in `migrations/` |
 | `internal/engine` | runs workflows: the queue, the workers, loops, pauses, stopping |

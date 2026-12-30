@@ -28,7 +28,7 @@ import (
 // with PKCE (S256 only), protected resource metadata (RFC 9728),
 // authorization server metadata (RFC 8414), dynamic client registration
 // (RFC 7591) and resource indicators (RFC 8707). An agent harness gets a
-// 401 from /mcp, finds this server's metadata, registers itself, opens the
+// 401 from /api/v1/mcp, finds this server's metadata, registers itself, opens the
 // browser on the consent page, and after a person allows it exchanges the
 // code for a key; nothing is copied by hand and nothing passes through the
 // model.
@@ -130,7 +130,7 @@ func (s *Server) publicOrigin(r *http.Request) string {
 	return scheme + "://" + host
 }
 
-func (s *Server) mcpResource(r *http.Request) string { return s.publicOrigin(r) + "/mcp" }
+func (s *Server) mcpResource(r *http.Request) string { return s.publicOrigin(r) + "/api/v1/mcp" }
 
 // sameResource compares two absolute addresses as RFC 8707 resources: the
 // scheme and host without case, a default port written or not.
@@ -273,7 +273,7 @@ func (s *Server) metadataHeaders(w http.ResponseWriter) {
 	w.Header().Set("Access-Control-Allow-Origin", "*")
 }
 
-// protectedResourceMetadata (RFC 9728) tells an agent who signs it in to /mcp.
+// protectedResourceMetadata (RFC 9728) tells an agent who signs it in to /api/v1/mcp.
 func (s *Server) protectedResourceMetadata(w http.ResponseWriter, r *http.Request) {
 	if !s.MCP {
 		writeError(w, http.StatusNotFound, "not_found", "the MCP endpoint is turned off (mcp.enabled)")
@@ -282,7 +282,7 @@ func (s *Server) protectedResourceMetadata(w http.ResponseWriter, r *http.Reques
 	s.metadataHeaders(w)
 	origin := s.publicOrigin(r)
 	writeJSON(w, http.StatusOK, map[string]any{
-		"resource":                 origin + "/mcp",
+		"resource":                 origin + "/api/v1/mcp",
 		"authorization_servers":    []string{origin},
 		"scopes_supported":         []string{"mcp"},
 		"bearer_methods_supported": []string{"header"},
@@ -313,7 +313,7 @@ func (s *Server) authorizationServerMetadata(w http.ResponseWriter, r *http.Requ
 	})
 }
 
-// mcpChallenge is the WWW-Authenticate header of a 401 from /mcp: where to
+// mcpChallenge is the WWW-Authenticate header of a 401 from /api/v1/mcp: where to
 // learn how to sign in.
 func (s *Server) mcpChallenge(r *http.Request, invalid bool) string {
 	v := `Bearer resource_metadata="` + s.publicOrigin(r) + `/.well-known/oauth-protected-resource", scope="mcp"`

@@ -3,7 +3,7 @@
 How the parts of capiflow fit, from a trigger to the end of a run. It is for who changes the code; [AGENTS.md](../AGENTS.md) says in which folder each thing is.
 
 ```text
-  capiflow (the command)   panel   manifests folder   AI agents (/mcp)
+  capiflow (the command)   panel   manifests folder   AI agents (/api/v1/mcp)
               \              |            |              /
                `-------------+--- REST API ------------'        internal/api
                                     |
@@ -40,7 +40,7 @@ A workflow has a draft, which people and the assistant change, and versions, whi
 - A graph has no cycles. A loop is a step (`core.loop`) that runs the steps of one of its outputs itself, once for each batch (`Flow.RunBranch`).
 - Nobody has to place steps. `domain/layout.go` puts them from left to right, and a step added between two others makes room for itself. What a person placed by hand stays.
 - Publishing is refused, with the reason, when a step misses a setting or a connection, or when another workflow already answers at the same address.
-- `internal/manifest` writes a workflow, a table or an app as a file, and reads it back. `capiflow apply`, the manifests folder, `/mcp` and the step `files.apply` all use it.
+- `internal/manifest` writes a workflow, a table or an app as a file, and reads it back. `capiflow apply`, the manifests folder, `/api/v1/mcp` and the step `files.apply` all use it.
 
 ## Runs that wait
 
@@ -94,7 +94,7 @@ Every app is at `/apps/<id>`. One with an address of its own is also there (`int
 
 It works through the same services as the panel, as the person who talks to it, and never with more rights. [The AI assistant](agent.md) says how a turn goes, what its tools are and how it is measured.
 
-An agent from outside, at `/mcp`, has tools too (`api/mcp_handlers.go`). Each one calls the REST API, inside the process, with the key of that agent. The key is made in Settings, or comes from signing in through the browser (`api/mcp_oauth.go`): then it is for one workspace, and lasts an hour until it is renewed.
+An agent from outside, at `/api/v1/mcp`, has tools too (`api/mcp_handlers.go`). Each one calls the REST API, inside the process, with the key of that agent. The key is made in Settings, or comes from signing in through the browser (`api/mcp_oauth.go`): then it is for one workspace, and lasts an hour until it is renewed.
 
 ## Who may do what
 

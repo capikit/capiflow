@@ -457,7 +457,7 @@ func TestModuleHookLimits(t *testing.T) {
 // MCP explain and the assistant's catalogue show the module trigger.
 func TestExplainModuleTrigger(t *testing.T) {
 	f := hookServer(t)
-	r := httptest.NewRequest("POST", "/mcp", nil)
+	r := httptest.NewRequest("POST", "/api/v1/mcp", nil)
 	r.Header.Set("Authorization", "Bearer "+f.token)
 	out, err := f.api.mcpTool(r, "explain", map[string]any{"topic": "whatsapp.messageReceived"})
 	if err != nil {

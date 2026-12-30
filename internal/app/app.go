@@ -197,7 +197,7 @@ func New(ctx context.Context, cfg *config.Config) (*App, error) {
 	if mcpHost == "" || mcpHost == "0.0.0.0" || mcpHost == "::" {
 		mcpHost = "127.0.0.1"
 	}
-	ag.SetMCPURL("http://" + net.JoinHostPort(mcpHost, cfg.Port) + "/api/mcp/agent")
+	ag.SetMCPURL("http://" + net.JoinHostPort(mcpHost, cfg.Port) + "/api/v1/mcp/agent")
 	sch := scheduler.New(st, eng, log)
 	sch.Paused = cfg.Paused
 	sch.Secrets = eng.CredentialData

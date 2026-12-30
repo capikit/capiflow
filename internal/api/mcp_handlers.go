@@ -333,7 +333,7 @@ func (c *mcpCaller) call(method, path string, body any, out any) error {
 		rd, ctype = bytes.NewReader(data), "application/json"
 	}
 	// A fresh route context: chi would otherwise continue routing the outer
-	// POST /mcp request.
+	// POST /api/v1/mcp request.
 	ctx := context.WithValue(c.outer.Context(), chi.RouteCtxKey, nil)
 	ctx = context.WithValue(ctx, ctxMCP, true)
 	req, err := http.NewRequestWithContext(ctx, method, "/api/v1"+path, rd)

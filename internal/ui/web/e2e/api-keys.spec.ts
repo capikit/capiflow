@@ -34,6 +34,21 @@ for (const mode of ['light', 'dark'] as const)
 		const outside = await playwright.request.newContext({ baseURL, storageState: { cookies: [], origins: [] } });
 		const me = () => outside.get('/api/v1/auth/me', { headers: { Authorization: `Bearer ${token}` } });
 		expect((await me()).ok()).toBeTruthy();
+
+		// The address copied from the page is where an agent gets in.
+		await made.getByRole('button', { name: 'Copy' }).nth(1).click();
+		const address = await page.evaluate(() => navigator.clipboard.readText());
+		expect(address).toBe(new URL('/api/v1/mcp', page.url()).href);
+		const hello = await outside.post(address, {
+			headers: { Authorization: `Bearer ${token}`, Accept: 'application/json, text/event-stream' },
+			data: {
+				jsonrpc: '2.0',
+				id: 1,
+				method: 'initialize',
+				params: { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '1' } }
+			}
+		});
+		expect(((await hello.json()) as any).result.serverInfo.name).toBe('capiflow');
 		await page.getByRole('listitem').filter({ hasText: name }).getByRole('button', { name: 'Delete' }).click();
 		await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click();
 		await expect(page.getByText(name)).toHaveCount(0);

@@ -39,7 +39,7 @@ func TestReferenceMarkdown(t *testing.T) {
 }
 
 // TestReferenceCoversEntryPoints does the same for the routes outside
-// /api/v1 (MCP, its sign-in, webhooks).
+// /api/v1 (the sign-in of MCP, webhooks).
 func TestReferenceCoversEntryPoints(t *testing.T) {
 	documented := map[string]bool{}
 	for _, e := range entryPoints {

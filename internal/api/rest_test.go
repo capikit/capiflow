@@ -110,7 +110,7 @@ func (s *restSetup) restMCP(t *testing.T, userID string) func(tool string, args 
 		t.Fatal(err)
 	}
 	return func(tool string, args map[string]any) (string, error) {
-		r := httptest.NewRequest("POST", "/mcp", nil)
+		r := httptest.NewRequest("POST", "/api/v1/mcp", nil)
 		r.Header.Set("Authorization", "Bearer "+token)
 		return s.api.mcpTool(r, tool, args)
 	}

@@ -30,7 +30,7 @@ func (f *ctlFixture) tool(t *testing.T, name string, args map[string]any) string
 func (f *ctlFixture) toolAs(t *testing.T, token, name string, args map[string]any) string {
 	t.Helper()
 	b, _ := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": name, "arguments": args}})
-	req, _ := http.NewRequest("POST", f.server+"/mcp", strings.NewReader(string(b)))
+	req, _ := http.NewRequest("POST", f.server+"/api/v1/mcp", strings.NewReader(string(b)))
 	req.Header.Set("Authorization", "Bearer "+token)
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json, text/event-stream")

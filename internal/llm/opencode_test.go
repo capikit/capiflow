@@ -33,7 +33,7 @@ func TestParseOpenCodeEvent(t *testing.T) {
 
 func TestOpenCodeConfig(t *testing.T) {
 	o := NewOpenCode("", "")
-	dir, err := o.workdir("be helpful", "http://127.0.0.1:1/api/mcp/agent")
+	dir, err := o.workdir("be helpful", "http://127.0.0.1:1/api/v1/mcp/agent")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -64,10 +64,10 @@ func TestOpenCodeConfig(t *testing.T) {
 	if s := cfg.MCP.Servers["capiflow"]; s.URL == "" || s.Headers["Authorization"] != "Bearer {env:CAPIFLOW_MCP_TOKEN}" {
 		t.Errorf("mcp: %+v", cfg.MCP)
 	}
-	if again, _ := o.workdir("be helpful", "http://127.0.0.1:1/api/mcp/agent"); again != dir {
+	if again, _ := o.workdir("be helpful", "http://127.0.0.1:1/api/v1/mcp/agent"); again != dir {
 		t.Error("same instructions should reuse the directory")
 	}
-	if other, _ := o.workdir("other", "http://127.0.0.1:1/api/mcp/agent"); other == dir {
+	if other, _ := o.workdir("other", "http://127.0.0.1:1/api/v1/mcp/agent"); other == dir {
 		t.Error("different instructions share a directory")
 	}
 }

@@ -6,7 +6,7 @@ The connection uses MCP, an open way for agents to use the tools of other progra
 
 ## Connect it by signing in
 
-The address for agents is the one of your server followed by `/mcp`, such as `https://capiflow.example.com/mcp`.
+The address for agents is the one of your server followed by `/api/v1/mcp`, such as `https://capiflow.example.com/api/v1/mcp`.
 
 1. In your agent, add an MCP server of the HTTP kind with that address. Give it no key.
 2. The agent opens your browser on the page **Connect an AI agent**. Sign in if the page asks you to.
@@ -25,7 +25,7 @@ An agent on a machine without a browser needs a key. Make one in **Settings** â†
   "mcpServers": {
     "capiflow": {
       "type": "http",
-      "url": "https://capiflow.example.com/mcp",
+      "url": "https://capiflow.example.com/api/v1/mcp",
       "headers": {
         "Authorization": "Bearer YOUR_KEY"
       }

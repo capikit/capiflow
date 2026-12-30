@@ -29,7 +29,7 @@ func TestMCPOfficialClient(t *testing.T) {
 			t.Fatalf("sign in: %d", status)
 		}
 		c := mcp.NewClient(&mcp.Implementation{Name: "test", Version: "1"}, nil)
-		session, err := c.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: o.server + "/mcp", HTTPClient: &http.Client{Transport: withKey{tok.AccessToken}}}, nil)
+		session, err := c.Connect(ctx, &mcp.StreamableClientTransport{Endpoint: o.server + "/api/v1/mcp", HTTPClient: &http.Client{Transport: withKey{tok.AccessToken}}}, nil)
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -80,7 +80,7 @@ func TestMCPOlderClients(t *testing.T) {
 	clientID, redirect, code := o.signIn(false)
 	tok, _ := o.exchange(clientID, redirect, code, testVerifier)
 	post := func(body, version string, out any) *http.Response {
-		req, _ := http.NewRequest("POST", o.server+"/mcp", strings.NewReader(body))
+		req, _ := http.NewRequest("POST", o.server+"/api/v1/mcp", strings.NewReader(body))
 		req.Header.Set("Authorization", "Bearer "+tok.AccessToken)
 		req.Header.Set("Content-Type", "application/json")
 		if version != "" {

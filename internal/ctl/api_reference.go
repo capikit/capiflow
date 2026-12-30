@@ -244,6 +244,8 @@ func whoMay(access string) string {
 	words := map[string]string{
 		"public":            "anyone, without signing in",
 		"signedIn":          "anyone signed in, or an API key",
+		"agent":             "an API key of the kind for AI agents (MCP)",
+		"turn":              "the assistant's own programs, with a token made for one turn",
 		"person":            "a person signed in to the panel (no API key)",
 		"view":              "every member of the workspace",
 		"edit":              "editors, administrators and owners of the workspace",

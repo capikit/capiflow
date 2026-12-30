@@ -199,7 +199,7 @@ func TestMCPListTablesByProject(t *testing.T) {
 	}
 	call := func(args map[string]any) []map[string]any {
 		t.Helper()
-		r := httptest.NewRequest("POST", "/mcp", nil)
+		r := httptest.NewRequest("POST", "/api/v1/mcp", nil)
 		r.Header.Set("Authorization", "Bearer "+token)
 		out, err := f.api.mcpTool(r, "list_tables", args)
 		if err != nil {
@@ -223,7 +223,7 @@ func TestMCPListTablesByProject(t *testing.T) {
 	if len(none) != 1 || none[0]["name"] != "loose" || none[0]["project"] != nil {
 		t.Fatalf("none: %v", none)
 	}
-	r := httptest.NewRequest("POST", "/mcp", nil)
+	r := httptest.NewRequest("POST", "/api/v1/mcp", nil)
 	r.Header.Set("Authorization", "Bearer "+token)
 	if _, err := f.api.mcpTool(r, "list_tables", map[string]any{"project": "Nope"}); err == nil {
 		t.Fatal("unknown project accepted")

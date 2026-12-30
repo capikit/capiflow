@@ -272,7 +272,7 @@ a `reason` (`problem.go`), and the panel has a sentence for each.
 Codex, Claude Code, Antigravity and OpenCode run their own loop. They use a subscription in
 place of an API key, and reach the assistant's tools over MCP:
 
-1. Each turn gets a random token, bound to that run, and the address `/api/mcp/agent`
+1. Each turn gets a random token, bound to that run, and the address `/api/v1/mcp/agent`
    (`external.go`). Tools, modes and approvals are the same as for any provider.
 2. capiflow's prompt takes the place of the program's own, and the tools of the program (shell,
    files, web, subagents) are off.

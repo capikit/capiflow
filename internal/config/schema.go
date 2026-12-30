@@ -39,7 +39,7 @@ var sections = []struct{ prefix, title string }{
 	{"log", "Logs"},
 	{"exec", "Workflow executions"},
 	{"llm", "AI models from the environment (providers can also be added in Settings, encrypted in the database)"},
-	{"mcp", "MCP server for external AI agents (Claude Code, Codex, OpenCode...) at /mcp, authenticated with API keys (made by hand or by MCP sign-in)"},
+	{"mcp", "MCP server for external AI agents (Claude Code, Codex, OpenCode...) at /api/v1/mcp, authenticated with API keys (made by hand or by MCP sign-in)"},
 	{"manifests", "A folder of YAML files (tables, workflows and apps) applied automatically when they change"},
 	{"backup", "Backups of the whole server (database, users' tables, pictures, certificates, modules) on a schedule; restore with capiflow local restore"},
 	{"legal", "Who runs this server, shown in its terms of use and privacy notice (the pages at /legal/terms and /legal/privacy)"},
@@ -108,7 +108,7 @@ var Keys = []Key{
 	{Name: "trusted_proxies", Default: []string{}, Help: "addresses or CIDR ranges of reverse proxies in front of capiflow whose X-Forwarded-For is believed; everyone else's is ignored. A proxy on this machine counts only when listed (127.0.0.1, ::1)"},
 	{Name: "legal.operator", Default: "", Help: "the person or company that runs this server and answers for its users' data"},
 	{Name: "legal.contact", Default: "", Help: "where users write about their data or the terms: an e-mail address or a page"},
-	{Name: "mcp.allowed_origins", Default: []string{}, Help: "browser origins allowed to call /mcp (empty: none; agents send no Origin)"},
+	{Name: "mcp.allowed_origins", Default: []string{}, Help: "browser origins allowed to call /api/v1/mcp (empty: none; agents send no Origin)"},
 
 	{Name: "outbound.allow_private", Default: false, Help: "let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN"},
 	{Name: "outbound.allow", Default: []string{}, Help: "CIDR ranges, addresses or host names always allowed, even loopback, e.g. [127.0.0.1/32] for a model server on this machine or [192.168.1.20] for a LAN Jenkins", Kind: "netlist"},

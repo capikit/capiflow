@@ -62,7 +62,7 @@ To finish it:
 4. Add it to [the guide](guide/steps.md).
 5. Test what it does without the real system: `internal/nodes/native/base_test.go` and its neighbors show how.
 
-The tests fail while a word, a logo or the line in the guide is missing. The assistant, the files, `/mcp` and `capiflow explain` know the step from its description, and need nothing more.
+The tests fail while a word, a logo or the line in the guide is missing. The assistant, the files, `/api/v1/mcp` and `capiflow explain` know the step from its description, and need nothing more.
 
 ## What the description says
 
