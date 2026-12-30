@@ -50,7 +50,7 @@ centred and touching the edges of its box.
    and `reference.webp`. Never edit those files by hand.
 4. **Review it** with the checklist in
    [docs/development.md](../docs/development.md#pictures): full size and the smallest
-   size it is shown at, on dark and on light, the mouth in the snout, a clean edge. Show
-   the owner before it merges.
+   size it is shown at, on dark and on light, the mouth in the snout, a clean edge. It is
+   seen beside the one it replaces, and approved, before it merges.
 
 The tools need Python 3 and Pillow.

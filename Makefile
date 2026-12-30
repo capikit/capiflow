@@ -29,7 +29,7 @@ release:
 		(cd dist/release && sha256sum $$name >> SHA256SUMS); \
 	done
 
-# Signs a published release after building the same files here (its owner only).
+# Signs a published release after building the same files here (only who has the release key).
 sign-release:
 	scripts/sign-release.sh $(VERSION)
 
@@ -37,7 +37,7 @@ sign-release:
 modules:
 	go run ./scripts/modules note
 
-# Signs and publishes the official modules of main (the releases' owner only).
+# Signs and publishes the official modules of main (only who has the release key).
 sign-modules:
 	scripts/sign-modules.sh
 

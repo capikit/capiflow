@@ -5,7 +5,7 @@
 #
 # A release holds one binary for each platform (capiflow_linux_amd64…), their
 # SHA256SUMS and the licences of what they contain. It stays a pre-release until
-# its owner has built the same files and signed them (make sign-release):
+# who has the release key has built the same files and signed them (make sign-release):
 # deploy/install.sh and the servers that update themselves take only signed ones.
 name: Release
 
@@ -116,7 +116,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ steps.version.outputs.tag }}
         run: |
-          # A pre-release until its owner signs it (scripts/sign-release.sh), so
+          # A pre-release until it is signed (scripts/sign-release.sh), so
           # "latest" is always a version the installer and servers accept.
           flags=(--target "$GITHUB_SHA" --generate-notes --title "$TAG" --prerelease)
           gh release create "$TAG" "${flags[@]}" dist/release/capiflow_* dist/release/SHA256SUMS dist/release/THIRD_PARTY_NOTICES.txt

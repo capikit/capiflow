@@ -38,8 +38,9 @@ a container needs belongs to capibox.
 - **Conventional Commits**: `fix(engine): keep the order of the items after a loop`. The body says
   why. Before v1 there is no `!` and no `BREAKING CHANGE:`.
 - **The merge that raises `VERSION` is the release**, a pull request of its own when there is enough
-  to deliver. GitHub builds it and publishes a pre-release. Its owner builds the same files, compares
-  and signs them; servers take only what is signed. The official modules have their own signed list.
+  to deliver. GitHub builds it and publishes a pre-release. Who has the release key builds the same
+  files, compares and signs them; servers take only what is signed. The official modules have
+  their own signed list.
 - **One way in: the REST API.** The panel, the command, the files, the manifests folder, the assistant
   and `/mcp` go through `/api/v1` or the same services behind it. Every field is in the API and in the
   files, and every action has a command. Every route has its entry in `internal/api/reference.go`.
@@ -94,7 +95,7 @@ a container needs belongs to capibox.
 | measure the assistant, with a real model | `capiflow assistant check scenarios/*.yaml` |
 | note a changed module | `make modules` |
 | build the files of a release | `make web release` |
-| sign, for the owner | `make sign-modules`, then `make sign-release VERSION=v1.2.3` |
+| sign, with the release key | `make sign-modules`, then `make sign-release VERSION=v1.2.3` |
 
 ## Where things are
 

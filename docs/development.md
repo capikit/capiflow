@@ -118,7 +118,7 @@ The logo, the icons and the poses of the capybara are made from the files in [br
 2. On the capybara, the mouth is inside the lower part of the snout, under the nostril, and never on the cheek. The eyes have the same size, the ears are small and round, and the paws and toes are the right number.
 3. It reads as a capybara, with a long and blunt snout, and not as a bear or a dog.
 4. There is no text or mark in it, the background is clean, and nothing private shows.
-5. The owner of the project sees it, beside the one it replaces, and agrees.
+5. It is seen beside the one it replaces, and approved.
 
 One that fails is made again as a picture, or left out.
 
@@ -177,7 +177,7 @@ CI runs what the change needs. When only the docs change, it runs the tests that
 
 ## Releases
 
-A release is a pull request that only raises `VERSION`. After the merge GitHub builds it and publishes a pre-release, which no server takes yet. Its owner then runs, on their own computer:
+A release is a pull request that only raises `VERSION`. After the merge GitHub builds it and publishes a pre-release, which no server takes yet. Who has the release key then runs, on their own computer:
 
 1. `make sign-modules`, when an official module changed. It signs the list of the modules and publishes it, and servers take it within 12 hours. The next step refuses to go on without it.
 2. `make sign-release VERSION=v1.2.3`. It asks for the password of the key, builds the same files, compares them with the published ones, signs their sums and marks the release as the latest.
