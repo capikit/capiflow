@@ -201,7 +201,7 @@ To change one:
 1. Edit its folder and raise `version`, because a version that was published never changes. Set `needs` when it uses something that only a newer capiflow has.
 2. Give `testdata/samples.json` an example of what you changed.
 3. Run `make modules`, which writes the new digest in `modules/versions.json`. A test fails until it is done.
-4. `go run ./scripts/modules dev DIR` signs all of them with a key made for the occasion, and prints the two settings that make a scratch server take them from `DIR`.
+4. `go run ./tools/modules dev DIR` signs all of them with a key made for the occasion, and prints the two settings that make a scratch server take them from `DIR`.
 
 They reach servers when the owner of the releases runs [`make sign-modules`](development.md#releases).
 

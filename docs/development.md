@@ -182,7 +182,24 @@ CI runs what the change needs. When only the docs change, it runs the tests that
 
 A release is a pull request that only raises `VERSION`. After the merge GitHub builds it and publishes a pre-release, which no server takes yet. Who has the release key then runs, on their own computer:
 
-1. `make sign-modules`, when an official module changed. It signs the list of the modules and publishes it, and servers take it within 12 hours. The next step refuses to go on without it.
-2. `make sign-release VERSION=v1.2.3`. It asks for the password of the key, builds the same files, compares them with the published ones, signs their sums and marks the release as the latest.
+1. `make sign-modules`, when an official module changed. It shows what is new, signs the list of the modules and publishes it, and servers take it within 12 hours. The next step refuses to go on without it.
+2. `make sign-release VERSION=v1.2.3`. It asks for the password of the key and does the rest by itself: it builds the same files, compares them with the published ones, signs their sums and marks the release as the latest. If one file is different, nothing is signed.
 
-Servers and the installer take only what is signed. The key is in `~/.config/capikit/release.key`, or in the file that `CAPIKIT_RELEASE_KEY` names, and serves the whole family. `go run ./scripts/release-sign new` makes one. Keep a copy of it and of its password: without them, each server has to be updated by hand.
+Servers and the installer take only what is signed. Both commands need `git` and `gh`, already signed in to GitHub. To sign without typing, have the password in `CAPIKIT_RELEASE_PASSWORD`.
+
+### The key
+
+The key is a file that proves who made a release. It is made only once, and is the same for the whole family:
+
+```bash
+make new-key
+```
+
+It asks for a new password, of at least 16 characters, and leaves two halves:
+
+- **The private one** is the file `~/.config/capikit/release.key`, closed with that password. It never goes to GitHub. `CAPIKIT_RELEASE_KEY` can name another file.
+- **The public one** goes in the program, the installer and `SECURITY.md`. It is not a secret: commit the three files. The other tools of the family need the same one.
+
+Then keep a copy of the private file and its password outside of this computer, for example in a password manager. To sign on another computer, put the copy in the same place there.
+
+Without the file or without its password, nothing more can be signed, and nobody can get them back. What is installed goes on working, but only takes releases of the key that it knows. In that case, move the old file away, run `make new-key` again, sign the modules and a release, and tell people to install capiflow once more.

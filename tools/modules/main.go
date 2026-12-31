@@ -1,9 +1,9 @@
 // Command modules prepares the official modules of the folder modules/ to be
 // published.
 //
-//	go run ./scripts/modules note       # after changing one: records its new version
-//	go run ./scripts/modules pack DIR   # the packages and the list, to be signed
-//	go run ./scripts/modules dev DIR    # the same, signed with a key made now, to try them
+//	go run ./tools/modules note       # after changing one: records its new version
+//	go run ./tools/modules pack DIR   # the packages and the list, to be signed
+//	go run ./tools/modules dev DIR    # the same, signed with a key made now, to try them
 package main
 
 import (

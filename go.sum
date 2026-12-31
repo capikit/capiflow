@@ -64,8 +64,8 @@ github.com/capikit/containers v0.1.1 h1:ZdLcTgBGZDIWW7+Ny7K2eyCQJvMPnuHEU0aWXrPs
 github.com/capikit/containers v0.1.1/go.mod h1:em8PXwmnsvx/baq90pi7AnW/SDNhUHGH2MDABAY9q4U=
 github.com/capikit/netguard v0.1.0 h1:+sUh3O5FJ7LbLBAR1Oq5EplBr1WY+mtgs4WuekzP+M8=
 github.com/capikit/netguard v0.1.0/go.mod h1:O4hwJtQuhYVyShg81/RzRc7lUQANzhwQEdNhMjmVTjI=
-github.com/capikit/release v0.1.0 h1:VSdLe3mUP3fy7Kynue/9aOKclapuOrfU4dumYGo14/8=
-github.com/capikit/release v0.1.0/go.mod h1:DQvWuM88KfH/PDYNQfzUy0MNmLOBAehF7dmXnzvjxv0=
+github.com/capikit/release v0.2.1 h1:STaYNqZtV2sicIY3+IdBpYCimdrfsLbEyJI3s0TMgMM=
+github.com/capikit/release v0.2.1/go.mod h1:DQvWuM88KfH/PDYNQfzUy0MNmLOBAehF7dmXnzvjxv0=
 github.com/capikit/vault v0.1.0 h1:eDPH+NffsqVZD1p6pjSDb6M38wV5do3glqMnqbVxVwU=
 github.com/capikit/vault v0.1.0/go.mod h1:4CknQWkta/YA6wKqMT8aZv8UprEVUv2fguiYRik8c7c=
 github.com/capikit/wallcron v0.1.0 h1:Li/pqPl0uHnIjpJ1JLlFMYOqH/bDxLWqu/H9EXnoJWA=

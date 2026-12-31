@@ -16,7 +16,7 @@ export CAPIFLOW_OUTBOUND_ALLOW="127.0.0.2/32"
 # The people of the tests (fixtures.ts, member) come from addresses of their own.
 export CAPIFLOW_TRUSTED_PROXIES="127.0.0.1,::1"
 # The official modules of this very source, signed with a key made now.
-(cd ../../.. && go run ./scripts/modules dev "$DIR/modules" > "$DIR/modules.env")
+(cd ../../.. && go run ./tools/modules dev "$DIR/modules" > "$DIR/modules.env")
 . "$DIR/modules.env"
 "$BIN" local keygen > "$DIR/master.key"
 chmod 600 "$DIR/master.key"
