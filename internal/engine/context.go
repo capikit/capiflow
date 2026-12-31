@@ -16,7 +16,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 	"github.com/capikit/netguard"
 )
 
@@ -310,14 +310,14 @@ func (c *nodeContext) ProjectID() string {
 // dockerHost). Without one it uses the local socket, which works only when
 // the operating system lets the capiflow local user reach it: access is granted by
 // the connection or by the host, not by an capiflow switch.
-func (c *nodeContext) Docker() (*docker.Client, error) {
+func (c *nodeContext) Docker() (*containers.Client, error) {
 	host := ""
 	if typ, data, err := c.Credential(); err != nil {
 		return nil, err
 	} else if typ == "dockerHost" {
 		host, _ = data["host"].(string)
 	}
-	cli, err := docker.NewGuarded(host)
+	cli, err := containers.NewGuarded(host)
 	if err != nil {
 		return nil, fmt.Errorf("docker connection: %w", err)
 	}
@@ -326,7 +326,7 @@ func (c *nodeContext) Docker() (*docker.Client, error) {
 
 func (c *nodeContext) WorkflowID() string { return c.ex.WorkflowID }
 
-// Dial reaches an address through the outbound guard (internal/netguard):
+// Dial reaches an address through the outbound guard (netguard):
 // loopback, metadata and private addresses are refused unless the server
 // configuration opens them.
 func (c *nodeContext) Dial(ctx context.Context, addr string) (net.Conn, error) {

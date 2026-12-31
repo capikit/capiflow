@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // What the server says about code in other languages is what is so now, not
@@ -15,7 +15,7 @@ func TestDockerAnswers(t *testing.T) {
 	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		_, _ = w.Write([]byte(`{"Version":"28.0.0"}`))
 	}))
-	there, err := docker.New(strings.Replace(srv.URL, "http://", "tcp://", 1))
+	there, err := containers.New(strings.Replace(srv.URL, "http://", "tcp://", 1))
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -26,7 +26,7 @@ func TestDockerAnswers(t *testing.T) {
 	if a := (&App{docker: there}); a.dockerAnswers(t.Context()) {
 		t.Error("one that is gone")
 	}
-	missing, _ := docker.New("unix://" + t.TempDir() + "/docker.sock")
+	missing, _ := containers.New("unix://" + t.TempDir() + "/docker.sock")
 	if a := (&App{docker: missing}); a.dockerAnswers(t.Context()) {
 		t.Error("a computer without Docker")
 	}

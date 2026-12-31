@@ -20,7 +20,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // Store is the persistence the engine needs.
@@ -57,7 +57,7 @@ type Options struct {
 	NodeParallelism int
 	// Docker is the daemon the code of other languages runs on when there is
 	// no capibox to run it; nil when there is none.
-	Docker *docker.Client
+	Docker *containers.Client
 	// UserData holds the workspaces' tables; nil disables table steps.
 	UserData *userdata.Store
 	// Files applies YAML files; set with SetFiles.

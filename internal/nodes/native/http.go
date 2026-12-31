@@ -245,7 +245,7 @@ func downloadName(resp *http.Response, u *url.URL) string {
 // dialTransport is the default transport with connections opened by dial
 // (nodes.Context.Dial), so a host that names an application of the
 // workspace reaches it and every other host passes the outbound guard
-// (internal/netguard), redirects included. No proxy from the environment is
+// (netguard), redirects included. No proxy from the environment is
 // used: it would fetch the address on capiflow's behalf, past the guard.
 func dialTransport(dial func(ctx context.Context, addr string) (net.Conn, error)) *http.Transport {
 	t := http.DefaultTransport.(*http.Transport).Clone()

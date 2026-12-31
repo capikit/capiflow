@@ -9,7 +9,7 @@ require (
 	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
 	github.com/caddyserver/certmagic v0.25.6
 	github.com/capikit/auth v0.1.0
-	github.com/capikit/docker v0.1.0
+	github.com/capikit/containers v0.1.1
 	github.com/capikit/netguard v0.1.0
 	github.com/capikit/release v0.1.0
 	github.com/capikit/vault v0.1.0

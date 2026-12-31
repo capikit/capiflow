@@ -16,7 +16,7 @@ import (
 	"github.com/capikit/capiflow/internal/changes"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // Kind classifies a node.
@@ -271,7 +271,7 @@ type Context interface {
 	Credential() (string, map[string]any, error)
 	LLM() LLM
 	// Docker returns the daemon client, or an error when Docker is disabled.
-	Docker() (*docker.Client, error)
+	Docker() (*containers.Client, error)
 	// Capibox opens the capibox of a connection: the one the step was given,
 	// else the one called name, else the only one the workspace has.
 	Capibox(name string) (*capibox.Client, error)

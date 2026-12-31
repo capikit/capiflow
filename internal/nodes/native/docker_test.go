@@ -18,7 +18,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/store"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 func TestRiskByOperation(t *testing.T) {
@@ -44,7 +44,7 @@ func TestDockerContainerIdempotent(t *testing.T) {
 	if img == "" {
 		t.Skip("set CAPIFLOW_TEST_DOCKER_IMAGE to an image present locally")
 	}
-	cli, err := docker.New(os.Getenv("CAPIFLOW_TEST_DOCKER_HOST"))
+	cli, err := containers.New(os.Getenv("CAPIFLOW_TEST_DOCKER_HOST"))
 	if err != nil {
 		t.Fatal(err)
 	}

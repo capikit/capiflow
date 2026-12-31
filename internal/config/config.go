@@ -108,7 +108,7 @@ type Config struct {
 	// TrustedProxies are the reverse proxies whose X-Forwarded-For counts.
 	TrustedProxies []string
 	// OutboundAllowPrivate and OutboundAllow open private ranges and chosen
-	// addresses to outbound connections (internal/netguard).
+	// addresses to outbound connections (netguard).
 	OutboundAllowPrivate bool
 	OutboundAllow        []string
 	// MCPAllowedOrigins lists browser origins allowed to call /api/v1/mcp.

@@ -13,7 +13,7 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // Docker nodes manage containers on the host through the Docker daemon.
@@ -135,7 +135,7 @@ func dockerContainer() nodes.Node {
 				return []domain.Item{{"name": name, "stdout": so, "stderr": se}}, nil
 			case "remove":
 				err := cli.RemoveContainer(ctx, name, true, false)
-				if errors.Is(err, docker.ErrNotFound) {
+				if errors.Is(err, containers.ErrNotFound) {
 					return []domain.Item{{"name": name, "changed": false, "action": "absent"}}, nil
 				}
 				if err != nil {
@@ -184,9 +184,9 @@ func dockerContainer() nodes.Node {
 	})
 }
 
-func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]domain.Item, error) {
+func runContainer(c nodes.Context, cli *containers.Client, i int, name string) ([]domain.Item, error) {
 	ctx := c.Ctx()
-	spec := docker.ContainerSpec{Name: name}
+	spec := containers.ContainerSpec{Name: name}
 	var err error
 	if spec.Image, err = c.String("image", i); err != nil {
 		return nil, err
@@ -217,14 +217,14 @@ func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]do
 		if cp <= 0 {
 			return nil, errors.New("each published port needs a container port")
 		}
-		p := docker.Port{ContainerPort: cp, HostPort: toInt(r["host"]), Protocol: str(r["protocol"]), HostIP: str(r["bind"])}
+		p := containers.Port{ContainerPort: cp, HostPort: toInt(r["host"]), Protocol: str(r["protocol"]), HostIP: str(r["bind"])}
 		spec.Ports = append(spec.Ports, p)
 	}
 	if rows, err = collection(c, "volumes", i); err != nil {
 		return nil, err
 	}
 	for _, r := range rows {
-		m := docker.Mount{Source: str(r["source"]), Target: str(r["target"]), ReadOnly: r["readOnly"] == true}
+		m := containers.Mount{Source: str(r["source"]), Target: str(r["target"]), ReadOnly: r["readOnly"] == true}
 		if m.Source == "" || !strings.HasPrefix(m.Target, "/") {
 			return nil, errors.New("each volume needs a source and an absolute path in the container")
 		}
@@ -247,7 +247,7 @@ func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]do
 
 	// The hash covers everything that defines the container, so an unchanged
 	// node leaves the running container alone.
-	sum := sha256.Sum256([]byte(docker.MarshalSpec(spec)))
+	sum := sha256.Sum256([]byte(containers.MarshalSpec(spec)))
 	hash := hex.EncodeToString(sum[:8])
 	spec.Labels = map[string]string{}
 	for k, v := range extra {
@@ -284,7 +284,7 @@ func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]do
 	action := "created"
 	existing, err := cli.InspectContainer(ctx, name)
 	switch {
-	case errors.Is(err, docker.ErrNotFound):
+	case errors.Is(err, containers.ErrNotFound):
 	case err != nil:
 		return nil, err
 	default:
@@ -349,7 +349,7 @@ func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]do
 	return []domain.Item{item}, nil
 }
 
-func imageID(ctx context.Context, cli *docker.Client, ref string) string {
+func imageID(ctx context.Context, cli *containers.Client, ref string) string {
 	imgs, err := cli.ListImages(ctx)
 	if err != nil {
 		return ""
@@ -456,7 +456,7 @@ func dockerImage() nodes.Node {
 			}
 			if op == "remove" {
 				err := cli.RemoveImage(c.Ctx(), ref, false)
-				if errors.Is(err, docker.ErrNotFound) {
+				if errors.Is(err, containers.ErrNotFound) {
 					return []domain.Item{{"image": ref, "changed": false}}, nil
 				}
 				if err == nil {
@@ -521,7 +521,7 @@ func dockerNetwork() nodes.Node {
 			switch op {
 			case "remove":
 				err := cli.RemoveNetwork(ctx, name)
-				if errors.Is(err, docker.ErrNotFound) {
+				if errors.Is(err, containers.ErrNotFound) {
 					return []domain.Item{{"name": name, "changed": false}}, nil
 				}
 				if err == nil {
@@ -600,7 +600,7 @@ func dockerVolume() nodes.Node {
 			}
 			if op == "remove" {
 				err := cli.RemoveVolume(c.Ctx(), name, false)
-				if errors.Is(err, docker.ErrNotFound) {
+				if errors.Is(err, containers.ErrNotFound) {
 					return []domain.Item{{"name": name, "changed": false}}, nil
 				}
 				if err == nil {
