@@ -9,6 +9,7 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
+	"github.com/capikit/capiflow/internal/store"
 )
 
 // untilItRests submits a run and waits for its end or its pause.
@@ -81,6 +82,82 @@ func TestAPausedRunShowsWhatItDid(t *testing.T) {
 	}
 	if _, _, err := eng.WaitOrPause(ctx, "", ex.ID, 0); err != nil {
 		t.Fatalf("a run that ended before: %v", err)
+	}
+}
+
+// slowStore takes longer to write down what a run that waits did than
+// WaitOrPause takes to look twice.
+type slowStore struct{ *store.Store }
+
+func (s slowStore) SavePausedSteps(ctx context.Context, id string, put []domain.PausedStep, drop []string) error {
+	time.Sleep(300 * time.Millisecond)
+	return s.Store.SavePausedSteps(ctx, id, put, drop)
+}
+
+// Between two steps, and between an answer and the step that receives it, the
+// run is at work, however long that takes.
+func TestARunIsNotAtRestBetweenTwoSteps(t *testing.T) {
+	eng := startEngine(t, slowStore{openStore(t)}, engine.Options{Workers: 2})
+	g := graph(t, []domain.PatchOp{
+		{Op: "add_node", ID: "t", Type: "trigger.manual", Name: "Start"},
+		{Op: "add_node", ID: "a", Type: "core.approval", Name: "Approve", Params: map[string]any{"message": "ok?"}},
+		{Op: "add_node", ID: "w", Type: "core.wait", Name: "Short wait", Params: map[string]any{"amount": 0.1}},
+		{Op: "add_node", ID: "s", Type: "core.set", Name: "Work", Params: map[string]any{"fields": map[string]any{"done": "yes"}}},
+		{Op: "connect", Source: "t", Target: "a"},
+		{Op: "connect", Source: "t", Target: "w"},
+		{Op: "connect", Source: "w", Target: "s"},
+	})
+	ex := &domain.Execution{WorkspaceID: "ws", WorkflowID: "wf", Mode: domain.ModeManual, Graph: g}
+	res, waits := untilItRests(t, eng, ex, 0)
+	if len(waits) != 1 || len(runsOf(res, "s")) != 1 || runsOf(res, "s")[0].Status != domain.StatusSuccess {
+		t.Fatalf("at rest with %d pauses and the steps %s", len(waits), steps(res))
+	}
+	answered := make(chan error, 1)
+	go func() {
+		_, err := eng.Resume(waits[0].ID, map[string]any{"decision": "approved"})
+		answered <- err
+	}()
+	for len(eng.Waits("", ex.ID)) > 0 { // until the answer is there
+		time.Sleep(time.Millisecond)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	end, waits, err := eng.WaitOrPause(ctx, "", ex.ID, 0)
+	if err != nil || len(waits) != 0 || end.Status != domain.StatusSuccess {
+		t.Fatalf("after the answer: %s %v %v", end.Status, waits, err)
+	}
+	if err := <-answered; err != nil {
+		t.Fatal(err)
+	}
+}
+
+// Steps that have to wait until others leave them room do not keep a run from
+// being at rest, and have their turn later.
+func TestMorePausesThanStepsAtATime(t *testing.T) {
+	eng := startEngine(t, openStore(t), engine.Options{Workers: 1, NodeParallelism: 2})
+	ops := []domain.PatchOp{{Op: "add_node", ID: "t", Type: "trigger.manual", Name: "Start"}}
+	for _, id := range []string{"a", "b", "c"} {
+		ops = append(ops, domain.PatchOp{Op: "add_node", ID: id, Type: "core.approval", Name: id, Params: map[string]any{"message": "ok?"}},
+			domain.PatchOp{Op: "connect", Source: "t", Target: id})
+	}
+	ex := &domain.Execution{WorkspaceID: "ws", WorkflowID: "wf", Mode: domain.ModeManual, Graph: graph(t, ops)}
+	res, waits := untilItRests(t, eng, ex, 0)
+	ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+	defer cancel()
+	for _, want := range []int{2, 2, 1} {
+		if len(waits) != want {
+			t.Fatalf("%d pauses, not %d: %s", len(waits), want, steps(res))
+		}
+		if _, err := eng.Resume(waits[0].ID, map[string]any{"decision": "approved"}); err != nil {
+			t.Fatal(err)
+		}
+		var err error
+		if res, waits, err = eng.WaitOrPause(ctx, "", ex.ID, 0); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if len(waits) != 0 || res.Status != domain.StatusSuccess || len(res.NodeRuns) != 4 {
+		t.Fatalf("the end: %s, %s", res.Status, steps(res))
 	}
 }
 
