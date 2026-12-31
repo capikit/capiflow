@@ -1,6 +1,7 @@
 # Tests every push to main and every pull request. A pull request runs only the
 # jobs its files need (the job "changes" decides). main is protected and needs
-# test, web and e2e to pass; a job skipped by its condition counts as passed.
+# changes, test, web, e2e and leaks (security.yml) to pass; a job skipped by its
+# condition counts as passed.
 #   - only documentation (the pages, their words and pictures): test and web run
 #     just the tests that read it;
 #   - only LICENSE or VERSION (a release): every job is skipped;
