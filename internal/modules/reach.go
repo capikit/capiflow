@@ -8,8 +8,8 @@ import (
 	"strconv"
 	"strings"
 
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/script"
+	"github.com/capikit/kit/netguard"
 )
 
 // server is the person's own server a connection points to (CredentialSpec.HostFrom).

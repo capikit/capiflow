@@ -14,7 +14,6 @@ import (
 	"time"
 
 	"github.com/capikit/capiflow/internal/agent"
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/crypto"
 	"github.com/capikit/capiflow/internal/ctl"
 	"github.com/capikit/capiflow/internal/domain"
@@ -32,6 +31,7 @@ import (
 	"github.com/capikit/capiflow/internal/sites"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
+	"github.com/capikit/kit/auth"
 )
 
 // ctlFixture is a server for `capiflow ctl` tests.

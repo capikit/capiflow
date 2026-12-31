@@ -19,9 +19,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/store"
+	"github.com/capikit/kit/auth"
 )
 
 // MCP sign-in: the MCP authorization spec (2025-06-18), which is OAuth 2.1
@@ -616,7 +616,7 @@ func (s *Server) oauthToken(w http.ResponseWriter, r *http.Request) {
 
 // newAccess makes a new secret for a key of MCP sign-in.
 func newAccess(name string) (token string, k store.NewKey, err error) {
-	token, shown, hash, err := auth.NewKey()
+	token, shown, hash, err := auth.NewKey(domain.KeyPrefix)
 	if err != nil {
 		return "", k, err
 	}

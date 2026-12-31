@@ -28,7 +28,7 @@ import (
 	"github.com/robfig/cron/v3"
 
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/wallcron"
+	"github.com/capikit/kit/wallcron"
 )
 
 // Format is the version of the archive layout.

@@ -10,7 +10,6 @@ import (
 	"time"
 
 	"github.com/capikit/capiflow/internal/crypto"
-	"github.com/capikit/capiflow/internal/docker"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
@@ -19,6 +18,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/store"
+	"github.com/capikit/kit/docker"
 )
 
 func TestRiskByOperation(t *testing.T) {

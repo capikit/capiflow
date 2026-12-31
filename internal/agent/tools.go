@@ -16,11 +16,11 @@ import (
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
 	"github.com/capikit/capiflow/internal/llm"
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
+	"github.com/capikit/kit/netguard"
 )
 
 func obj(props map[string]any, required ...string) map[string]any {

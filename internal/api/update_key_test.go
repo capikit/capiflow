@@ -7,8 +7,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // An administrator's key of capiflow may ask for an update; a read-only key

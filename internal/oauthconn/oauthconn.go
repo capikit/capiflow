@@ -11,7 +11,7 @@ import (
 	"encoding/base64"
 	"errors"
 	"fmt"
-	"github.com/capikit/capiflow/internal/netguard"
+	"github.com/capikit/kit/netguard"
 	"net/http"
 	"strings"
 	"sync"

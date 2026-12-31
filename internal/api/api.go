@@ -23,7 +23,6 @@ import (
 	"github.com/capikit/kit/autoupdate"
 
 	"github.com/capikit/capiflow/internal/agent"
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/autodeploy"
 	"github.com/capikit/capiflow/internal/backup"
 	"github.com/capikit/capiflow/internal/crypto"
@@ -40,6 +39,7 @@ import (
 	"github.com/capikit/capiflow/internal/sites"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
+	"github.com/capikit/kit/auth"
 )
 
 // Deps are the collaborators of the API.

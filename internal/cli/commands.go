@@ -16,9 +16,9 @@ import (
 	"golang.org/x/term"
 
 	"github.com/capikit/capiflow/internal/app"
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/ctl"
 	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 func (c *cli) serveCmd(fs *pflag.FlagSet) *cobra.Command {

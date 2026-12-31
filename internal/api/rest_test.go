@@ -9,8 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // restSetup is ctlServer with an editor and a viewer of the workspace.

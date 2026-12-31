@@ -14,7 +14,7 @@ import (
 	"testing"
 
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/netguard"
+	"github.com/capikit/kit/netguard"
 )
 
 // played is one tool a played model calls.

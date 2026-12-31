@@ -49,7 +49,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 - **Every change has tests**, and `make cover` checks the 85% and `.coverage-baseline`.
 - **Every change is reviewed for security** with [this list](docs/development.md#security-review), and
   the pull request says what was looked at. What is loaded belongs to the workspace, input has a
-  limit, connections to addresses that people choose go through `internal/netguard`.
+  limit, connections to addresses that people choose go through `kit/netguard`.
 - **Nothing private anywhere**: code, tests, docs, commits, messages.
   `go run github.com/capikit/kit/cmd/check-private` looks.
 - **Every text of the panel goes through `t()`**, with the three languages in
@@ -101,7 +101,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/engine` | runs workflows: the queue, the workers, loops, pauses, stopping |
 | `internal/nodes` | the steps: `core/` (logic, data, triggers), `native/` (services) |
 | `internal/script` | JavaScript in the fields of a step and in the step Code |
-| `internal/scheduler`, `wallcron` | what starts workflows: schedules, webhooks, forms, polling |
+| `internal/scheduler` | what starts workflows: schedules, webhooks, forms, polling |
 | `internal/modules`, `modules/` | steps that are installed; the official ones, outside the binary |
 | `internal/agent`, `mdpage` | the assistant: its tools, modes and instructions; the pages of the sites it writes |
 | `internal/llm` | the AI providers |
@@ -110,12 +110,11 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/media` | the pictures of the apps |
 | `internal/sites` | the addresses that apps have of their own, and their HTTPS |
 | `internal/capibox`, `serverbox` | the client of a capibox; the one the whole server is linked to |
-| `internal/docker` | the client of Docker, for its steps and for code in other languages |
 | `internal/manifest`, `changes` | workflows, tables and apps as YAML: read, write, compare, explain; what differs between two files |
 | `internal/autodeploy` | the manifests folder |
 | `internal/oauthconn`, `mailbox`, `gitevent` | connections that sign in; mail; what git hosts send |
-| `internal/netguard` | the way out, to addresses that people choose |
-| `internal/auth`, `crypto` | passwords, sessions and keys; the secrets under the master key |
+| `internal/crypto` | whose the sealed secrets are, and where the master key comes from |
+| `github.com/capikit/kit` | what the tools share, in a repository of its own: `release` and `autoupdate`, `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `docker` (its client), `wallcron` (schedules) |
 | `internal/backup`, `update` | copies of the whole server; whose releases these are (kit finds and installs them) |
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |

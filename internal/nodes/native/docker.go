@@ -11,9 +11,9 @@ import (
 	"strings"
 	"time"
 
-	"github.com/capikit/capiflow/internal/docker"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes"
+	"github.com/capikit/kit/docker"
 )
 
 // Docker nodes manage containers on the host through the Docker daemon.
@@ -87,7 +87,7 @@ func dockerContainer() nodes.Node {
 			op = "run"
 		}
 		if op == "list" {
-			labels := map[string]string{docker.LabelManaged: "true", docker.LabelWorkspace: c.WorkspaceID()}
+			labels := map[string]string{domain.LabelManaged: "true", domain.LabelWorkspace: c.WorkspaceID()}
 			if s, _ := c.Raw("scope").(string); s == "all" {
 				labels = nil
 			}
@@ -253,9 +253,9 @@ func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]do
 	for k, v := range extra {
 		spec.Labels[k] = v
 	}
-	spec.Labels[docker.LabelManaged] = "true"
-	spec.Labels[docker.LabelWorkspace] = c.WorkspaceID()
-	spec.Labels[docker.LabelWorkflow] = c.WorkflowID()
+	spec.Labels[domain.LabelManaged] = "true"
+	spec.Labels[domain.LabelWorkspace] = c.WorkspaceID()
+	spec.Labels[domain.LabelWorkflow] = c.WorkflowID()
 	spec.Labels[labelSpec] = hash
 
 	pull, _ := c.Raw("pull").(string)
@@ -311,7 +311,7 @@ func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]do
 			}
 			return []domain.Item{item}, nil
 		}
-		if existing.Labels[docker.LabelManaged] != "true" {
+		if existing.Labels[domain.LabelManaged] != "true" {
 			return nil, fmt.Errorf("a container named %q exists but was not created by capiflow; remove or rename it first", name)
 		}
 		c.Log("container %s changed; recreating it", name)
@@ -321,7 +321,7 @@ func runContainer(c nodes.Context, cli *docker.Client, i int, name string) ([]do
 		action = "recreated"
 	}
 	if spec.Network != "" {
-		if _, err := cli.EnsureNetwork(ctx, spec.Network, map[string]string{docker.LabelManaged: "true", docker.LabelWorkspace: c.WorkspaceID()}, false); err != nil {
+		if _, err := cli.EnsureNetwork(ctx, spec.Network, map[string]string{domain.LabelManaged: "true", domain.LabelWorkspace: c.WorkspaceID()}, false); err != nil {
 			return nil, err
 		}
 	}
@@ -549,7 +549,7 @@ func dockerNetwork() nodes.Node {
 				return []domain.Item{{"name": name, "container": ct, "changed": err == nil}}, err
 			default:
 				internal, _ := c.Bool("internal", i)
-				created, err := cli.EnsureNetwork(ctx, name, map[string]string{docker.LabelManaged: "true", docker.LabelWorkspace: c.WorkspaceID()}, internal)
+				created, err := cli.EnsureNetwork(ctx, name, map[string]string{domain.LabelManaged: "true", domain.LabelWorkspace: c.WorkspaceID()}, internal)
 				if created {
 					c.Audit("docker.network.created", name, map[string]any{"internal": internal})
 				}
@@ -608,7 +608,7 @@ func dockerVolume() nodes.Node {
 				}
 				return []domain.Item{{"name": name, "changed": err == nil}}, err
 			}
-			created, err := cli.EnsureVolume(c.Ctx(), name, map[string]string{docker.LabelManaged: "true", docker.LabelWorkspace: c.WorkspaceID()})
+			created, err := cli.EnsureVolume(c.Ctx(), name, map[string]string{domain.LabelManaged: "true", domain.LabelWorkspace: c.WorkspaceID()})
 			if created {
 				c.Audit("docker.volume.created", name, nil)
 			}

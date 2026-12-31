@@ -6,7 +6,7 @@ import (
 	"encoding/xml"
 	"errors"
 	"fmt"
-	"github.com/capikit/capiflow/internal/netguard"
+	"github.com/capikit/kit/netguard"
 	"io"
 	"net/http"
 	"strings"

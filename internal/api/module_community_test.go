@@ -12,9 +12,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/modules"
+	"github.com/capikit/kit/auth"
 )
 
 // modulePeople signs people in and calls the API as them ("": with the API key).

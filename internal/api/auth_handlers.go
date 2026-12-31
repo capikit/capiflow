@@ -10,8 +10,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 const sessionTTL = 30 * 24 * time.Hour
@@ -320,7 +320,7 @@ func (s *Server) createAPIKey(w http.ResponseWriter, r *http.Request) {
 			scopes = append(scopes, sc)
 		}
 	}
-	token, shown, hash, err := auth.NewKey()
+	token, shown, hash, err := auth.NewKey(domain.KeyPrefix)
 	if err != nil {
 		s.fail(w, r, err)
 		return

@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capiflow/internal/docker"
+	"github.com/capikit/kit/docker"
 )
 
 // What the server says about code in other languages is what is so now, not

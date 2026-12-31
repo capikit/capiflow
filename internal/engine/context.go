@@ -12,12 +12,12 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/capikit/capiflow/internal/docker"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/userdata"
+	"github.com/capikit/kit/docker"
+	"github.com/capikit/kit/netguard"
 )
 
 // nodeContext implements nodes.Context for one node execution.
@@ -220,7 +220,7 @@ func (c *nodeContext) RunLanguage(lang, code string, item int, all bool) (any, e
 		return nil, fmt.Errorf("%s: %w", rt.Label, err)
 	}
 	runner := &script.Runner{On: place, Timeout: c.eng.opts.CodeTimeout}
-	labels := map[string]string{docker.LabelManaged: "true", docker.LabelWorkspace: c.ex.WorkspaceID, docker.LabelWorkflow: c.ex.WorkflowID}
+	labels := map[string]string{domain.LabelManaged: "true", domain.LabelWorkspace: c.ex.WorkspaceID, domain.LabelWorkflow: c.ex.WorkflowID}
 	out, err := runner.Run(c.ctx, rt, code, req, labels, func(s string) { c.Log("%s", s) })
 	if all && err == nil {
 		c.sameAs(out, env.Items)

@@ -25,14 +25,12 @@ import (
 	"github.com/capikit/capiflow/internal/backup"
 	"github.com/capikit/capiflow/internal/config"
 	"github.com/capikit/capiflow/internal/crypto"
-	"github.com/capikit/capiflow/internal/docker"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
 	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/media"
 	"github.com/capikit/capiflow/internal/modules"
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/nodes/native"
@@ -46,6 +44,8 @@ import (
 	"github.com/capikit/capiflow/internal/ui"
 	"github.com/capikit/capiflow/internal/update"
 	"github.com/capikit/capiflow/internal/userdata"
+	"github.com/capikit/kit/docker"
+	"github.com/capikit/kit/netguard"
 )
 
 // Version is set at build time with -ldflags "-X github.com/capikit/capiflow/internal/app.Version=...".
@@ -126,7 +126,7 @@ func New(ctx context.Context, cfg *config.Config) (*App, error) {
 	// Every outbound connection a workflow, the assistant or a connection
 	// makes passes this policy (loopback, metadata and private ranges are
 	// refused unless the configuration opens them).
-	if err := netguard.Configure(netguard.Config{AllowPrivate: cfg.OutboundAllowPrivate, Allow: cfg.OutboundAllow, Served: servedPorts(cfg)}); err != nil {
+	if err := netguard.Configure(netguard.Config{AllowPrivate: cfg.OutboundAllowPrivate, Allow: cfg.OutboundAllow, Served: netguard.Each(servedPorts(cfg)...)}); err != nil {
 		return nil, err
 	}
 	st, err := OpenStore(ctx, cfg, log, cfg.AutoMigrate)

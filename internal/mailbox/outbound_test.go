@@ -1,6 +1,6 @@
 package mailbox
 
-import "github.com/capikit/capiflow/internal/netguard"
+import "github.com/capikit/kit/netguard"
 
 // The tests' servers listen on loopback, which the outbound guard refuses
 // in production; only these tests open it.

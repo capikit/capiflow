@@ -25,9 +25,9 @@ import (
 
 	"aead.dev/minisign"
 
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
+	"github.com/capikit/kit/netguard"
 )
 
 const (

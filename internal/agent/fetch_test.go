@@ -6,7 +6,7 @@ import (
 	"net/http/httptest"
 	"testing"
 
-	"github.com/capikit/capiflow/internal/netguard"
+	"github.com/capikit/kit/netguard"
 )
 
 // A page the assistant reads may tell it to fetch this server's own API or

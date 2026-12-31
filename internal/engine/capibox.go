@@ -9,8 +9,8 @@ import (
 
 	"github.com/capikit/capiflow/internal/capibox"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/script"
+	"github.com/capikit/kit/netguard"
 )
 
 // CapiboxConnection is the type of the connections to a capibox.

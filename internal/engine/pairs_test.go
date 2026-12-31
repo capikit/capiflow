@@ -9,8 +9,8 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/nodes/native"
+	"github.com/capikit/kit/netguard"
 )
 
 // Name/value settings arrive as they were written: numbers whole, a setting

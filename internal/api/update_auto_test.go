@@ -15,8 +15,8 @@ import (
 	"github.com/capikit/kit/autoupdate"
 	"github.com/capikit/kit/release"
 
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // Only administrators read or change the automatic update setting, never

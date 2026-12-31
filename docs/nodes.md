@@ -89,7 +89,7 @@ A setting (`ParamSpec`) has a type: `string`, `number`, `boolean`, `options`, `j
 ## Rules
 
 - **Time**: use `c.Ctx()` in every call, so that a limit of time and the button Stop work.
-- **The way out**: connect with `c.Dial` or with a client of `internal/netguard`, never directly. The address may have come from anybody.
+- **The way out**: connect with `c.Dial` or with a client of `kit/netguard`, never directly. The address may have come from anybody.
 - **Items**: `perItem` runs the function for each item, keeps the order, and leaves an error on its own item when the step is set to go on. A step that makes its list in another way calls `nodes.From(c, out, in...)`, so that `$("Another step").item` still finds where each item came from.
 - **Pairs and addresses**: read a `keyvalue` with `nodes.Pairs`, and add to an address with `nodes.QueryOf`, which leaves what the person wrote as it is.
 - **Errors** say what happened and what to do. People read them, and so does the assistant.

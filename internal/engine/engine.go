@@ -15,12 +15,12 @@ import (
 
 	"github.com/capikit/capiflow/internal/capibox"
 	"github.com/capikit/capiflow/internal/crypto"
-	"github.com/capikit/capiflow/internal/docker"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/userdata"
+	"github.com/capikit/kit/docker"
 )
 
 // Store is the persistence the engine needs.

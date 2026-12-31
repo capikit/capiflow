@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/capikit/capiflow/internal/capibox/capiboxtest"
-	"github.com/capikit/capiflow/internal/docker"
+	"github.com/capikit/kit/docker"
 )
 
 // runHarness runs a wrapped-protocol harness with a local interpreter, the

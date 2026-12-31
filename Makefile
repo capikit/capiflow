@@ -60,7 +60,7 @@ cover:
 # The race detector, on the packages that do several things at a time.
 race:
 	go test -race ./internal/agent ./internal/app ./internal/autodeploy ./internal/backup ./internal/engine ./internal/eventbus \
-		./internal/oauthconn ./internal/rolelink ./internal/room ./internal/scheduler ./internal/serverbox ./internal/sites ./internal/wallcron
+		./internal/oauthconn ./internal/rolelink ./internal/room ./internal/scheduler ./internal/serverbox ./internal/sites
 
 # Browser tests on a throwaway server built from this tree.
 e2e: build

@@ -15,11 +15,11 @@ import (
 
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/engine"
-	"github.com/capikit/capiflow/internal/netguard"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/script"
+	"github.com/capikit/kit/netguard"
 )
 
 // roleCmd runs one role of the binary apart from the server. The server
@@ -43,7 +43,7 @@ func roleCmd() *cobra.Command {
 			}
 			ports[i] = uint16(p)
 		}
-		if err := netguard.Configure(netguard.Config{AllowPrivate: allowPrivate, Allow: allow, Served: ports}); err != nil {
+		if err := netguard.Configure(netguard.Config{AllowPrivate: allowPrivate, Allow: allow, Served: netguard.Each(ports...)}); err != nil {
 			return nil, nil, nil, nil, err
 		}
 		c, err := net.Dial("unix", socket)

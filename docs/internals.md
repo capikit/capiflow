@@ -98,15 +98,15 @@ An agent from outside, at `/api/v1/mcp`, has tools too (`api/mcp_handlers.go`). 
 
 ## Who may do what
 
-- **Signing in** (`internal/auth`): passwords are kept as argon2id. Sessions and API keys are random, and only their hash is kept. A key is for the API, for AI agents or for both, and may be only for reading.
+- **Signing in** (`kit/auth`): passwords are kept as argon2id. Sessions and API keys are random, and only their hash is kept. A key is for the API, for AI agents or for both, and may be only for reading.
 - **Roles**: `domain.Role.Can` has the table of viewer, editor, admin and owner. A route under `/workspaces/{ws}` first checks that the person is a member, and then loads what is asked within that workspace, so the id of another one is not found.
 - **Without a person**: the manifests folder acts as the owner of the workspace. The step `files.apply` acts as who published the workflow, with the role that person has now. Both go through the API, inside the process, and the activity log says which way it was.
-- **The way out** (`internal/netguard`): a connection to an address that a person chose is checked by the address it resolves to, at the moment of connecting. The server itself and private networks are refused, unless the settings open them. The link of the server is not checked, because an administrator gave it.
+- **The way out** (`kit/netguard`): a connection to an address that a person chose is checked by the address it resolves to, at the moment of connecting. The server itself and private networks are refused, unless the settings open them. The link of the server is not checked, because an administrator gave it.
 - **What a workflow answers** to a call cannot act as the person who opens it: a page goes with a policy (`sandbox`) that gives it an origin of its own, and without the headers that could change that (`api/answer_headers.go`).
 
 ## Secrets and the master key
 
-`internal/crypto` seals values with AES-256-GCM: the connections, the keys of AI providers, the private keys of certificates. Each workspace has a data key, kept in the database, sealed by the master key. The master key is only in memory: it comes from the environment or from a file, and a service gets it from systemd, which keeps it encrypted for that machine.
+`internal/crypto`, over `kit/vault`, seals values with AES-256-GCM: the connections, the keys of AI providers, the private keys of certificates. Each workspace has a data key, kept in the database, sealed by the master key. The master key is only in memory: it comes from the environment or from a file, and a service gets it from systemd, which keeps it encrypted for that machine.
 
 Changing the master key seals the data keys again, and touches no secret. A sealed value carries its workspace, so it does not open in another. The server does not start with a wrong key.
 

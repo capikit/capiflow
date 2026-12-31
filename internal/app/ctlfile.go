@@ -11,9 +11,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/ctl"
 	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/kit/auth"
 )
 
 // CtlFileName is the file in data_dir that lets capiflow on this machine
@@ -89,7 +89,7 @@ func (a *App) writeCtlFile(ctx context.Context, https bool) (bool, error) {
 	if len(wss) == 0 {
 		return false, errors.New("the first administrator belongs to no workspace")
 	}
-	token, shown, hash, err := auth.NewKey()
+	token, shown, hash, err := auth.NewKey(domain.KeyPrefix)
 	if err != nil {
 		return false, err
 	}
