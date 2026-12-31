@@ -15,7 +15,7 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/capikit/capiflow/internal/update"
+	"github.com/capikit/kit/release"
 )
 
 // testWorkspace is the id of a workspace of the made-up servers.
@@ -191,7 +191,7 @@ func newFakeServer(t *testing.T, version string) *fakeServer {
 			send(map[string]any{"current": f.version, "available": true, "canApply": true,
 				"latest": map[string]any{"version": "v1.3.0"}})
 		case "GET /api/v1/update/releases":
-			send(map[string]any{"current": f.version, "releases": []update.Release{{Version: "v1.3.0"}, {Version: "v1.2.0"}, {Version: "v1.1.0"}}})
+			send(map[string]any{"current": f.version, "releases": []release.Release{{Version: "v1.3.0"}, {Version: "v1.2.0"}, {Version: "v1.1.0"}}})
 		case "GET /api/v1/health":
 			if !f.draining {
 				send(map[string]any{"status": "ok", "version": f.version})

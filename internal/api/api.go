@@ -20,6 +20,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"github.com/capikit/kit/autoupdate"
+
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/auth"
 	"github.com/capikit/capiflow/internal/autodeploy"
@@ -37,7 +39,6 @@ import (
 	"github.com/capikit/capiflow/internal/serverbox"
 	"github.com/capikit/capiflow/internal/sites"
 	"github.com/capikit/capiflow/internal/store"
-	"github.com/capikit/capiflow/internal/update"
 	"github.com/capikit/capiflow/internal/userdata"
 )
 
@@ -88,10 +89,10 @@ type Deps struct {
 	// at once instead of holding the shutdown until it times out.
 	Closing <-chan struct{}
 	// Updates reports new releases and asks for them to be installed.
-	Updates *update.Checker
+	Updates *autoupdate.Checker
 	// AutoUpdate installs new releases on its own when an administrator
 	// chose so (nil: update checks are off).
-	AutoUpdate *update.Auto
+	AutoUpdate *autoupdate.Auto
 	// Backups makes copies of the whole server (nil: not available).
 	Backups *backup.Manager
 	// Manifests applies the manifests folder (nil: turned off).

@@ -24,7 +24,7 @@ func TestInstallerCarriesTheReleaseKey(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	k, err := update.PublicKey("")
+	k, err := update.Program.PublicKey("")
 	if err != nil {
 		t.Fatal(err)
 	}

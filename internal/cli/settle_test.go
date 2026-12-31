@@ -13,8 +13,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/kit/autoupdate"
+
 	"github.com/capikit/capiflow/internal/config"
-	"github.com/capikit/capiflow/internal/update"
 )
 
 // unitFixture is a "service": systemctl is a script that notes each restart,
@@ -60,7 +61,7 @@ func TestSettle(t *testing.T) {
 
 	t.Run("a version that comes up stays", func(t *testing.T) {
 		self, health, restarts := unitFixture(t, "")
-		res := update.Result{}
+		res := autoupdate.Result{}
 		if err := c.settle(ctx, cfg, self, "v1.1.0", "capiflow.service", health, &res, newUpdateProgress()); err != nil {
 			t.Fatal(err)
 		}
@@ -73,7 +74,7 @@ func TestSettle(t *testing.T) {
 		if err := os.WriteFile(self, []byte("broken"), 0o755); err != nil {
 			t.Fatal(err)
 		}
-		res := update.Result{}
+		res := autoupdate.Result{}
 		err := c.settle(ctx, cfg, self, "v1.1.0", "capiflow.service", health, &res, newUpdateProgress())
 		if err == nil || !strings.Contains(err.Error(), "did not come up") || !strings.Contains(err.Error(), "the previous version is running again") {
 			t.Errorf("got %v", err)
@@ -84,7 +85,7 @@ func TestSettle(t *testing.T) {
 	})
 	t.Run("a service that does not restart is told", func(t *testing.T) {
 		self, health, restarts := unitFixture(t, "echo no such unit >&2; exit 1")
-		res := update.Result{}
+		res := autoupdate.Result{}
 		err := c.settle(ctx, cfg, self, "v1.1.0", "capiflow.service", health, &res, newUpdateProgress())
 		if err == nil || !strings.Contains(err.Error(), "no such unit") || !strings.Contains(err.Error(), "did not restart") {
 			t.Errorf("got %v", err)
@@ -98,7 +99,7 @@ func TestSettle(t *testing.T) {
 		if err := os.Remove(self + ".previous"); err != nil {
 			t.Fatal(err)
 		}
-		res := update.Result{}
+		res := autoupdate.Result{}
 		err := c.settle(ctx, cfg, self, "v1.1.0", "capiflow.service", health, &res, newUpdateProgress())
 		if err == nil || !strings.Contains(err.Error(), "could not be put back") || res.RolledBack {
 			t.Errorf("got %v %+v", err, res)
@@ -106,7 +107,7 @@ func TestSettle(t *testing.T) {
 	})
 	t.Run("without a unit nothing is restarted", func(t *testing.T) {
 		self, _, restarts := unitFixture(t, "")
-		if err := c.settle(ctx, cfg, self, "v1.1.0", "", "", &update.Result{}, newUpdateProgress()); err != nil || lines(t, restarts) != 0 {
+		if err := c.settle(ctx, cfg, self, "v1.1.0", "", "", &autoupdate.Result{}, newUpdateProgress()); err != nil || lines(t, restarts) != 0 {
 			t.Errorf("%v, %d restarts", err, lines(t, restarts))
 		}
 	})

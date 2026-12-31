@@ -18,6 +18,9 @@ import (
 	"github.com/spf13/cobra"
 	"github.com/spf13/pflag"
 
+	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capiflow/internal/update"
 )
 
@@ -26,7 +29,7 @@ import (
 func TestLocalUpdateOnAServer(t *testing.T) {
 	dir := t.TempDir()
 	exe := filepath.Join(dir, "bin", "capiflow")
-	base := update.Machine{Executable: exe, ServiceBinary: filepath.Join(dir, "opt", "capiflow"),
+	base := autoupdate.Machine{Name: "capiflow", Executable: exe, ServiceBinary: filepath.Join(dir, "opt", "capiflow"),
 		Units: []string{filepath.Join(dir, "capiflow.service")}, DataDirs: []string{filepath.Join(dir, "data")}}
 	unit := base
 	os.WriteFile(unit.Units[0], []byte("[Unit]"), 0o644)
@@ -37,11 +40,11 @@ func TestLocalUpdateOnAServer(t *testing.T) {
 	db.DataDirs = []string{filepath.Join(dir, "srv")}
 	os.MkdirAll(db.DataDirs[0], 0o700)
 	os.WriteFile(filepath.Join(db.DataDirs[0], "capiflow.db"), nil, 0o600)
-	for name, m := range map[string]update.Machine{"unit": unit, "service binary": service, "data_dir": db} {
+	for name, m := range map[string]autoupdate.Machine{"unit": unit, "service binary": service, "data_dir": db} {
 		var got string
-		su := &localUpdate{machine: func() update.Machine { return m }, current: "v1.0.0",
+		su := &localUpdate{machine: func() autoupdate.Machine { return m }, current: "v1.0.0",
 			executable: func() (string, error) { t.Fatal("looked at the executable"); return "", nil },
-			client:     func() *update.Client { t.Fatal("went to GitHub"); return nil },
+			client:     func() *release.Client { t.Fatal("went to GitHub"); return nil },
 			server: func(_ context.Context, version string, yes, now bool, timeout time.Duration) error {
 				got = fmt.Sprint(version, yes, now, timeout)
 				return nil
@@ -76,7 +79,7 @@ func TestLocalUpdateInstalls(t *testing.T) {
 	}
 	bin := "#!/bin/sh\necho v1.2.0\n"
 	sum := sha256.Sum256([]byte(bin))
-	asset := update.AssetName(runtime.GOOS, runtime.GOARCH)
+	asset := update.Program.Asset(runtime.GOOS, runtime.GOARCH)
 	mux := http.NewServeMux()
 	mux.HandleFunc("/repos/o/r/releases/latest", func(w http.ResponseWriter, _ *http.Request) {
 		fmt.Fprint(w, `{"tag_name":"v1.2.0"}`)
@@ -91,9 +94,11 @@ func TestLocalUpdateInstalls(t *testing.T) {
 	dir := t.TempDir()
 	target := filepath.Join(dir, "capiflow")
 	os.WriteFile(target, []byte("old"), 0o755)
-	su := &localUpdate{machine: func() update.Machine { return update.Machine{Executable: target} }, current: "v1.1.0",
+	su := &localUpdate{machine: func() autoupdate.Machine { return autoupdate.Machine{Executable: target} }, current: "v1.1.0",
 		executable: func() (string, error) { return target, nil },
-		client:     func() *update.Client { return &update.Client{Repository: "o/r", API: srv.URL, Download: srv.URL} }}
+		client: func() *release.Client {
+			return &release.Client{Program: update.Program, Repository: "o/r", API: srv.URL, Download: srv.URL}
+		}}
 	if err := su.run(context.Background(), ""); err != nil {
 		t.Fatal(err)
 	}

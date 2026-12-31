@@ -57,7 +57,7 @@ func TestNotePackAndDev(t *testing.T) {
 		t.Fatal(err)
 	}
 	pub, _ := os.ReadFile(out + "/key.pub")
-	key, err := update.PublicKey(string(pub))
+	key, err := update.Program.PublicKey(string(pub))
 	if err != nil {
 		t.Fatal(err)
 	}

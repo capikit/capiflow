@@ -12,6 +12,9 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capiflow/internal/app"
 	"github.com/capikit/capiflow/internal/ctl"
 	"github.com/capikit/capiflow/internal/update"
@@ -20,9 +23,9 @@ import (
 // localUpdate is what capiflow local update needs from the machine; tests replace
 // its parts.
 type localUpdate struct {
-	client     func() *update.Client
+	client     func() *release.Client
 	executable func() (string, error)
-	machine    func() update.Machine
+	machine    func() autoupdate.Machine
 	current    string
 	// On a machine that runs a server, the server does it: a backup, the
 	// restart and the way back.
@@ -35,9 +38,9 @@ type localUpdate struct {
 // server, only the releases on GitHub.
 func (c *cli) localUpdateCmd() *cobra.Command {
 	su := &localUpdate{
-		client: func() *update.Client {
+		client: func() *release.Client {
 			cfg := c.config()
-			return &update.Client{Repository: cfg.UpdateRepository, Key: cfg.UpdatePublicKey, API: cfg.UpdateAPIURL, Download: cfg.UpdateDownloadURL}
+			return update.Client(cfg)
 		},
 		executable: func() (string, error) {
 			self, err := os.Executable()
@@ -140,10 +143,10 @@ func (su *localUpdate) run(ctx context.Context, version string) error {
 			return err
 		}
 		version = latest.Version
-		if !update.Valid(su.current) {
+		if !release.Valid(su.current) {
 			return fmt.Errorf("this capiflow is a development build (%s); name the release to install: capiflow local update %s", su.current, version)
 		}
-		if update.Compare(version, su.current) <= 0 {
+		if release.Compare(version, su.current) <= 0 {
 			fmt.Printf("This machine's capiflow is %s; the latest release is %s. Nothing to do.\n", su.current, version)
 			return nil
 		}
@@ -151,10 +154,10 @@ func (su *localUpdate) run(ctx context.Context, version string) error {
 		if !strings.HasPrefix(version, "v") {
 			version = "v" + version
 		}
-		if !update.Valid(version) {
+		if !release.Valid(version) {
 			return fmt.Errorf("%q is not a release version (see capiflow local update list)", version)
 		}
-		if update.Valid(su.current) && update.Compare(version, su.current) == 0 {
+		if release.Valid(su.current) && release.Compare(version, su.current) == 0 {
 			fmt.Printf("This machine's capiflow is already %s.\n", version)
 			return nil
 		}

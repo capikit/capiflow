@@ -8,8 +8,9 @@ import (
 	"strings"
 	"time"
 
+	"github.com/capikit/kit/autoupdate"
+
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/update"
 )
 
 // updateStatus tells instance administrators whether a newer release exists.
@@ -95,7 +96,7 @@ func (s *Server) autoUpdateStatus(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	if s.AutoUpdate == nil {
-		writeJSON(w, http.StatusOK, update.AutoStatus{AutoSettings: update.AutoSettings{}.Normalize(),
+		writeJSON(w, http.StatusOK, autoupdate.AutoStatus{AutoSettings: autoupdate.AutoSettings{}.Normalize(),
 			Source: "config", Unavailable: "checks-off"})
 		return
 	}
@@ -109,7 +110,7 @@ func (s *Server) saveAutoUpdate(w http.ResponseWriter, r *http.Request) {
 		writeError(w, http.StatusForbidden, "forbidden", "only administrators of the server manage updates")
 		return
 	}
-	var in update.AutoSettings
+	var in autoupdate.AutoSettings
 	if !decode(w, r, &in) {
 		return
 	}
@@ -118,15 +119,15 @@ func (s *Server) saveAutoUpdate(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	in = in.Normalize()
-	if err := in.Validate(); err != nil {
-		s.fail(w, r, err)
+	if field, err := in.Validate(domain.ParseSchedule); err != nil {
+		s.fail(w, r, domain.Invalid(field, err.Error()))
 		return
 	}
 	if s.AutoUpdate == nil {
 		s.fail(w, r, domain.Invalid("mode", "update checks are turned off on this server (update.check)"))
 		return
 	}
-	if in.Mode == update.ModeAuto && !s.AutoUpdate.Status(r.Context()).Available {
+	if in.Mode == autoupdate.ModeAuto && !s.AutoUpdate.Status(r.Context()).Available {
 		s.fail(w, r, domain.Invalid("mode", "this server was not installed as a service, so it cannot update itself"))
 		return
 	}

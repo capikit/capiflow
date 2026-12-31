@@ -17,6 +17,8 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/capikit/kit/autoupdate"
+
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/api"
 	"github.com/capikit/capiflow/internal/autodeploy"
@@ -154,7 +156,7 @@ func New(ctx context.Context, cfg *config.Config) (*App, error) {
 		st.Close()
 		return nil, err
 	}
-	if mods.Key, err = update.PublicKey(cfg.ModulesPublicKey); err != nil {
+	if mods.Key, err = update.Program.PublicKey(cfg.ModulesPublicKey); err != nil {
 		st.Close()
 		return nil, fmt.Errorf("modules.public_key: %w", err)
 	}
@@ -426,12 +428,11 @@ func (a *App) dockerAnswers(ctx context.Context) bool {
 
 // updates returns the release checker, or nil when update checks are off. It
 // looks for a new release shortly after start and then twice a day.
-func (a *App) updates(ctx context.Context) *update.Checker {
+func (a *App) updates(ctx context.Context) *autoupdate.Checker {
 	if !a.Cfg.UpdateCheck {
 		return nil
 	}
-	k := &update.Checker{Client: &update.Client{Repository: a.Cfg.UpdateRepository, Key: a.Cfg.UpdatePublicKey,
-		API: a.Cfg.UpdateAPIURL, Download: a.Cfg.UpdateDownloadURL}, Current: Version,
+	k := &autoupdate.Checker{Client: update.Client(a.Cfg), Current: Version,
 		RequestFile: a.Cfg.UpdateRequestFile, Every: 12 * time.Hour}
 	go func() {
 		t := time.NewTimer(time.Minute)
@@ -456,11 +457,11 @@ func (a *App) updates(ctx context.Context) *update.Checker {
 // so (Settings > Server > Updates, or update.auto in the configuration). It takes the
 // panel's path: a backup, then the request the root updater acts on. Nil
 // when update checks are off.
-func (a *App) autoUpdates(ctx context.Context, k *update.Checker) *update.Auto {
+func (a *App) autoUpdates(ctx context.Context, k *autoupdate.Checker) *autoupdate.Auto {
 	if k == nil {
 		return nil
 	}
-	au := &update.Auto{Source: k, Defaults: update.AutoSettings{Mode: a.Cfg.UpdateAuto, Schedule: a.Cfg.UpdateAutoSchedule},
+	au := &autoupdate.Auto{Source: k, Parse: domain.ParseSchedule, Defaults: autoupdate.AutoSettings{Mode: a.Cfg.UpdateAuto, Schedule: a.Cfg.UpdateAutoSchedule},
 		Get: a.Store.Setting, Set: a.Store.SetSetting,
 		Apply: func(ctx context.Context, version string) (string, error) {
 			var backupFirst func(context.Context) (string, error)
@@ -469,7 +470,7 @@ func (a *App) autoUpdates(ctx context.Context, k *update.Checker) *update.Auto {
 					info, err := a.Backups.Create(ctx, "update")
 					if errors.Is(err, backup.ErrBusy) {
 						// someone else is backing up (a manual update, say): try again later
-						err = fmt.Errorf("%w: %w", update.ErrBusy, err)
+						err = fmt.Errorf("%w: %w", autoupdate.ErrBusy, err)
 					}
 					return info.Name, err
 				}
@@ -483,8 +484,8 @@ func (a *App) autoUpdates(ctx context.Context, k *update.Checker) *update.Auto {
 				a.Log.Warn("audit failed", "error", err)
 			}
 		}}
-	if d := au.Defaults.Normalize(); d.Validate() != nil {
-		a.Log.Warn("update.auto / update.auto_schedule are not valid; only notifying", "error", d.Validate())
+	if _, err := au.Defaults.Normalize().Validate(au.Parse); err != nil {
+		a.Log.Warn("update.auto / update.auto_schedule are not valid; only notifying", "error", err)
 	}
 	if !a.Cfg.Paused {
 		go au.Run(ctx)

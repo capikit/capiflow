@@ -22,6 +22,8 @@ secret.key
 .env
 
 # Tools
+go.work
+go.work.sum
 .claude/*
 !.claude/skills/
 /cover.out

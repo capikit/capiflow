@@ -9,6 +9,8 @@ import (
 
 	"github.com/spf13/cobra"
 
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capiflow/internal/update"
 )
 
@@ -178,9 +180,9 @@ func (c *Client) restartingNow(ctx context.Context, now bool, timeout time.Durat
 
 // releaseList is what GET /update/releases answers.
 type releaseList struct {
-	Current  string           `json:"current"`
-	Disabled bool             `json:"disabled"`
-	Releases []update.Release `json:"releases"`
+	Current  string            `json:"current"`
+	Disabled bool              `json:"disabled"`
+	Releases []release.Release `json:"releases"`
 }
 
 // releaseRow is one line of capiflow admin update list and capiflow local update list.
@@ -193,11 +195,11 @@ type releaseRow struct {
 }
 
 // ReleaseRows marks, in a list of releases, the one running and the newer ones.
-func ReleaseRows(list []update.Release, current string) []releaseRow {
+func ReleaseRows(list []release.Release, current string) []releaseRow {
 	rows := []releaseRow{}
 	for _, r := range list {
 		rows = append(rows, releaseRow{Version: r.Version, PublishedAt: r.PublishedAt, URL: r.URL,
-			Current: update.Compare(r.Version, current) == 0 && update.Valid(current),
+			Current: release.Compare(r.Version, current) == 0 && release.Valid(current),
 			Newer:   olderThan(current, r.Version)})
 	}
 	return rows
@@ -267,7 +269,7 @@ func PrintReleases(output string, rows []releaseRow) error {
 var thisMachine = update.ThisMachine
 
 // IsServerMachine reports whether this machine runs a capiflow server
-// (see update.Machine), and why.
+// (see autoupdate.Machine), and why.
 func IsServerMachine() (bool, string) { return thisMachine().IsServer() }
 
 // updateCmd updates the server of the current context, through its API.
@@ -363,7 +365,7 @@ func (c *Client) update(ctx context.Context, version string, yes, now bool, time
 		if !strings.HasPrefix(want, "v") {
 			want = "v" + want
 		}
-		if !update.Valid(want) {
+		if !release.Valid(want) {
 			return fmt.Errorf("%q is not a release version (see capiflow admin update list)", version)
 		}
 		if !olderThan(st.Current, want) {

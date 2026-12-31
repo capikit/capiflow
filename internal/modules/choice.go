@@ -8,8 +8,9 @@ import (
 	"path/filepath"
 	"slices"
 
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/capiflow/internal/update"
 )
 
 // Choices remembers which official modules this server has installed.
@@ -204,7 +205,7 @@ func (in *installed) uses(used map[string]int) int {
 // runs reports whether this capiflow is new enough for what needs one. A
 // build without a version (from the source) runs everything.
 func (m *Manager) runs(needs string) bool {
-	return needs == "" || !update.Valid(m.Version) || update.Compare(m.Version, needs) >= 0
+	return needs == "" || !release.Valid(m.Version) || release.Compare(m.Version, needs) >= 0
 }
 
 // best is the newest version of a module this capiflow runs, or nil.

@@ -3,13 +3,13 @@ package ctl
 import (
 	"testing"
 
-	"github.com/capikit/capiflow/internal/update"
+	"github.com/capikit/kit/release"
 )
 
 func TestShortReleases(t *testing.T) {
-	var list []update.Release
+	var list []release.Release
 	for _, v := range []string{"v0.1.32", "v0.1.31", "v0.1.30", "v0.1.29", "v0.1.28", "v0.1.27", "v0.1.26", "v0.1.25"} {
-		list = append(list, update.Release{Version: v})
+		list = append(list, release.Release{Version: v})
 	}
 	rows, hidden := ShortReleases(ReleaseRows(list, "v0.1.30"))
 	var got []string

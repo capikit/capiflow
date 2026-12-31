@@ -17,8 +17,9 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
+	"github.com/capikit/kit/release"
+
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/capiflow/internal/update"
 )
 
 // Manifest is a module.yaml.
@@ -145,7 +146,7 @@ func (m *Manifest) check() error {
 	if m.Version == "" || m.Name == "" {
 		return fmt.Errorf("module %s: version and name are required", m.Module)
 	}
-	if m.Needs != "" && !update.Valid(m.Needs) {
+	if m.Needs != "" && !release.Valid(m.Needs) {
 		return fmt.Errorf("module %s: needs: %q is not a version of capiflow, such as 0.2.0", m.Module, m.Needs)
 	}
 	if len(m.Nodes) == 0 && len(m.Triggers) == 0 {

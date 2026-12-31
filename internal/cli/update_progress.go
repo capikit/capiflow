@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/capikit/capiflow/internal/update"
+	"github.com/capikit/kit/release"
 )
 
 // updateProgress prints what an update is doing: one line per step, and for
@@ -55,23 +55,23 @@ func (p *updateProgress) fail() {
 	}
 }
 
-func (p *updateProgress) on(s update.Step) {
+func (p *updateProgress) on(s release.Step) {
 	switch s.Name {
-	case update.StepChecksums:
+	case release.StepChecksums:
 		p.step("Reading the release's checksums")
-	case update.StepDownload:
+	case release.StepDownload:
 		p.download(s)
-	case update.StepVerify:
+	case release.StepVerify:
 		p.endDownload()
 		p.step("Checking the SHA-256")
-	case update.StepTry:
+	case release.StepTry:
 		p.step("Trying the new binary")
-	case update.StepReplace:
+	case release.StepReplace:
 		p.step("Putting it in place (the old one is kept as .previous)")
 	}
 }
 
-func (p *updateProgress) download(s update.Step) {
+func (p *updateProgress) download(s release.Step) {
 	if s.Done == 0 {
 		p.done()
 		size := ""
