@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/capikit/capiflow/internal/capibox"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // Program is what a container runs once.
@@ -61,7 +61,7 @@ func (o OnCapibox) Once(ctx context.Context, p Program, say func(string)) (Outpu
 }
 
 // OnDocker is a Docker daemon.
-type OnDocker struct{ Client *docker.Client }
+type OnDocker struct{ Client *containers.Client }
 
 // Once runs a program in a container of the daemon, as a user with no rights.
 func (o OnDocker) Once(ctx context.Context, p Program, say func(string)) (Output, error) {
@@ -77,7 +77,7 @@ func (o OnDocker) Once(ctx context.Context, p Program, say func(string)) (Output
 	}
 	short, cancel := context.WithTimeoutCause(ctx, p.Timeout, ErrTooLong)
 	defer cancel()
-	got, err := o.Client.RunOnce(short, docker.ContainerSpec{Image: p.Image, Cmd: p.Cmd, Env: p.Env, Labels: p.Labels, WorkingDir: "/tmp",
+	got, err := o.Client.RunOnce(short, containers.ContainerSpec{Image: p.Image, Cmd: p.Cmd, Env: p.Env, Labels: p.Labels, WorkingDir: "/tmp",
 		User: "65534:65534", MemoryMB: p.MemoryMB, CPUs: p.CPUs, NetworkNone: !p.Network}, p.Files)
 	if errors.Is(context.Cause(short), ErrTooLong) {
 		err = ErrTooLong

@@ -44,7 +44,7 @@ import (
 	"github.com/capikit/capiflow/internal/ui"
 	"github.com/capikit/capiflow/internal/update"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 	"github.com/capikit/netguard"
 )
 
@@ -75,9 +75,9 @@ type App struct {
 	// Backups makes copies of the whole server, on a schedule or on request.
 	Backups *backup.Manager
 
-	docker  *docker.Client // runs the code steps when there is no capibox; may be nil
-	reached reachedAt      // the address an administrator opens the panel at
-	files   *runFiles      // applies the files of workflow steps, through the API
+	docker  *containers.Client // runs the code steps when there is no capibox; may be nil
+	reached reachedAt          // the address an administrator opens the panel at
+	files   *runFiles          // applies the files of workflow steps, through the API
 }
 
 // NewLogger builds the process logger.
@@ -172,9 +172,9 @@ func New(ctx context.Context, cfg *config.Config) (*App, error) {
 		envVars[k] = os.Getenv(k)
 	}
 	udata := userdata.New(filepath.Join(cfg.DataDir, "userdata"))
-	var dock *docker.Client
+	var dock *containers.Client
 	if cfg.DockerHost != "" {
-		if dock, err = docker.New(cfg.DockerHost); err != nil {
+		if dock, err = containers.New(cfg.DockerHost); err != nil {
 			st.Close()
 			return nil, fmt.Errorf("docker_host: %w", err)
 		}

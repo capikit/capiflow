@@ -296,7 +296,7 @@ func (n *node) check(ctx context.Context, u *url.URL) error {
 }
 
 // newClient follows redirects only to hosts the module may call, and every
-// connection passes the outbound guard (internal/netguard).
+// connection passes the outbound guard (netguard).
 func newClient(n *node, tr http.RoundTripper) *http.Client {
 	return &http.Client{Transport: tr, CheckRedirect: func(req *http.Request, via []*http.Request) error {
 		if len(via) >= 5 {

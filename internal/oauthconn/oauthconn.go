@@ -73,7 +73,7 @@ type Service struct {
 	// Type finds a connection type (the registry).
 	Type func(name string) (nodes.CredentialType, bool)
 	// HTTP makes the token requests (a client through the outbound guard,
-	// internal/netguard, when nil: token addresses can hold connection fields).
+	// netguard, when nil: token addresses can hold connection fields).
 	HTTP *http.Client
 
 	mu      sync.Mutex

@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/capikit/capiflow/internal/capibox/capiboxtest"
-	"github.com/capikit/docker"
+	"github.com/capikit/containers"
 )
 
 // runHarness runs a wrapped-protocol harness with a local interpreter, the
@@ -187,7 +187,7 @@ func TestOnDocker(t *testing.T) {
 	if img == "" {
 		t.Skip("set CAPIFLOW_TEST_DOCKER_IMAGE to an image present locally")
 	}
-	cli, err := docker.New(os.Getenv("CAPIFLOW_TEST_DOCKER_HOST"))
+	cli, err := containers.New(os.Getenv("CAPIFLOW_TEST_DOCKER_HOST"))
 	must(t, err)
 	r := &Runner{On: OnDocker{cli}, Timeout: time.Minute}
 	rt := Runtime{ID: "sh", Label: "Shell", Image: img, File: "main.sh", Cmd: []string{"sh", "{file}"}}
