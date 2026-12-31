@@ -8,6 +8,7 @@ require (
 	github.com/andybalholm/cascadia v1.3.3
 	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
 	github.com/caddyserver/certmagic v0.25.6
+	github.com/capikit/kit v0.1.1
 	github.com/dop251/goja v0.0.0-20261211211448-69b1258aead8
 	github.com/emersion/go-imap v1.2.1
 	github.com/emersion/go-message v0.18.2
