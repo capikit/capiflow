@@ -1,0 +1,242 @@
+== the turn
+{
+ "SessionID": "",
+ "Instructions": "\n\n## Tools\nYour tools come from the \"capiflow\" MCP server. They are the only tools you have: there is no shell or file system to work with.",
+ "Prompt": "first\n[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]",
+ "Model": "m1",
+ "Effort": "low",
+ "MCPURL": "URL",
+ "MCPToken": "ID1"
+}
+== GET
+405 Method Not Allowed text/plain; charset=utf-8 POST
+method not allowed
+== no token
+401 Unauthorized text/plain; charset=utf-8 
+unauthorized
+== a wrong token
+401 Unauthorized text/plain; charset=utf-8 
+unauthorized
+== not JSON
+200 OK application/json 
+{"error":{"code":-32700,"message":"parse error"},"id":null,"jsonrpc":"2.0"}
+== a batch that is not JSON
+200 OK application/json 
+{"error":{"code":-32700,"message":"parse error"},"id":null,"jsonrpc":"2.0"}
+== initialize
+200 OK application/json 
+{"id":0,"jsonrpc":"2.0","result":{"capabilities":{"tools":{}},"instructions":"Tools of the capiflow workflow builder. They act on the workflow open in the user's editor.","protocolVersion":"2025-03-26","serverInfo":{"name":"capiflow","version":"1"}}}
+== initialize, no version
+200 OK application/json 
+{"id":"a","jsonrpc":"2.0","result":{"capabilities":{"tools":{}},"instructions":"Tools of the capiflow workflow builder. They act on the workflow open in the user's editor.","protocolVersion":"2025-06-18","serverInfo":{"name":"capiflow","version":"1"}}}
+== a notification
+202 Accepted
+== a batch
+200 OK application/json 
+[{"id":1,"jsonrpc":"2.0","result":{}},{"id":2,"jsonrpc":"2.0","result":{}}]
+== another method
+200 OK application/json 
+{"error":{"code":-32601,"message":"method not found: resources/list"},"id":3,"jsonrpc":"2.0"}
+== the tools
+200 OK application/json 
+search_node_types described=true schema=true fields=3
+get_node_type described=true schema=true fields=3
+get_workflow described=true schema=true fields=3
+apply_patch described=true schema=true fields=3
+set_workflow_info described=true schema=true fields=3
+pin_data described=true schema=true fields=3
+run_workflow described=true schema=true fields=3
+list_executions described=true schema=true fields=3
+get_execution described=true schema=true fields=3
+ask_user described=true schema=true fields=3
+list_workflows described=true schema=true fields=3
+list_credentials described=true schema=true fields=3
+request_credential described=true schema=true fields=3
+list_capibox described=true schema=true fields=3
+list_media described=true schema=true fields=3
+list_tables described=true schema=true fields=3
+create_table described=true schema=true fields=3
+edit_table described=true schema=true fields=3
+query_table described=true schema=true fields=3
+list_apps described=true schema=true fields=3
+get_app described=true schema=true fields=3
+app_guide described=true schema=true fields=3
+save_app described=true schema=true fields=3
+save_app_page described=true schema=true fields=3
+product_docs described=true schema=true fields=3
+write_site described=true schema=true fields=3
+list_projects described=true schema=true fields=3
+create_project described=true schema=true fields=3
+fetch_url described=true schema=true fields=3
+delegate_task described=true schema=true fields=3
+== a call
+200 OK application/json 
+{"id":5,"jsonrpc":"2.0","result":{"content":[{"text":"{\"workflows\":[{\"callable\":false,\"current\":true,\"description\":\"\",\"id\":\"ID2\",\"name\":\"Untitled\",\"published\":false}]}","type":"text"}],"isError":false}}
+== a call without arguments
+200 OK application/json 
+{"id":6,"jsonrpc":"2.0","result":{"content":[{"text":"{\"connections\":[],\"description\":\"\",\"name\":\"Untitled\",\"nodes\":[],\"revision\":0}","type":"text"}],"isError":false}}
+== a call that fails
+200 OK application/json 
+{"id":7,"jsonrpc":"2.0","result":{"content":[{"text":"no operations: send at least one, such as {\"op\":\"add_node\",\"id\":\"orders\",\"type\":\"table.query\",\"name\":\"Read the orders\",\"params\":{\"table\":\"orders\"}} or {\"op\":\"connect\",\"source\":\"orders\",\"target\":\"mail\"}","type":"text"}],"isError":true}}
+== a call without a name
+200 OK application/json 
+{"error":{"code":-32602,"message":"invalid params"},"id":8,"jsonrpc":"2.0"}
+== the first turn: events
+[
+ {
+  "agent.thinking": {
+   "text": "hm"
+  }
+ },
+ {
+  "agent.delta": {
+   "text": "before the session"
+  }
+ },
+ {
+  "agent.tool": {
+   "id": "call_ID3",
+   "name": "list_workflows",
+   "status": "running"
+  }
+ },
+ {
+  "agent.tool": {
+   "id": "call_ID3",
+   "name": "list_workflows",
+   "status": "done"
+  }
+ },
+ {
+  "agent.tool": {
+   "id": "call_ID4",
+   "name": "get_workflow",
+   "status": "running"
+  }
+ },
+ {
+  "agent.tool": {
+   "id": "call_ID4",
+   "name": "get_workflow",
+   "status": "done"
+  }
+ },
+ {
+  "agent.tool": {
+   "id": "call_ID5",
+   "name": "apply_patch",
+   "status": "running"
+  }
+ },
+ {
+  "agent.tool": {
+   "id": "call_ID5",
+   "name": "apply_patch",
+   "status": "error"
+  }
+ },
+ {
+  "agent.delta": {
+   "text": "one"
+  }
+ },
+ {
+  "agent.finished": {
+   "conversationId": "ID6"
+  }
+ }
+]
+== the token of a turn that ended
+401 Unauthorized text/plain; charset=utf-8 
+unauthorized
+== the turn
+{
+ "SessionID": "s1",
+ "Instructions": "\n\n## Tools\nYour tools come from the \"capiflow\" MCP server. They are the only tools you have: there is no shell or file system to work with.",
+ "Prompt": "second\n[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]",
+ "Model": "m1",
+ "Effort": "low",
+ "MCPURL": "URL",
+ "MCPToken": "ID7"
+}
+== a session that goes on: events
+[
+ {
+  "agent.delta": {
+   "text": "two"
+  }
+ },
+ {
+  "agent.finished": {
+   "conversationId": "ID6"
+  }
+ }
+]
+== the turn
+{
+ "SessionID": "s1",
+ "Instructions": "\n\n## Tools\nYour tools come from the \"capiflow\" MCP server. They are the only tools you have: there is no shell or file system to work with.",
+ "Prompt": "third\n[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]",
+ "Model": "m1",
+ "Effort": "low",
+ "MCPURL": "URL",
+ "MCPToken": "ID8"
+}
+== the turn
+{
+ "SessionID": "",
+ "Instructions": "\n\n## Tools\nYour tools come from the \"capiflow\" MCP server. They are the only tools you have: there is no shell or file system to work with.",
+ "Prompt": "\u003cconversation_so_far\u003e\n[user] first\n[assistant] before the session\n[assistant] one\n[user] second\n[assistant] two\n\u003c/conversation_so_far\u003e\n\nthird\n[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]",
+ "Model": "m1",
+ "Effort": "low",
+ "MCPURL": "URL",
+ "MCPToken": "ID8"
+}
+== a session that is gone: events
+[
+ {
+  "agent.delta": {
+   "text": "three"
+  }
+ },
+ {
+  "agent.finished": {
+   "conversationId": "ID6"
+  }
+ }
+]
+== kept: user  
+[{"text":"first","type":"text"},{"hidden":true,"text":"[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]","type":"text"}]
+== kept: assistant fakecli m1
+[{"text":"before the session","type":"text"}]
+== kept: assistant fakecli 
+[{"id":"call_ID3","input":{},"name":"list_workflows","type":"tool_call"}]
+== kept: user  
+[{"content":"{\"workflows\":[{\"callable\":false,\"current\":true,\"description\":\"\",\"id\":\"ID2\",\"name\":\"Untitled\",\"published\":false}]}","id":"call_ID3","name":"list_workflows","type":"tool_result"}]
+== kept: assistant fakecli 
+[{"id":"call_ID4","input":{},"name":"get_workflow","type":"tool_call"}]
+== kept: user  
+[{"content":"{\"connections\":[],\"description\":\"\",\"name\":\"Untitled\",\"nodes\":[],\"revision\":0}","id":"call_ID4","name":"get_workflow","type":"tool_result"}]
+== kept: assistant fakecli 
+[{"id":"call_ID5","input":{"operations":[],"summary":"x"},"name":"apply_patch","type":"tool_call"}]
+== kept: user  
+[{"content":"no operations: send at least one, such as {\"op\":\"add_node\",\"id\":\"orders\",\"type\":\"table.query\",\"name\":\"Read the orders\",\"params\":{\"table\":\"orders\"}} or {\"op\":\"connect\",\"source\":\"orders\",\"target\":\"mail\"}","id":"call_ID5","isError":true,"name":"apply_patch","type":"tool_result"}]
+== kept: assistant fakecli m1
+[{"text":"one","type":"text"},{"id":"s1","name":"fakecli","type":"session"}]
+== kept: user  
+[{"text":"second","type":"text"},{"hidden":true,"text":"[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]","type":"text"}]
+== kept: assistant fakecli m1
+[{"text":"two","type":"text"},{"id":"s1","name":"fakecli","type":"session"}]
+== kept: user  
+[{"text":"third","type":"text"},{"hidden":true,"text":"[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]","type":"text"}]
+== kept: assistant fakecli m1
+[{"text":"three","type":"text"},{"id":"s2","name":"fakecli","type":"session"}]
+== no address: events
+[
+ {
+  "agent.finished": {
+   "conversationId": "ID6",
+   "error": "fakecli cannot reach capiflow's tools: the MCP URL is not configured"
+  }
+ }
+]
