@@ -109,7 +109,7 @@ jobs:
         if: steps.version.outputs.new == 'true'
         run: |
           (cd internal/ui/web && bun install --frozen-lockfile)
-          go run github.com/capikit/kit/cmd/licenses > dist/release/THIRD_PARTY_NOTICES.txt
+          go run github.com/capikit/checks/cmd/licenses > dist/release/THIRD_PARTY_NOTICES.txt
       - name: Publish the release
         if: steps.version.outputs.new == 'true'
         env:

@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"github.com/capikit/kit/auth"
+	"github.com/capikit/auth"
 )
 
 func TestTerminalSignIn(t *testing.T) {

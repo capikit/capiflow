@@ -9,7 +9,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/kit/auth"
+	"github.com/capikit/auth"
 )
 
 // The messages people meet most (signing in, permissions, checks of a form)
@@ -43,7 +43,7 @@ func TestSaidMessagesAreTheServers(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	// These the server takes from kit.
+	// These the server takes from auth.
 	for _, pw := range []string{"", strings.Repeat("a", auth.MaxPasswordBytes+1)} {
 		all.WriteString(`"` + auth.ValidatePassword(pw).Error() + `"`)
 	}

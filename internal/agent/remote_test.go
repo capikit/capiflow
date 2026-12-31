@@ -19,7 +19,7 @@ import (
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
 	"github.com/capikit/capiflow/internal/llm"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // elsewhere is a provider that must not be called in the server's process:

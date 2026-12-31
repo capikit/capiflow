@@ -17,7 +17,7 @@ import (
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 func emailSend() nodes.Node {

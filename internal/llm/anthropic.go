@@ -4,7 +4,7 @@ import (
 	"context"
 	"encoding/json"
 	"fmt"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 	"sort"
 
 	"github.com/anthropics/anthropic-sdk-go/v2"

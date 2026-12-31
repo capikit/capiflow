@@ -10,8 +10,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // An editable table block changes rows only for members of the workspace,

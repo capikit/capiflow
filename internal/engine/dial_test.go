@@ -5,7 +5,7 @@ import (
 	"testing"
 
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // A step reaches nothing on this machine, on a private network or at the

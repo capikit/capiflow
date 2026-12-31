@@ -9,7 +9,7 @@ import (
 	"strings"
 
 	"github.com/capikit/capiflow/internal/script"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // server is the person's own server a connection points to (CredentialSpec.HostFrom).

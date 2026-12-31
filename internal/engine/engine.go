@@ -20,7 +20,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/kit/docker"
+	"github.com/capikit/docker"
 )
 
 // Store is the persistence the engine needs.

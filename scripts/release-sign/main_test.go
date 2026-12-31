@@ -9,7 +9,7 @@ import (
 	"github.com/capikit/capiflow/internal/modules"
 )
 
-// The key and the releases have their tests in kit: here is only the list.
+// The key and the releases have their tests in capikit/release: here is only the list.
 func TestSign(t *testing.T) {
 	public, private, err := minisign.GenerateKey(rand.Reader)
 	if err != nil {

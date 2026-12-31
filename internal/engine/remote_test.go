@@ -19,7 +19,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/script"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // counted wraps a step type and counts the times it runs.

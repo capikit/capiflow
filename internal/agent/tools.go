@@ -20,7 +20,7 @@ import (
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 func obj(props map[string]any, required ...string) map[string]any {

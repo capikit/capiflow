@@ -27,7 +27,7 @@ import (
 
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 const (

@@ -18,12 +18,12 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/modelcontextprotocol/go-sdk/mcp"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/changes"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/manifest"
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/kit/auth"
 )
 
 // The MCP endpoint lets external agents (Claude Code, Codex, OpenCode, ...)

@@ -12,7 +12,7 @@ import (
 	"time"
 
 	"github.com/capikit/capiflow/internal/capibox/capiboxtest"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // boxOf makes a capibox and the workspace's connection to it.

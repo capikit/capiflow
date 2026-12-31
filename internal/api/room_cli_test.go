@@ -7,8 +7,8 @@ import (
 	"sync/atomic"
 	"testing"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // capiflow room and the MCP room tools go through the same API.

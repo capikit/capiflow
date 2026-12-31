@@ -8,7 +8,12 @@ require (
 	github.com/andybalholm/cascadia v1.3.3
 	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
 	github.com/caddyserver/certmagic v0.25.6
-	github.com/capikit/kit v0.1.1
+	github.com/capikit/auth v0.1.0
+	github.com/capikit/docker v0.1.0
+	github.com/capikit/netguard v0.1.0
+	github.com/capikit/release v0.1.0
+	github.com/capikit/vault v0.1.0
+	github.com/capikit/wallcron v0.1.0
 	github.com/dop251/goja v0.0.0-20261211211448-69b1258aead8
 	github.com/emersion/go-imap v1.2.1
 	github.com/emersion/go-message v0.18.2
@@ -48,6 +53,7 @@ require (
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/caddyserver/zerossl v0.1.6 // indirect
+	github.com/capikit/checks v0.1.0 // indirect
 	github.com/cespare/xxhash/v2 v2.3.0 // indirect
 	github.com/davecgh/go-spew v1.1.2-0.20180830191138-d8f796af33cc // indirect
 	github.com/dlclark/regexp2/v2 v2.11.0 // indirect
@@ -114,4 +120,10 @@ require (
 	modernc.org/libc v1.68.0 // indirect
 	modernc.org/mathutil v1.7.1 // indirect
 	modernc.org/memory v1.11.0 // indirect
+)
+
+tool (
+	github.com/capikit/checks/cmd/check-private
+	github.com/capikit/checks/cmd/covercheck
+	github.com/capikit/checks/cmd/licenses
 )

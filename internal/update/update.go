@@ -1,5 +1,5 @@
 // Package update says whose releases these are. What finds, checks and installs
-// them is in github.com/capikit/kit, which every tool of the family uses:
+// them is in github.com/capikit/release, which every tool of the family uses:
 // release for the releases, and autoupdate for a server that updates itself.
 package update
 
@@ -7,8 +7,8 @@ import (
 	_ "embed"
 	"os"
 
-	"github.com/capikit/kit/autoupdate"
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
+	"github.com/capikit/release/autoupdate"
 
 	"github.com/capikit/capiflow/internal/config"
 )

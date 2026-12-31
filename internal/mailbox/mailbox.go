@@ -9,7 +9,7 @@ import (
 	"crypto/tls"
 	"errors"
 	"fmt"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 	"io"
 	"net"
 	"sort"

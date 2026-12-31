@@ -17,7 +17,7 @@ import (
 
 	"go.yaml.in/yaml/v3"
 
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
 
 	"github.com/capikit/capiflow/internal/nodes"
 )

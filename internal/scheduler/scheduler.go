@@ -17,7 +17,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/store"
-	"github.com/capikit/kit/wallcron"
+	"github.com/capikit/wallcron"
 )
 
 // Store is what the scheduler reads.

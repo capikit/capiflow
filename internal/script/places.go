@@ -8,7 +8,7 @@ import (
 	"time"
 
 	"github.com/capikit/capiflow/internal/capibox"
-	"github.com/capikit/kit/docker"
+	"github.com/capikit/docker"
 )
 
 // Program is what a container runs once.

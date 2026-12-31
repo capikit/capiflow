@@ -18,7 +18,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/store"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // connect makes a connection to a capibox in a workspace.

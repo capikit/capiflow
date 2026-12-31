@@ -16,8 +16,8 @@ import (
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/kit/docker"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/docker"
+	"github.com/capikit/netguard"
 )
 
 // nodeContext implements nodes.Context for one node execution.

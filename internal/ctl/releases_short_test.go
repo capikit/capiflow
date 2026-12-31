@@ -3,7 +3,7 @@ package ctl
 import (
 	"testing"
 
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
 )
 
 func TestShortReleases(t *testing.T) {

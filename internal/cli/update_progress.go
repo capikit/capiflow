@@ -9,7 +9,7 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
 )
 
 // updateProgress prints what an update is doing: one line per step, and for

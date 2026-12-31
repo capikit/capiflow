@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/release/autoupdate"
 
 	"github.com/capikit/capiflow/internal/domain"
 )

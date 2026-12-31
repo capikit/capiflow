@@ -8,7 +8,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"fmt"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 	"io"
 	"net/http"
 	"sort"

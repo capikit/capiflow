@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // tool calls a tool of the MCP endpoint as an external agent does.

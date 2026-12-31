@@ -52,4 +52,4 @@ jobs:
           go-version-file: go.mod
           cache: false
       - name: Personal and server data (e-mails, home folders, public IPs, private keys)
-        run: go run github.com/capikit/kit/cmd/check-private "${{ steps.range.outputs.base }}" "${{ steps.range.outputs.head }}"
+        run: go run github.com/capikit/checks/cmd/check-private "${{ steps.range.outputs.base }}" "${{ steps.range.outputs.head }}"

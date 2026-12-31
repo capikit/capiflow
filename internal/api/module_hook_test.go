@@ -20,6 +20,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/crypto"
 	"github.com/capikit/capiflow/internal/domain"
@@ -38,7 +39,6 @@ import (
 	"github.com/capikit/capiflow/internal/sites"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/kit/auth"
 )
 
 // fakeLLM answers every prompt and remembers what it was asked.

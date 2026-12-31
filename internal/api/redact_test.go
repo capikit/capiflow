@@ -9,10 +9,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/kit/auth"
 )
 
 const hookSecret = "s3cret-value-for-the-test"

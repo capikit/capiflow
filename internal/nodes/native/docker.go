@@ -13,7 +13,7 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/kit/docker"
+	"github.com/capikit/docker"
 )
 
 // Docker nodes manage containers on the host through the Docker daemon.

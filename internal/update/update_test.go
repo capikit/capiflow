@@ -12,7 +12,7 @@ import (
 )
 
 // The settings as they come look for the official releases, which need a
-// signature: kit has the tests of what is refused.
+// signature: capikit/release has the tests of what is refused.
 func TestOfficialReleasesNeedASignature(t *testing.T) {
 	if _, err := Program.PublicKey(""); err != nil {
 		t.Fatal(err)

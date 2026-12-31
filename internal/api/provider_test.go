@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // A provider is changed without its key being typed again, and saving it tells

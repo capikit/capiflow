@@ -15,7 +15,7 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes/core"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // mailServer accepts one message and hands over what it was given.

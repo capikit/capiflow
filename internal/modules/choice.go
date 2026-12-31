@@ -8,7 +8,7 @@ import (
 	"path/filepath"
 	"slices"
 
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
 
 	"github.com/capikit/capiflow/internal/nodes"
 )

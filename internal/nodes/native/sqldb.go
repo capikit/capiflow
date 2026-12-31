@@ -5,7 +5,7 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 	"net"
 	"strconv"
 	"strings"

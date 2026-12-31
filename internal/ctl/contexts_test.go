@@ -15,7 +15,7 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
 )
 
 // testWorkspace is the id of a workspace of the made-up servers.

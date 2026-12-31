@@ -11,8 +11,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/kit/auth"
 )
 
 // tenants is the fixture's admin with workspace A, and a second user who

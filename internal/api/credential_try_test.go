@@ -9,7 +9,7 @@ import (
 	"github.com/alicebob/miniredis/v2"
 
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // A connection is tried where it is: saved, before it is saved, and before a

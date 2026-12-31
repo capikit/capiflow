@@ -12,8 +12,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/capikit/kit/autoupdate"
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
+	"github.com/capikit/release/autoupdate"
 
 	"github.com/capikit/capiflow/internal/app"
 	"github.com/capikit/capiflow/internal/ctl"

@@ -18,7 +18,7 @@ import (
 	"github.com/spf13/cobra"
 	"go.yaml.in/yaml/v3"
 
-	"github.com/capikit/kit/release"
+	"github.com/capikit/release"
 )
 
 // Contexts: capiflow keeps one saved login per server ("context") in

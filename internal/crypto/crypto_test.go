@@ -8,7 +8,7 @@ import (
 	"testing"
 )
 
-// What capiflow sealed before its vault came from kit still opens. A database in use
+// What capiflow sealed before its vault had a repository of its own still opens. A database in use
 // depends on this: do not make these values again.
 func TestSealedBefore(t *testing.T) {
 	ctx := context.Background()

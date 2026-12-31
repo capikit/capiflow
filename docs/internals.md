@@ -98,15 +98,15 @@ An agent from outside, at `/api/v1/mcp`, has tools too (`api/mcp_handlers.go`). 
 
 ## Who may do what
 
-- **Signing in** (`kit/auth`): passwords are kept as argon2id. Sessions and API keys are random, and only their hash is kept. A key is for the API, for AI agents or for both, and may be only for reading.
+- **Signing in** (`auth`): passwords are kept as argon2id. Sessions and API keys are random, and only their hash is kept. A key is for the API, for AI agents or for both, and may be only for reading.
 - **Roles**: `domain.Role.Can` has the table of viewer, editor, admin and owner. A route under `/workspaces/{ws}` first checks that the person is a member, and then loads what is asked within that workspace, so the id of another one is not found.
 - **Without a person**: the manifests folder acts as the owner of the workspace. The step `files.apply` acts as who published the workflow, with the role that person has now. Both go through the API, inside the process, and the activity log says which way it was.
-- **The way out** (`kit/netguard`): a connection to an address that a person chose is checked by the address it resolves to, at the moment of connecting. The server itself and private networks are refused, unless the settings open them. The link of the server is not checked, because an administrator gave it.
+- **The way out** (`netguard`): a connection to an address that a person chose is checked by the address it resolves to, at the moment of connecting. The server itself and private networks are refused, unless the settings open them. The link of the server is not checked, because an administrator gave it.
 - **What a workflow answers** to a call cannot act as the person who opens it: a page goes with a policy (`sandbox`) that gives it an origin of its own, and without the headers that could change that (`api/answer_headers.go`).
 
 ## Secrets and the master key
 
-`internal/crypto`, over `kit/vault`, seals values with AES-256-GCM: the connections, the keys of AI providers, the private keys of certificates. Each workspace has a data key, kept in the database, sealed by the master key. The master key is only in memory: it comes from the environment or from a file, and a service gets it from systemd, which keeps it encrypted for that machine.
+`internal/crypto`, over `vault`, seals values with AES-256-GCM: the connections, the keys of AI providers, the private keys of certificates. Each workspace has a data key, kept in the database, sealed by the master key. The master key is only in memory: it comes from the environment or from a file, and a service gets it from systemd, which keeps it encrypted for that machine.
 
 Changing the master key seals the data keys again, and touches no secret. A sealed value carries its workspace, so it does not open in another. The server does not start with a wrong key.
 
@@ -135,7 +135,7 @@ A backup (`internal/backup`) copies the database, the tables, the pictures, the 
 
 When it is asked to stop, the server starts nothing new and waits for the runs and the answers of the assistant under way (`engine/drain.go`), for 10 minutes at most, while it goes on answering. What arrives meanwhile is written down as `queued` and runs when it is back. A run that waits for a person is not waited for. The ports belong to systemd (`capiflow.socket`), so a visitor who arrives in between waits, and is not refused.
 
-An update (`autoupdate` and `release` of [kit](https://github.com/capikit/kit)) begins with a backup. The server cannot replace its own program: it writes the version it wants in a file, and a unit that runs as root downloads it, checks the signature and the sum, replaces the program and restarts it. When the new version does not answer in two minutes, the one before comes back.
+An update (`autoupdate`, of [release](https://github.com/capikit/release)) begins with a backup. The server cannot replace its own program: it writes the version it wants in a file, and a unit that runs as root downloads it, checks the signature and the sum, replaces the program and restarts it. When the new version does not answer in two minutes, the one before comes back.
 
 A copy of a server can be started with `--paused`, to look at a backup: nothing starts by itself, so it does not do the work of the real one twice.
 

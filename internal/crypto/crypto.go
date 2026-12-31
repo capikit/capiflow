@@ -1,12 +1,12 @@
 // Package crypto is the vault of capiflow's secrets. What seals and opens them is in
-// github.com/capikit/kit/vault; here is whose they are and where the master key
+// github.com/capikit/vault; here is whose they are and where the master key
 // comes from.
 package crypto
 
 import (
 	"crypto/cipher"
 
-	"github.com/capikit/kit/vault"
+	"github.com/capikit/vault"
 )
 
 // Environment variables that carry the master key.

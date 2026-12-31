@@ -16,7 +16,7 @@ import (
 	"github.com/capikit/capiflow/internal/changes"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/kit/docker"
+	"github.com/capikit/docker"
 )
 
 // Kind classifies a node.

@@ -16,7 +16,7 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // repository is where a step gets files from: a repository, as it was at a

@@ -49,9 +49,9 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 - **Every change has tests**, and `make cover` checks the 85% and `.coverage-baseline`.
 - **Every change is reviewed for security** with [this list](docs/development.md#security-review), and
   the pull request says what was looked at. What is loaded belongs to the workspace, input has a
-  limit, connections to addresses that people choose go through `kit/netguard`.
+  limit, connections to addresses that people choose go through `netguard`.
 - **Nothing private anywhere**: code, tests, docs, commits, messages.
-  `go run github.com/capikit/kit/cmd/check-private` looks.
+  `go run github.com/capikit/checks/cmd/check-private` looks.
 - **Every text of the panel goes through `t()`**, with the three languages in
   `internal/ui/web/src/lib/i18n`. Its components are those of `.claude/skills/shadcn-svelte`.
 - **The docs move with the code**: `docs/guide` (the assistant answers from it), `README.md` in its
@@ -114,8 +114,8 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/autodeploy` | the manifests folder |
 | `internal/oauthconn`, `mailbox`, `gitevent` | connections that sign in; mail; what git hosts send |
 | `internal/crypto` | whose the sealed secrets are, and where the master key comes from |
-| `github.com/capikit/kit` | what the tools share, in a repository of its own: `release` and `autoupdate`, `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `docker` (its client), `wallcron` (schedules) |
-| `internal/backup`, `update` | copies of the whole server; whose releases these are (kit finds and installs them) |
+| `github.com/capikit/…` | what the tools share, each in a repository of its own: `release` (with `autoupdate` and `signing`), `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `docker` (its client), `wallcron` (schedules), `checks` (the commands of CI) |
+| `internal/backup`, `update` | copies of the whole server; whose releases these are (`release` finds and installs them) |
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |
 | `docs/guide` | the pages for people; they are inside the program (`docs/guide.go`) |

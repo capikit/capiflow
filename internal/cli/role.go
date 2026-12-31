@@ -19,7 +19,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/script"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // roleCmd runs one role of the binary apart from the server. The server

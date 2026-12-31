@@ -131,9 +131,9 @@ jobs:
         if: env.FULL == 'true'
         run: |
           if [ "${{ github.event_name }}" = pull_request ]; then
-            go run github.com/capikit/kit/cmd/covercheck -profile cover.out -base "${{ github.event.pull_request.base.sha }}"
+            go run github.com/capikit/checks/cmd/covercheck -profile cover.out -base "${{ github.event.pull_request.base.sha }}"
           else
-            go run github.com/capikit/kit/cmd/covercheck -profile cover.out
+            go run github.com/capikit/checks/cmd/covercheck -profile cover.out
           fi
       - name: Test concurrency (race detector)
         if: env.FULL == 'true'

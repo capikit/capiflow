@@ -12,7 +12,7 @@ import (
 	"go.yaml.in/yaml/v3"
 
 	"github.com/capikit/capiflow/internal/capibox"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/netguard"
 )
 
 // Key describes one configuration key: the single source of the defaults,

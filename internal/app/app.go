@@ -17,7 +17,7 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/release/autoupdate"
 
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/api"
@@ -44,8 +44,8 @@ import (
 	"github.com/capikit/capiflow/internal/ui"
 	"github.com/capikit/capiflow/internal/update"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/kit/docker"
-	"github.com/capikit/kit/netguard"
+	"github.com/capikit/docker"
+	"github.com/capikit/netguard"
 )
 
 // Version is set at build time with -ldflags "-X github.com/capikit/capiflow/internal/app.Version=...".

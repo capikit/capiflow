@@ -18,7 +18,7 @@ import (
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/store"
-	"github.com/capikit/kit/docker"
+	"github.com/capikit/docker"
 )
 
 func TestRiskByOperation(t *testing.T) {

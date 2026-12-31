@@ -19,7 +19,7 @@ The whole list is in [docs/development.md](https://github.com/capikit/capiflow/b
 - [ ] No secret, personal data or detail of a real server in the change, commit messages, comments, docs, test data or error messages
 - [ ] A new route has its entry in `reference.go`, loads only what belongs to the workspace, and a read-only key cannot write through it
 - [ ] What comes in is checked and has a limit; paths go through `os.Root`; nothing that people write reaches a shell
-- [ ] Connections to addresses that people choose go through `kit/netguard`
+- [ ] Connections to addresses that people choose go through `netguard`
 - [ ] What changes is in the activity log; a security fix has a test that fails without it
 - [ ] A new dependency has a permissive licence and a fixed version, checked by its sum
 

@@ -20,8 +20,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/capikit/kit/autoupdate"
+	"github.com/capikit/release/autoupdate"
 
+	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/autodeploy"
 	"github.com/capikit/capiflow/internal/backup"
@@ -39,7 +40,6 @@ import (
 	"github.com/capikit/capiflow/internal/sites"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
-	"github.com/capikit/kit/auth"
 )
 
 // Deps are the collaborators of the API.
