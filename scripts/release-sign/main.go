@@ -2,7 +2,7 @@
 // GitHub, and signs with it: the sums of a release and the list of modules.
 // It runs on the machine of the releases' owner: the private key is encrypted
 // with a password and never goes to GitHub. The key is one for the whole
-// family (capinfra, capibox, capiflow): ~/.config/capikit/release.key, or the
+// family (capiops, capibox, capiflow): ~/.config/capikit/release.key, or the
 // file CAPIKIT_RELEASE_KEY names.
 //
 //	go run ./scripts/release-sign new     # once: the key pair

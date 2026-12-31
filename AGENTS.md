@@ -13,7 +13,7 @@ browser, the command `capiflow`, YAML files, the REST API, or an AI agent connec
 
 It is one of a family. Each works alone, and each completes the others:
 
-- **capinfra** looks after many servers over SSH, from your own computer.
+- **capiops** looks after many servers over SSH, from your own computer.
 - **capibox** runs the containers of one server.
 - **capiflow** runs workflows, and asks a capibox for what needs a container.
 

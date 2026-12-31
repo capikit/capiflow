@@ -94,7 +94,7 @@ func TestCommandTree(t *testing.T) {
 			t.Errorf("capiflow %s is %v, want %s", path, c.CommandPath(), want)
 		}
 	}
-	// These are of capibox and of capinfra, or were elsewhere before: each
+	// These are of capibox and of capiops, or were elsewhere before: each
 	// thing has one place.
 	for _, path := range []string{"infra", "container", "domain", "job", "run", "running", "ps", "image", "build", "registry", "volume", "secret", "config", "network", "service",
 		"firewall", "addresses", "events", "top", "update", "auth", "ctl", "settings", "logs", "media", "folder", "project"} {

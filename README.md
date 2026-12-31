@@ -37,7 +37,7 @@ A workflow is a list of steps that runs by itself: at a time of day, when somebo
 
 The panel is in English, Portuguese and Spanish, for a computer and for a phone.
 
-It has two sisters, and each works alone: [capibox](https://github.com/capikit/capibox) runs the containers of a server, and [capinfra](https://github.com/capikit/capinfra) looks after many servers over SSH.
+It has two sisters, and each works alone: [capibox](https://github.com/capikit/capibox) runs the containers of a server, and [capiops](https://github.com/capikit/capiops) looks after many servers over SSH.
 
 ### Install
 
@@ -226,7 +226,7 @@ Um fluxo é uma lista de passos que roda sozinha: em uma hora do dia, quando alg
 
 O painel é em inglês, português e espanhol, para computador e celular.
 
-Ele tem dois irmãos, e cada um funciona sozinho: o [capibox](https://github.com/capikit/capibox) roda os contêineres de um servidor, e o [capinfra](https://github.com/capikit/capinfra) cuida de vários servidores por SSH.
+Ele tem dois irmãos, e cada um funciona sozinho: o [capibox](https://github.com/capikit/capibox) roda os contêineres de um servidor, e o [capiops](https://github.com/capikit/capiops) cuida de vários servidores por SSH.
 
 ### Instalação
 
@@ -415,7 +415,7 @@ Un flujo es una lista de pasos que se ejecuta sola: a una hora del día, cuando 
 
 El panel está en inglés, portugués y español, para ordenador y móvil.
 
-Tiene dos hermanos, y cada uno funciona solo: [capibox](https://github.com/capikit/capibox) ejecuta los contenedores de un servidor, y [capinfra](https://github.com/capikit/capinfra) cuida de muchos servidores por SSH.
+Tiene dos hermanos, y cada uno funciona solo: [capibox](https://github.com/capikit/capibox) ejecuta los contenedores de un servidor, y [capiops](https://github.com/capikit/capiops) cuida de muchos servidores por SSH.
 
 ### Instalación
 
