@@ -46,7 +46,6 @@ type ACMEConfig struct {
 	// arrive at; an empty one leaves its kind of proof out.
 	HTTPAddr, HTTPSAddr string
 	Log                 *slog.Logger
-	renewCheck          time.Duration // tests look more often
 }
 
 // Certs obtains and renews certificates from an ACME CA for exactly the
@@ -109,7 +108,7 @@ func NewCerts(cfg ACMEConfig) *Certs {
 	// certmagic's own log is left out: what matters arrives as events.
 	quiet := zap.NewNop()
 	var renewer *certmagic.Config
-	c.cache = certmagic.NewCache(certmagic.CacheOptions{Logger: quiet, RenewCheckInterval: cfg.renewCheck,
+	c.cache = certmagic.NewCache(certmagic.CacheOptions{Logger: quiet,
 		GetConfigForCert: func(certmagic.Certificate) (*certmagic.Config, error) { return renewer, nil }})
 	base := certmagic.Config{Storage: cfg.Storage, Logger: quiet, OnEvent: c.event}
 	renewer = certmagic.New(c.cache, base)
