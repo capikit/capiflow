@@ -321,15 +321,19 @@ func Load(v *viper.Viper) *Config {
 	if cfg.DataDir == "" {
 		cfg.DataDir = defaultDataDir(os.Geteuid(), os.UserHomeDir)
 	}
+	cfg.DataDir = absolute(cfg.DataDir)
 	switch strings.ToLower(cfg.ManifestsDir) {
 	case "":
 		cfg.ManifestsDir = filepath.Join(cfg.DataDir, "manifests")
 	case "off", "false", "none", "-":
 		cfg.ManifestsDir = ""
+	default:
+		cfg.ManifestsDir = absolute(cfg.ManifestsDir)
 	}
 	if cfg.BackupDir == "" {
 		cfg.BackupDir = filepath.Join(cfg.DataDir, "backups")
 	}
+	cfg.BackupDir = absolute(cfg.BackupDir)
 	if cfg.BackupKeep <= 0 {
 		cfg.BackupKeep = 7
 	}
@@ -373,6 +377,15 @@ func list(in []string) []string {
 		}
 	}
 	return out
+}
+
+// absolute writes a folder from the root of the disk. What unpacks an image, or
+// runs in another place, does not start from the folder that the server did.
+func absolute(dir string) string {
+	if full, err := filepath.Abs(dir); err == nil {
+		return full
+	}
+	return dir
 }
 
 // defaultDataDir is where a server keeps its data when data_dir is not set:
