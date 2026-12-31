@@ -5,9 +5,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // A room task's questions and approvals are answered only by the person

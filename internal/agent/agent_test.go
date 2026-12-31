@@ -11,12 +11,12 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/crypto"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/script"

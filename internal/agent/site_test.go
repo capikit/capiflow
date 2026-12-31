@@ -5,10 +5,10 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // stalling answers the first call with half an answer that then stops

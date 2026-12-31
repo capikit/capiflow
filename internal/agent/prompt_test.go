@@ -87,7 +87,11 @@ func TestPromptsNameWhatThereIs(t *testing.T) {
 			}
 		}
 	}
-	for _, list := range []map[string]bool{liveTools, workflowTools, openTools} {
+	live := map[string]bool{}
+	for _, w := range liveTools {
+		live[w] = true
+	}
+	for _, list := range []map[string]bool{live, workflowTools, openTools} {
 		for w := range maps.Keys(list) {
 			if tools[w] == nil {
 				t.Errorf("the tool %s does not exist", w)

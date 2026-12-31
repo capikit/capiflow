@@ -3,7 +3,7 @@ package agent
 import (
 	"testing"
 
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/assistant/llm"
 )
 
 // A tool call left without a result (the turn was stopped, or the person

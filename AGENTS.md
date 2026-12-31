@@ -104,7 +104,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/scheduler` | what starts workflows: schedules, webhooks, forms, polling |
 | `internal/modules`, `modules/` | steps that are installed; the official ones, outside the binary |
 | `internal/agent`, `mdpage` | the assistant: its tools, modes and instructions; the pages of the sites it writes |
-| `internal/llm` | the AI providers |
+| `internal/providers` | the AI providers of each workspace, and what the AI steps ask them |
 | `internal/room` | rooms, where people and AI agents talk |
 | `internal/userdata`, `sheet` | the tables of the workspaces; spreadsheets saved as text |
 | `internal/media` | the pictures of the apps |
@@ -114,7 +114,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/autodeploy` | the manifests folder |
 | `internal/oauthconn`, `mailbox`, `gitevent` | connections that sign in; mail; what git hosts send |
 | `internal/crypto` | whose the sealed secrets are, and where the master key comes from |
-| `github.com/capikit/…` | what the tools share, each in a repository of its own: `release` (with `autoupdate` and `signing`), `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `containers` (the client of the engine that runs them), `wallcron` (schedules), `checks` (the commands of CI) |
+| `github.com/capikit/…` | what the tools share, each in a repository of its own: `release` (with `autoupdate` and `signing`), `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `containers` (the client of the engine that runs them), `wallcron` (schedules), `assistant` (the loop of a turn, and the models in `llm`), `checks` (the commands of CI) |
 | `internal/backup`, `update` | copies of the whole server; whose releases these are (`release` finds and installs them) |
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |

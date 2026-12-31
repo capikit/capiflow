@@ -7,11 +7,11 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/capibox"
 	"github.com/capikit/capiflow/internal/capibox/capiboxtest"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/nodes/native"
 )
 

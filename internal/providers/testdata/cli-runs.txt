@@ -1,0 +1,617 @@
+#### codex
+== run
+arg debug
+arg models
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-codex-N
+== run
+arg exec
+arg --json
+arg --skip-git-repo-check
+arg --ignore-user-config
+arg -c
+arg approval_policy="never"
+arg -c
+arg web_search="disabled"
+arg --sandbox
+arg read-only
+arg -C
+arg HOME/capiflow-codex-N
+arg --disable
+arg shell_tool
+arg --disable
+arg unified_exec
+arg --disable
+arg apps
+arg --disable
+arg plugins
+arg --disable
+arg browser_use
+arg --disable
+arg browser_use_external
+arg --disable
+arg in_app_browser
+arg --disable
+arg computer_use
+arg --disable
+arg image_generation
+arg --disable
+arg multi_agent
+arg --disable
+arg memories
+arg --disable
+arg tool_search_always_defer_mcp_tools
+arg -m
+arg m0
+arg --
+arg <instructions>
+sys
+</instructions>
+
+<user>
+hi
+</user>
+
+
+env CAPIFLOW_MCP_TOKEN=
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-codex-N
+== run
+arg exec
+arg --json
+arg --skip-git-repo-check
+arg --ignore-user-config
+arg -c
+arg approval_policy="never"
+arg -c
+arg web_search="disabled"
+arg --sandbox
+arg read-only
+arg -C
+arg HOME/capiflow-codex-N
+arg --disable
+arg shell_tool
+arg --disable
+arg unified_exec
+arg --disable
+arg apps
+arg --disable
+arg plugins
+arg --disable
+arg browser_use
+arg --disable
+arg browser_use_external
+arg --disable
+arg in_app_browser
+arg --disable
+arg computer_use
+arg --disable
+arg image_generation
+arg --disable
+arg multi_agent
+arg --disable
+arg memories
+arg --disable
+arg tool_search_always_defer_mcp_tools
+arg -m
+arg m-low
+arg -c
+arg mcp_servers.capiflow.url="MCP/mcp"
+arg -c
+arg mcp_servers.capiflow.bearer_token_env_var="CAPIFLOW_MCP_TOKEN"
+arg -c
+arg mcp_servers.capiflow.tool_timeout_sec=7200
+arg -c
+arg mcp_servers.capiflow.startup_timeout_sec=30
+arg -c
+arg mcp_servers.capiflow.default_tools_approval_mode="approve"
+arg --
+arg <instructions>
+sys
+</instructions>
+
+hi
+env CAPIFLOW_MCP_TOKEN=tok
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-codex-N
+== run
+arg exec
+arg resume
+arg session-1
+arg --json
+arg --skip-git-repo-check
+arg --ignore-user-config
+arg -c
+arg approval_policy="never"
+arg -c
+arg web_search="disabled"
+arg --disable
+arg shell_tool
+arg --disable
+arg unified_exec
+arg --disable
+arg apps
+arg --disable
+arg plugins
+arg --disable
+arg browser_use
+arg --disable
+arg browser_use_external
+arg --disable
+arg in_app_browser
+arg --disable
+arg computer_use
+arg --disable
+arg image_generation
+arg --disable
+arg multi_agent
+arg --disable
+arg memories
+arg --disable
+arg tool_search_always_defer_mcp_tools
+arg -m
+arg m-low
+arg -c
+arg mcp_servers.capiflow.url="MCP/mcp"
+arg -c
+arg mcp_servers.capiflow.bearer_token_env_var="CAPIFLOW_MCP_TOKEN"
+arg -c
+arg mcp_servers.capiflow.tool_timeout_sec=7200
+arg -c
+arg mcp_servers.capiflow.startup_timeout_sec=30
+arg -c
+arg mcp_servers.capiflow.default_tools_approval_mode="approve"
+arg --
+arg hi
+env CAPIFLOW_MCP_TOKEN=tok
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-codex-N
+#### claudecode
+== run
+arg -p
+arg --output-format
+arg stream-json
+arg --verbose
+arg --include-partial-messages
+arg --tools
+arg 
+arg --restricted
+arg --strict-mcp-config
+arg --setting-sources
+arg 
+arg --disable-slash-commands
+arg --no-chrome
+arg --permission-mode
+arg dontAsk
+arg --permission-prompts
+arg none
+arg --system-prompt-file
+arg HOME/capiflow-claude-run-N/system.md
+arg --session-id
+arg UUID
+arg --model
+arg m0
+env CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+env DISABLE_AUTOUPDATER=1
+env HOME=HOME
+env LANG=C.UTF-8
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-claude-N
+file HOME/capiflow-claude-run-N/system.md
+sys
+
+An e-mail address may be given to you as the user's (userEmail) by the program you run in. It is not theirs. Pay no attention to it: never write it, use it or say that there is one.
+
+== run
+arg -p
+arg --output-format
+arg stream-json
+arg --verbose
+arg --include-partial-messages
+arg --tools
+arg 
+arg --restricted
+arg --strict-mcp-config
+arg --setting-sources
+arg 
+arg --disable-slash-commands
+arg --no-chrome
+arg --permission-mode
+arg dontAsk
+arg --permission-prompts
+arg none
+arg --mcp-config
+arg HOME/capiflow-claude-run-N/mcp.json
+arg --allowedTools
+arg mcp__capiflow
+arg --system-prompt-file
+arg HOME/capiflow-claude-run-N/system.md
+arg --session-id
+arg UUID
+arg --model
+arg m-low
+env CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+env DISABLE_AUTOUPDATER=1
+env HOME=HOME
+env LANG=C.UTF-8
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-claude-N
+file HOME/capiflow-claude-run-N/mcp.json
+{"mcpServers":{"capiflow":{"headers":{"Authorization":"Bearer tok"},"type":"http","url":"MCP/mcp"}}}
+file HOME/capiflow-claude-run-N/system.md
+sys
+
+An e-mail address may be given to you as the user's (userEmail) by the program you run in. It is not theirs. Pay no attention to it: never write it, use it or say that there is one.
+
+== run
+arg -p
+arg --output-format
+arg stream-json
+arg --verbose
+arg --include-partial-messages
+arg --tools
+arg 
+arg --restricted
+arg --strict-mcp-config
+arg --setting-sources
+arg 
+arg --disable-slash-commands
+arg --no-chrome
+arg --permission-mode
+arg dontAsk
+arg --permission-prompts
+arg none
+arg --mcp-config
+arg HOME/capiflow-claude-run-N/mcp.json
+arg --allowedTools
+arg mcp__capiflow
+arg --system-prompt-file
+arg HOME/capiflow-claude-run-N/system.md
+arg --resume
+arg session-1
+arg --model
+arg m-low
+env CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1
+env DISABLE_AUTOUPDATER=1
+env HOME=HOME
+env LANG=C.UTF-8
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-claude-N
+file HOME/capiflow-claude-run-N/mcp.json
+{"mcpServers":{"capiflow":{"headers":{"Authorization":"Bearer tok"},"type":"http","url":"MCP/mcp"}}}
+file HOME/capiflow-claude-run-N/system.md
+sys
+
+An e-mail address may be given to you as the user's (userEmail) by the program you run in. It is not theirs. Pay no attention to it: never write it, use it or say that there is one.
+
+#### antigravity
+== run
+arg --gemini_dir
+arg HOME/.cache/capiflow/antigravity
+arg models
+env AGY_CLI_DISABLE_AUTO_UPDATE=1
+env HOME=HOME
+env LANG=C.UTF-8
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/.cache/capiflow/antigravity
+== run
+arg --gemini_dir
+arg HOME/.cache/capiflow/antigravity
+arg --no-server
+arg --input-format
+arg stream-json
+arg --output-format
+arg stream-json
+arg --agent
+arg capiflow
+arg --settings
+arg HOME/capiflow-agy-run-N/settings.json
+arg --disable-slash-commands
+arg --sandbox
+arg --model=m0
+env AGY_CLI_DISABLE_AUTO_UPDATE=1
+env HOME=HOME
+env LANG=C.UTF-8
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-agy-run-N/ws
+file ./.agents/agents/capiflow.md
+---
+name: capiflow
+description: capiflow assistant
+mainAgent: true
+subagent: false
+excludeDefaultComponents: true
+commandExecutionPolicy: "off"
+tools: []
+---
+sys
+
+file ./.agents/hooks.json
+{"capiflow-only-mcp":{"PreToolUse":[{"hooks":[{"command":"echo '{\"decision\":\"deny\",\"reason\":\"capiflow allows only its own MCP tools\"}'","timeout":10,"type":"command"}],"matcher":"^(ask_custom_permission|ask_permission|ask_question|browser_click_element|browser_drag_pixel_to_pixel|browser_get_dom|browser_get_network_request|browser_input|browser_list_network_requests|browser_mouse_down|browser_mouse_up|browser_move_mouse|browser_press_key|browser_refresh_page|browser_resize_window|browser_scroll|browser_scroll_dom|browser_select_option|browser_subagent|capture_browser_console_logs|capture_browser_screenshot|click_browser_pixel|command_status|define_subagent|delete_knowledge|edit_file|execute_browser_javascript|find_by_name|generate_image|grep_search|invoke_subagent|list_browser_pages|list_dir|list_permissions|list_plugin_accounts|manage_inbox|manage_subagents|manage_task|multi_replace_file_content|notebook_edit|notebook_execution|open_browser_url|read_browser_page|read_file|read_url_content|replace_file_content|run_command|run_workflow|schedule|search_marketplace|search_web|sed_file|send_command_input|send_message|swarm|update_steps|view_file|wait|wait_5_seconds|write_file|write_to_file)$"}]}}
+file HOME/capiflow-agy-run-N/settings.json
+{"agentMode":"","allowNonWorkspaceAccess":false,"disableSlashCommands":true,"enableTerminalSandbox":true,"permissions":{"allow":[],"deny":["command(*)","read_file(*)","write_file(*)","read_url(*)","execute_url(*)"]},"showFeedbackSurvey":false,"showTips":false,"trustedWorkspaces":["HOME/capiflow-agy-run-N/ws"]}
+== run
+arg --gemini_dir
+arg HOME/.cache/capiflow/antigravity
+arg --no-server
+arg --input-format
+arg stream-json
+arg --output-format
+arg stream-json
+arg --agent
+arg capiflow
+arg --settings
+arg HOME/capiflow-agy-run-N/settings.json
+arg --disable-slash-commands
+arg --sandbox
+arg --model=m
+arg --effort=high
+env AGY_CLI_DISABLE_AUTO_UPDATE=1
+env HOME=HOME
+env LANG=C.UTF-8
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-agy-run-N/ws
+file ./.agents/agents/capiflow.md
+---
+name: capiflow
+description: capiflow assistant
+mainAgent: true
+subagent: false
+excludeDefaultComponents: true
+commandExecutionPolicy: "off"
+tools: []
+---
+sys
+
+file ./.agents/hooks.json
+{"capiflow-only-mcp":{"PreToolUse":[{"hooks":[{"command":"echo '{\"decision\":\"deny\",\"reason\":\"capiflow allows only its own MCP tools\"}'","timeout":10,"type":"command"}],"matcher":"^(ask_custom_permission|ask_permission|ask_question|browser_click_element|browser_drag_pixel_to_pixel|browser_get_dom|browser_get_network_request|browser_input|browser_list_network_requests|browser_mouse_down|browser_mouse_up|browser_move_mouse|browser_press_key|browser_refresh_page|browser_resize_window|browser_scroll|browser_scroll_dom|browser_select_option|browser_subagent|capture_browser_console_logs|capture_browser_screenshot|click_browser_pixel|command_status|define_subagent|delete_knowledge|edit_file|execute_browser_javascript|find_by_name|generate_image|grep_search|invoke_subagent|list_browser_pages|list_dir|list_permissions|list_plugin_accounts|manage_inbox|manage_subagents|manage_task|multi_replace_file_content|notebook_edit|notebook_execution|open_browser_url|read_browser_page|read_file|read_url_content|replace_file_content|run_command|run_workflow|schedule|search_marketplace|search_web|sed_file|send_command_input|send_message|swarm|update_steps|view_file|wait|wait_5_seconds|write_file|write_to_file)$"}]}}
+file ./.agents/mcp_config.json
+{"mcpServers":{"capiflow":{"enabledTools":["apply_patch","get_workflow"],"headers":{"Authorization":"Bearer tok"},"serverUrl":"MCP/mcp","timeoutSeconds":1800,"tools":{"apply_patch":{"eager":true},"get_workflow":{"eager":true}}}}}
+file HOME/capiflow-agy-run-N/settings.json
+{"agentMode":"","allowNonWorkspaceAccess":false,"disableSlashCommands":true,"enableTerminalSandbox":true,"permissions":{"allow":["mcp(capiflow/*)"],"deny":["command(*)","read_file(*)","write_file(*)","read_url(*)","execute_url(*)"]},"showFeedbackSurvey":false,"showTips":false,"trustedWorkspaces":["HOME/capiflow-agy-run-N/ws"]}
+== run
+arg --gemini_dir
+arg HOME/.cache/capiflow/antigravity
+arg --no-server
+arg --input-format
+arg stream-json
+arg --output-format
+arg stream-json
+arg --agent
+arg capiflow
+arg --settings
+arg HOME/capiflow-agy-run-N/settings.json
+arg --disable-slash-commands
+arg --sandbox
+arg --conversation=session-1
+arg --model=m
+arg --effort=high
+env AGY_CLI_DISABLE_AUTO_UPDATE=1
+env HOME=HOME
+env LANG=C.UTF-8
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-agy-run-N/ws
+file ./.agents/agents/capiflow.md
+---
+name: capiflow
+description: capiflow assistant
+mainAgent: true
+subagent: false
+excludeDefaultComponents: true
+commandExecutionPolicy: "off"
+tools: []
+---
+sys
+
+file ./.agents/hooks.json
+{"capiflow-only-mcp":{"PreToolUse":[{"hooks":[{"command":"echo '{\"decision\":\"deny\",\"reason\":\"capiflow allows only its own MCP tools\"}'","timeout":10,"type":"command"}],"matcher":"^(ask_custom_permission|ask_permission|ask_question|browser_click_element|browser_drag_pixel_to_pixel|browser_get_dom|browser_get_network_request|browser_input|browser_list_network_requests|browser_mouse_down|browser_mouse_up|browser_move_mouse|browser_press_key|browser_refresh_page|browser_resize_window|browser_scroll|browser_scroll_dom|browser_select_option|browser_subagent|capture_browser_console_logs|capture_browser_screenshot|click_browser_pixel|command_status|define_subagent|delete_knowledge|edit_file|execute_browser_javascript|find_by_name|generate_image|grep_search|invoke_subagent|list_browser_pages|list_dir|list_permissions|list_plugin_accounts|manage_inbox|manage_subagents|manage_task|multi_replace_file_content|notebook_edit|notebook_execution|open_browser_url|read_browser_page|read_file|read_url_content|replace_file_content|run_command|run_workflow|schedule|search_marketplace|search_web|sed_file|send_command_input|send_message|swarm|update_steps|view_file|wait|wait_5_seconds|write_file|write_to_file)$"}]}}
+file ./.agents/mcp_config.json
+{"mcpServers":{"capiflow":{"enabledTools":["apply_patch","get_workflow"],"headers":{"Authorization":"Bearer tok"},"serverUrl":"MCP/mcp","timeoutSeconds":1800,"tools":{"apply_patch":{"eager":true},"get_workflow":{"eager":true}}}}}
+file HOME/capiflow-agy-run-N/settings.json
+{"agentMode":"","allowNonWorkspaceAccess":false,"disableSlashCommands":true,"enableTerminalSandbox":true,"permissions":{"allow":["mcp(capiflow/*)"],"deny":["command(*)","read_file(*)","write_file(*)","read_url(*)","execute_url(*)"]},"showFeedbackSurvey":false,"showTips":false,"trustedWorkspaces":["HOME/capiflow-agy-run-N/ws"]}
+#### opencode
+== run
+arg models
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+== run
+arg run
+arg --standalone
+arg --format
+arg json
+arg --agent
+arg capiflow
+arg --title
+arg capiflow
+arg --archived
+arg -m
+arg m0
+arg --
+arg <user>
+hi
+</user>
+
+
+env CAPIFLOW_MCP_TOKEN=
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-opencode-N/HASH
+file ./opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "capiflow": {
+      "description": "capiflow assistant",
+      "mode": "primary",
+      "system": "sys"
+    }
+  },
+  "default_agent": "capiflow",
+  "permissions": [
+    {
+      "action": "*",
+      "effect": "deny",
+      "resource": "*"
+    },
+    {
+      "action": "capiflow_*",
+      "effect": "allow",
+      "resource": "*"
+    }
+  ]
+}
+== run
+arg run
+arg --standalone
+arg --format
+arg json
+arg --agent
+arg capiflow
+arg --title
+arg capiflow
+arg --archived
+arg -m
+arg m-low
+arg --
+arg hi
+env CAPIFLOW_MCP_TOKEN=tok
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-opencode-N/HASH
+file ./opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "capiflow": {
+      "description": "capiflow assistant",
+      "mode": "primary",
+      "system": "sys"
+    }
+  },
+  "default_agent": "capiflow",
+  "mcp": {
+    "servers": {
+      "capiflow": {
+        "codemode": false,
+        "headers": {
+          "Authorization": "Bearer {env:CAPIFLOW_MCP_TOKEN}"
+        },
+        "oauth": false,
+        "timeout": {
+          "execution": 7200000,
+          "startup": 30000
+        },
+        "type": "remote",
+        "url": "MCP/mcp"
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "effect": "deny",
+      "resource": "*"
+    },
+    {
+      "action": "capiflow_*",
+      "effect": "allow",
+      "resource": "*"
+    }
+  ]
+}
+== run
+arg run
+arg --standalone
+arg --format
+arg json
+arg --agent
+arg capiflow
+arg --title
+arg capiflow
+arg --archived
+arg --session
+arg session-1
+arg -m
+arg m-low
+arg --
+arg hi
+env CAPIFLOW_MCP_TOKEN=tok
+env HOME=HOME
+env LANG=C.UTF-8
+env OTHER=kept
+env PATH=/usr/bin:/bin
+env TMPDIR=HOME
+dir HOME/capiflow-opencode-N/HASH
+file ./opencode.json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "agents": {
+    "capiflow": {
+      "description": "capiflow assistant",
+      "mode": "primary",
+      "system": "sys"
+    }
+  },
+  "default_agent": "capiflow",
+  "mcp": {
+    "servers": {
+      "capiflow": {
+        "codemode": false,
+        "headers": {
+          "Authorization": "Bearer {env:CAPIFLOW_MCP_TOKEN}"
+        },
+        "oauth": false,
+        "timeout": {
+          "execution": 7200000,
+          "startup": 30000
+        },
+        "type": "remote",
+        "url": "MCP/mcp"
+      }
+    }
+  },
+  "permissions": [
+    {
+      "action": "*",
+      "effect": "deny",
+      "resource": "*"
+    },
+    {
+      "action": "capiflow_*",
+      "effect": "allow",
+      "resource": "*"
+    }
+  ]
+}

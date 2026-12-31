@@ -6,8 +6,8 @@ require (
 	aead.dev/minisign v0.3.0
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/andybalholm/cascadia v1.3.3
-	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0
 	github.com/caddyserver/certmagic v0.25.6
+	github.com/capikit/assistant v0.1.0
 	github.com/capikit/auth v0.1.0
 	github.com/capikit/containers v0.1.1
 	github.com/capikit/netguard v0.1.0
@@ -50,6 +50,7 @@ require (
 	cloud.google.com/go/auth v0.20.0 // indirect
 	cloud.google.com/go/compute/metadata v0.9.0 // indirect
 	filippo.io/edwards25519 v1.2.0 // indirect
+	github.com/anthropics/anthropic-sdk-go/v2 v2.21.0 // indirect
 	github.com/bahlo/generic-list-go v0.2.0 // indirect
 	github.com/buger/jsonparser v1.1.2 // indirect
 	github.com/caddyserver/zerossl v0.1.6 // indirect

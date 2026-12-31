@@ -6,9 +6,9 @@ import (
 	"fmt"
 	"testing"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // onlyFake knows one provider, "fake"; any other id is gone.

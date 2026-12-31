@@ -12,7 +12,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/assistant/llm"
 )
 
 // External agents (the Codex, Claude Code, Antigravity and OpenCode CLIs) run their own

@@ -7,9 +7,9 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
 )

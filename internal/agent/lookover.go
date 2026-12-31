@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/capikit/assistant"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
@@ -239,16 +240,16 @@ func (f *findings) bad(format string, a ...any) { f.wrong = append(f.wrong, fmt.
 
 // lookOver is what the turn is asked before it ends. small is a model that
 // runs compact: it is asked only about what is known to be wrong.
-func (r *run) lookOver(small bool) owed {
+func (r *run) lookOver(small bool) assistant.Owed {
 	if r.did == nil || r.sub != nil || r.opts.Mode == domain.AgentPlan || r.ctx.Err() != nil {
-		return owed{}
+		return assistant.Owed{}
 	}
 	w := r.did
 	w.mu.Lock()
 	flows, apps, looks := slices.Clone(w.flows), slices.Clone(w.apps), w.looks
 	w.mu.Unlock()
 	if looks >= maxLooks {
-		return owed{}
+		return assistant.Owed{}
 	}
 	var f findings
 	for _, one := range flows {
@@ -265,13 +266,13 @@ func (r *run) lookOver(small bool) owed {
 	r.lookAtTables(&f)
 	r.lookAtApps(apps, &f)
 	if len(f.facts)+len(f.wrong) == 0 {
-		return owed{} // nothing was changed
+		return assistant.Owed{} // nothing was changed
 	}
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	news := slices.ContainsFunc(f.wrong, func(s string) bool { return !w.told[s] })
 	if !news && (small || looks > 0) {
-		return owed{}
+		return assistant.Owed{}
 	}
 	w.looks++
 	if w.told == nil {
@@ -280,7 +281,7 @@ func (r *run) lookOver(small bool) owed {
 	for _, s := range f.wrong {
 		w.told[s] = true
 	}
-	return owed{Ask: lookText(r.request, f), Look: true, Wrong: len(f.wrong) > 0}
+	return assistant.Owed{Ask: lookText(r.request, f), Look: true, Wrong: len(f.wrong) > 0}
 }
 
 func lookText(request string, f findings) string {

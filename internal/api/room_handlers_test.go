@@ -9,8 +9,8 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // echo is a model that counts its calls.

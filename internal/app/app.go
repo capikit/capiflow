@@ -19,6 +19,7 @@ import (
 
 	"github.com/capikit/release/autoupdate"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/api"
 	"github.com/capikit/capiflow/internal/autodeploy"
@@ -28,13 +29,13 @@ import (
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/media"
 	"github.com/capikit/capiflow/internal/modules"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/oauthconn"
+	"github.com/capikit/capiflow/internal/providers"
 	"github.com/capikit/capiflow/internal/room"
 	"github.com/capikit/capiflow/internal/scheduler"
 	"github.com/capikit/capiflow/internal/script"
@@ -60,7 +61,7 @@ type App struct {
 	Bus       *eventbus.Bus
 	Registry  *nodes.Registry
 	Engine    *engine.Engine
-	LLM       *llm.Manager
+	LLM       *providers.Manager
 	Agent     *agent.Agent
 	Rooms     *room.Service
 	Scheduler *scheduler.Scheduler
@@ -165,7 +166,7 @@ func New(ctx context.Context, cfg *config.Config) (*App, error) {
 	}
 
 	bus := eventbus.New()
-	mgr := llm.NewManager(st, vault, llm.EnvConfig{AnthropicKey: cfg.AnthropicAPIKey, OpenAIKey: cfg.OpenAIAPIKey,
+	mgr := providers.NewManager(st, vault, llm.EnvConfig{AnthropicKey: cfg.AnthropicAPIKey, OpenAIKey: cfg.OpenAIAPIKey,
 		OpenAIBaseURL: cfg.OpenAIBaseURL, OllamaBaseURL: cfg.OllamaBaseURL, NvidiaKey: cfg.NvidiaAPIKey, DefaultModel: cfg.DefaultLLMModel})
 	envVars := map[string]any{}
 	for _, k := range cfg.AllowedEnvVars {

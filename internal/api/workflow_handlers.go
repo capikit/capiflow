@@ -14,8 +14,8 @@ import (
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/nodes"
+	"github.com/capikit/capiflow/internal/providers"
 	"github.com/capikit/capiflow/internal/store"
 )
 
@@ -593,7 +593,7 @@ func (s *Server) conversationContext(of conversationOf) http.HandlerFunc {
 		q := r.URL.Query()
 		// Without a provider there is no model whose window could fill up.
 		info, err := s.Agent.ContextUsage(r.Context(), userFrom(r), wf, conv, agent.Options{ProviderID: q.Get("providerId"), Model: q.Get("model")})
-		if errors.Is(err, llm.ErrNoProvider) {
+		if errors.Is(err, providers.ErrNoProvider) {
 			w.WriteHeader(http.StatusNoContent)
 			return
 		}
