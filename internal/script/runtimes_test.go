@@ -4,10 +4,14 @@ import (
 	"context"
 	"encoding/json"
 	"errors"
+	"io"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 
@@ -177,6 +181,83 @@ func TestOnCapibox(t *testing.T) {
 	s.Answer("POST /run", `{"exitCode":-1,"error":"the image is not there"}`)
 	if _, err = on.Once(context.Background(), p, func(string) {}); err == nil || errors.Is(err, ErrTooLong) || err.Error() != "the image is not there" {
 		t.Errorf("another reason: %v", err)
+	}
+}
+
+// What the code gets in Docker: the image is downloaded once, and the container
+// has no rights and no network, and is removed at the end.
+func TestWhatDockerIsAsked(t *testing.T) {
+	var (
+		mu    sync.Mutex
+		asked []string
+		there bool
+		made  struct {
+			Image, User string
+			HostConfig  struct{ NetworkMode string }
+		}
+	)
+	hang := make(chan struct{})
+	slow := false
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		mu.Lock()
+		asked = append(asked, r.Method+" "+r.URL.Path)
+		wait := slow && r.URL.Path == "/containers/job/wait"
+		defer mu.Unlock()
+		switch r.Method + " " + r.URL.Path {
+		case "GET /images/ruby:3/json":
+			if !there {
+				w.WriteHeader(http.StatusNotFound)
+			}
+		case "POST /images/create":
+			there = true
+		case "POST /containers/create":
+			if err := json.NewDecoder(r.Body).Decode(&made); err != nil {
+				t.Error(err)
+			}
+			io.WriteString(w, `{"Id":"job"}`)
+		case "POST /containers/job/wait":
+			if wait {
+				mu.Unlock()
+				<-hang
+				mu.Lock()
+			}
+			io.WriteString(w, `{"StatusCode":3}`)
+		case "GET /containers/job/logs":
+			io.WriteString(w, "\x01\x00\x00\x00\x00\x00\x00\x02hi")
+		case "GET /containers/job/json":
+			io.WriteString(w, `{}`)
+		}
+	}))
+	defer srv.Close()
+	defer close(hang)
+	cli, err := containers.New(srv.URL)
+	must(t, err)
+	on := OnDocker{cli}
+	p := Program{Image: "ruby:3", Cmd: []string{"ruby", "main.rb"}, Files: map[string][]byte{"main.rb": []byte("puts 1")}, Timeout: time.Minute}
+	var said []string
+	say := func(s string) { said = append(said, s) }
+	for range 2 {
+		if out, err := on.Once(t.Context(), p, say); err != nil || out.Stdout != "hi" || out.ExitCode != 3 {
+			t.Fatalf("%+v %v", out, err)
+		}
+	}
+	if len(said) != 1 || !strings.Contains(said[0], "ruby:3") {
+		t.Errorf("said %q", said)
+	}
+	if made.Image != "ruby:3" || made.User != "65534:65534" || made.HostConfig.NetworkMode != "none" {
+		t.Errorf("made %+v", made)
+	}
+	mu.Lock()
+	slow = true
+	mu.Unlock()
+	p.Timeout = 50 * time.Millisecond
+	if _, err := on.Once(t.Context(), p, say); !errors.Is(err, ErrTooLong) {
+		t.Errorf("out of time: %v", err)
+	}
+	mu.Lock()
+	defer mu.Unlock()
+	if last := asked[len(asked)-1]; last != "DELETE /containers/job" {
+		t.Errorf("the container stayed: %q", last)
 	}
 }
 
