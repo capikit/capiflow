@@ -1,7 +1,10 @@
 # The AI assistant
 
 The assistant builds workflows, tables and apps from what a person asks in a chat, and
-tests what it built. Its code is in [`internal/agent`](../internal/agent).
+tests what it built. Its prompt, its tools and its conversations are in
+[`internal/agent`](../internal/agent). The loop of a turn and the providers of models are in
+[`github.com/capikit/assistant`](https://github.com/capikit/assistant), which other tools use
+too: what is said below of them is changed there.
 
 ## Two kinds of conversation
 
@@ -25,10 +28,10 @@ In the terminal, `capiflow assistant ask "…"` writes to the workspace assistan
 
 1. `Agent.Send` stores the message and starts the turn in the background. A conversation has
    one turn at a time; `Stop` ends it.
-2. The loop (`runTurn` in `turn.go`) sends the conversation and the list of tools to the
-   model, runs the tools it asks for, and sends their results back, until the model asks for
-   none. A turn has at most 60 steps, and a subagent 25. At the limit the model writes a
-   short summary: what it did, what failed, what is left.
+2. The loop (`assistant.Run`; `host.go` is what it reaches of capiflow) sends the conversation
+   and the list of tools to the model, runs the tools it asks for, and sends their results
+   back, until the model asks for none. A turn has at most 60 steps, and a subagent 25. At
+   the limit the model writes a short summary: what it did, what failed, what is left.
 3. Each text, thought, call and result is stored as an `llm.Part` and published, so the panel
    shows it live and after a reload.
 
@@ -40,10 +43,11 @@ message: the mode, the revision of the workflow, the address of the server, and 
 time on the clock of whoever writes (`timezone`, `clock.go`): "every Monday at 8" is their 8
 o'clock.
 
-**The same call again** (`repeats.go`). A call that gives the same result as before gets a
-note that says so; after three times it is not made. Calls about something that moves by
-itself (a run, a job of a capibox) may be made six times, each after a longer wait. Any change
-starts the count again. A turn that gets only refused calls three times in a row ends.
+**The same call again.** A call that gives the same result as before gets a note that says so;
+after three times it is not made. Calls about something that moves by itself (a run, a job of
+a capibox) may be made six times, each after a longer wait. Any change starts the count again.
+`host.go` says which tools only read, and which show what moves. A turn that gets only refused
+calls three times in a row ends.
 
 **A call that did not finish.** A turn can stop while a tool waits for the person.
 `closeCalls` gives such a call a result that says it was interrupted, because providers refuse
@@ -200,7 +204,7 @@ report are stored in `Meta` of the tool result, which models never get.
 
 ## Providers
 
-`llm.Kinds` (`internal/llm/kinds.go`) lists every kind of provider, in two groups:
+`llm.Kinds` (`llm/kinds.go` of the library) lists every kind of provider, in two groups:
 
 - `api`: an HTTP API that needs a key or the address of a server (Anthropic, OpenAI, NVIDIA,
   Groq, Gemini, Cerebras, OpenRouter, Ollama, OpenAI-compatible);
@@ -209,6 +213,8 @@ report are stored in `Meta` of the tool result, which models never get.
 
 `GET /api/v1/provider-kinds` returns the list and which programs are installed;
 `capiflow provider kinds` prints it. A new kind is added there first.
+`internal/providers` has those of each workspace, with their keys, and serves the steps that
+ask a model.
 
 The model, the provider and `effort` (`off`, `low`, `medium`, `high`, `max`; empty is `high`) go
 with every message, so a conversation can change models between turns. A model field may hold
@@ -255,17 +261,17 @@ message box.
 
 - **Busy or unreachable** (408, 425, 429, 5xx, a server that restarts): the call is made up to 5
   times in all, after the wait that the provider asks for or 2, 4, 8 and 16 seconds
-  (`retry.go`). For a 429 without a time the waits are 10, 20, 30 and 30 seconds. A call that
+  (`llm.Retry`). For a 429 without a time the waits are 10, 20, 30 and 30 seconds. A call that
   already sent text is not repeated here.
 - **An answer that stops**: each piece must come within 90 seconds. The step is asked again, up
   to three times in a turn, and the half that was shown goes away.
 - **No answer**: a hosted provider has two minutes to begin, and one minute when the model field
   names another to ask next. The step is asked again up to three times.
 - **A request larger than the plan takes in a minute**: the next model of the list is asked, or
-  the request is made smaller (`tighten`). The limit is remembered for 30 minutes.
+  the request is made smaller (`Plan.Fit`). The limit is remembered for 30 minutes.
 
 Each wait is an `agent.retry` event. When the turn gives up, `agent.finished` has the error and
-a `reason` (`problem.go`), and the panel has a sentence for each.
+a `reason` (`llm.Problem`), and the panel has a sentence for each.
 
 ## External agents
 
@@ -289,8 +295,8 @@ place of an API key, and reach the assistant's tools over MCP:
 | `opencode` | `opencode run` (`opencode.go`) | `opencode auth login` |
 
 Somebody signs in on the server, as the user that capiflow runs as. The form in Settings and
-`capiflow provider kinds` give the whole command (`llm.SignIn`). The flags of each program, and
-the reason for each, are in its file.
+`capiflow provider kinds` give the whole command. The flags of each program, and the
+reason for each, are in its file, in `llm/` of the library. `internal/providers/testdata/cli-runs.txt` shows what each one is started with.
 
 In workflows these providers only write text. The step `ai.agent` needs an `api` provider.
 

@@ -7,7 +7,7 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/assistant/llm"
 )
 
 // Subagents: the assistant hands self-contained tasks to helpers with a

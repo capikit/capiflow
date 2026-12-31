@@ -7,13 +7,14 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/capikit/assistant"
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // Long conversations are summarised instead of cut: older turns become one
 // summary message, recent turns stay word for word. Small models (a window
-// under compactBelow) summarise earlier and shorter, since every token of
+// under assistant.SmallWindow) summarise earlier and shorter, since every token of
 // their window is precious and their summaries get worse when long; large
 // models wait longer, keep more recent turns and write a structured summary.
 //
@@ -40,7 +41,7 @@ type compactPolicy struct {
 }
 
 func policyFor(window int) compactPolicy {
-	if window < compactBelow {
+	if window < assistant.SmallWindow {
 		return compactPolicy{trigger: 0.6, keep: window / 6, words: 150, maxOut: 600}
 	}
 	return compactPolicy{trigger: 0.8, keep: min(window/4, 40000), words: 900, maxOut: 4000}
@@ -48,11 +49,6 @@ func policyFor(window int) compactPolicy {
 
 // tokens estimates tokens from characters of JSON (about 3.5 a token).
 func tokens(chars int) int { return chars * 2 / 7 }
-
-func toolsSize(tools []llm.Tool) int {
-	b, _ := json.Marshal(tools)
-	return len(b)
-}
 
 // contextWindow is the model's window: asked from local servers, otherwise
 // a safe value for the provider kind.
@@ -123,7 +119,7 @@ func (v view) models() []llm.Message {
 		out = append(out, llm.Message{Role: "user", Parts: []llm.Part{{Type: "text", Text: summaryIntro + v.summary}}})
 	}
 	for i, m := range v.msgs {
-		if n := len(out); n > 0 && m.Role == "user" && out[n-1].Role == "user" && plainUser(llm.Message{Role: "user", Parts: v.parts[i]}) {
+		if n := len(out); n > 0 && m.Role == "user" && out[n-1].Role == "user" && assistant.PlainUser(llm.Message{Role: "user", Parts: v.parts[i]}) {
 			out[n-1].Parts = append(append([]llm.Part(nil), out[n-1].Parts...), v.parts[i]...)
 			continue
 		}
@@ -176,7 +172,7 @@ func closeCalls(msgs []llm.Message) []llm.Message {
 
 // autoCompact summarises when the conversation passes the policy's share
 // of the window. A failed summary is logged and the turn goes on: small
-// models still have fitHistory.
+// models still have their history cut to fit.
 func (r *run) autoCompact(p llm.Provider, info llm.Info, model string, window, fixed int) error {
 	msgs, err := r.a.store.Messages(r.ctx, r.conv.ID)
 	if err != nil {
@@ -184,7 +180,7 @@ func (r *run) autoCompact(p llm.Provider, info llm.Info, model string, window, f
 	}
 	v := buildHistory(msgs)
 	pol := policyFor(window)
-	if tokens(fixed+size(v.models())) < int(pol.trigger*float64(window)) {
+	if tokens(fixed+assistant.Size(v.models())) < int(pol.trigger*float64(window)) {
 		return nil
 	}
 	if err := r.compact(p, info, model, window, v, true, false, ""); err != nil {
@@ -222,10 +218,10 @@ func (r *run) compact(p llm.Provider, info llm.Info, model string, window int, v
 	// of tool calls) is summarised too.
 	keep := len(v.msgs)
 	for i := len(v.msgs) - 1; i >= 0; i-- {
-		if tokens(size(view{msgs: v.msgs[i:], parts: v.parts[i:]}.models())) > pol.keep {
+		if tokens(assistant.Size(view{msgs: v.msgs[i:], parts: v.parts[i:]}.models())) > pol.keep {
 			break
 		}
-		if plainUser(llm.Message{Role: v.msgs[i].Role, Parts: v.parts[i]}) {
+		if assistant.PlainUser(llm.Message{Role: v.msgs[i].Role, Parts: v.parts[i]}) {
 			keep = i
 		}
 	}
@@ -243,9 +239,9 @@ func (r *run) compact(p llm.Provider, info llm.Info, model string, window int, v
 	r.emit("agent.compacting", map[string]any{"auto": auto})
 	// Room for the transcript: the window minus the answer and the prompt.
 	budget := max(4000, (window-pol.maxOut-600)*7/2)
-	text := transcript(v.summary, v.msgs[:keep], v.parts[:keep], budget, window < compactBelow)
+	text := transcript(v.summary, v.msgs[:keep], v.parts[:keep], budget, window < assistant.SmallWindow)
 	resp, err := r.stream(p, llm.Request{Model: model, System: summarySystem,
-		Messages:  []llm.Message{{Role: "user", Parts: []llm.Part{{Type: "text", Text: summaryAsk(text, pol, window < compactBelow, focus)}}}},
+		Messages:  []llm.Message{{Role: "user", Parts: []llm.Part{{Type: "text", Text: summaryAsk(text, pol, window < assistant.SmallWindow, focus)}}}},
 		MaxTokens: pol.maxOut, Effort: "low", Reasoning: offFor(r.opts.Effort)}, func(llm.Event) {})
 	if err != nil {
 		return err
@@ -307,13 +303,13 @@ func transcript(prev string, msgs []domain.Message, parts [][]llm.Part, budget i
 				}
 				lines = append(lines, who+": "+strings.TrimSpace(p.Text))
 			case p.Type == "tool_call":
-				lines = append(lines, fmt.Sprintf("Assistant called %s %s", p.Name, truncate(string(p.Input), inputCut)))
+				lines = append(lines, fmt.Sprintf("Assistant called %s %s", p.Name, assistant.Truncate(string(p.Input), inputCut)))
 			case p.Type == "tool_result":
 				state := "result"
 				if p.IsError {
 					state = "error"
 				}
-				lines = append(lines, fmt.Sprintf("  %s %s: %s", p.Name, state, truncate(p.Content, resultCut)))
+				lines = append(lines, fmt.Sprintf("  %s %s: %s", p.Name, state, assistant.Truncate(p.Content, resultCut)))
 			}
 		}
 	}
@@ -388,40 +384,20 @@ func (a *Agent) ContextUsage(ctx context.Context, user domain.User, wf domain.Wo
 	window := r.contextWindow(p, info.Kind, model)
 	small := r.compactFor(p, model) > 0
 	if small {
-		system, tools = compactRun(tools)
+		short := compactRun(tools)
+		system, tools = short.System, short.Tools
 	}
 	msgs, err := a.store.Messages(ctx, conv.ID)
 	if err != nil {
 		return ContextInfo{}, err
 	}
-	used := tokens(len(system) + toolsSize(tools) + size(buildHistory(msgs).models()))
+	used := tokens(len(system) + assistant.ToolsSize(tools) + assistant.Size(buildHistory(msgs).models()))
 	return ContextInfo{Model: model, Used: used, Window: window,
 		CompactAt: int(policyFor(window).trigger * float64(window)), Small: small}, nil
 }
 
-// retries is how many times a model call is sent at most.
-const retries = 5
-
 // stream calls the model for work the server does itself (summaries),
 // with the same waits and retries as a turn.
 func (r *run) stream(p llm.Provider, req llm.Request, onEvent func(llm.Event)) (*llm.Response, error) {
-	return streamRetrying(&local{r: r}, p, req, retries, onEvent)
-}
-
-// retryReason names why a call is sent again, for the user.
-func retryReason(err error) string {
-	switch why := llm.Problem(err); why {
-	case llm.ProblemRateLimit, llm.ProblemOverloaded, llm.ProblemServer:
-		return why
-	}
-	msg := strings.ToLower(err.Error())
-	switch {
-	case strings.Contains(msg, "rate limit") || strings.Contains(msg, "429"):
-		return llm.ProblemRateLimit
-	case strings.Contains(msg, "overloaded") || strings.Contains(msg, "529"):
-		return llm.ProblemOverloaded
-	case strings.Contains(msg, "http 5") || strings.Contains(msg, "500 internal"):
-		return llm.ProblemServer
-	}
-	return llm.ProblemNetwork
+	return assistant.Stream(&local{r: r}, p, req, assistant.Retries, onEvent)
 }

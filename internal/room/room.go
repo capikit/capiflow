@@ -24,9 +24,9 @@ import (
 	"sync"
 	"time"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // Store is what rooms persist (implemented by internal/store).
@@ -44,7 +44,7 @@ type Store interface {
 	UpdateRoomTask(ctx context.Context, t domain.RoomTask) error
 }
 
-// Providers resolves an AI provider of a workspace (llm.Manager).
+// Providers resolves an AI provider of a workspace (providers.Manager).
 type Providers interface {
 	Get(ctx context.Context, workspaceID, id string) (llm.Provider, llm.Info, error)
 }

@@ -66,7 +66,4 @@ func TestShortenKeepsWhatIsThere(t *testing.T) {
 			t.Errorf("no %s in %s", want, b)
 		}
 	}
-	if s := truncate("ação", 2); s != "a…[truncated]" {
-		t.Errorf("cut inside a letter: %q", s)
-	}
 }

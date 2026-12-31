@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/capiflow/internal/providers"
 )
 
 // The exported RealIP believes X-Forwarded-For only from a trusted proxy.
@@ -42,7 +42,7 @@ func TestErrorStatusAndBody(t *testing.T) {
 		body string
 		msg  string
 	}{
-		{fmt.Errorf("chat: %w", llm.ErrNoProvider), 409, "no_provider", ""},
+		{fmt.Errorf("chat: %w", providers.ErrNoProvider), 409, "no_provider", ""},
 		{domain.ErrUnavailable, 503, "restarting", domain.ErrUnavailable.Error()},
 		{fmt.Errorf("x: %w", domain.ErrForbidden), 403, "forbidden", "not allowed"},
 		{fmt.Errorf("x: %w", domain.ErrUnauthorized), 401, "unauthorized", "sign in to continue"},

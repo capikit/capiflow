@@ -9,7 +9,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/assistant"
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/rolelink"
 )
 
@@ -19,8 +20,8 @@ type stubHost struct {
 	fail                   error
 }
 
-func (h *stubHost) Ctx() context.Context { return context.Background() }
-func (h *stubHost) Plan() (plan, error)  { return plan{}, nil }
+func (h *stubHost) Ctx() context.Context          { return context.Background() }
+func (h *stubHost) Plan() (assistant.Plan, error) { return assistant.Plan{}, nil }
 func (h *stubHost) History() ([]llm.Message, error) {
 	return []llm.Message{{Role: "user", Parts: []llm.Part{{Type: "text", Text: "hi"}}}}, h.fail
 }
@@ -29,9 +30,11 @@ func (h *stubHost) Save(role string, _ []llm.Part, _, _ string, _ llm.Usage) err
 	h.saved = append(h.saved, role)
 	return h.fail
 }
-func (h *stubHost) Left() (owed, error)                 { return owed{Ask: "one more page"}, h.fail }
+func (h *stubHost) Left() (assistant.Owed, error) {
+	return assistant.Owed{Ask: "one more page"}, h.fail
+}
 func (h *stubHost) Emit(event string, _ map[string]any) { h.emitted = append(h.emitted, event) }
-func (h *stubHost) Call(c llm.Part, cutOff bool) llm.Part {
+func (h *stubHost) Call(c llm.Part) llm.Part {
 	return llm.Part{Type: "tool_result", ID: c.ID, Content: "ran " + c.Name}
 }
 func (h *stubHost) Warn(msg string, _ ...any) { h.warned = append(h.warned, msg) }

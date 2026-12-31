@@ -11,8 +11,8 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/room"
 )
 

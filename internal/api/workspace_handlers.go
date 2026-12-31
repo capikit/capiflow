@@ -243,7 +243,7 @@ func (s *Server) deleteWorkspace(w http.ResponseWriter, r *http.Request) {
 		tidy("pictures", s.Media.DeleteWorkspace(ws.ID))
 	}
 	for _, p := range providers {
-		s.LLM.Invalidate(ws.ID + "/" + p.ID)
+		s.LLM.Invalidate(ws.ID, p.ID)
 	}
 	s.auditServer(r, domain.AuditEvent{Action: "workspace.delete", Target: ws.ID, TargetName: ws.Name,
 		Details: map[string]any{"workflows": c.Workflows, "tables": c.Tables, "rows": c.Rows, "apps": c.Apps, "connections": c.Connections, "members": c.Members}})

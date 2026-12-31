@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // answerWithTools answers for one agent of a workflow room as that

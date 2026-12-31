@@ -12,16 +12,18 @@ import (
 	"sync/atomic"
 	"time"
 
+	"github.com/capikit/assistant"
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/capiflow/internal/providers"
 	"github.com/capikit/capiflow/internal/rolelink"
 )
 
-// The assistant role: the model loop of a turn (runTurn) in a process of
-// its own. The server listens on a local socket; the assistant process
+// The assistant role: the model loop of a turn (assistant.Run) in a process
+// of its own. The server listens on a local socket; the assistant process
 // connects and waits. For each turn the server sends "start" with the plan;
-// the assistant runs the loop and asks the server for everything the host
-// interface names (history, save, emit, call…); it ends with "done". One
+// the assistant runs the loop and asks the server for everything
+// assistant.Host names (history, save, emit, call…); it ends with "done". One
 // JSON object per line, in both directions.
 
 // The wire is shared with the other roles (internal/rolelink).
@@ -38,16 +40,8 @@ var (
 // What crosses in each message.
 type (
 	wirePlan struct {
-		Spec      llm.Spec   `json:"spec"`
-		Kind      string     `json:"kind"`
-		Model     string     `json:"model"`
-		System    string     `json:"system"`
-		Tools     []llm.Tool `json:"tools"`
-		MaxIts    int        `json:"maxIts"`
-		MaxOut    int        `json:"maxOut"`
-		Small     int        `json:"small"`
-		Effort    string     `json:"effort"`
-		Reasoning string     `json:"reasoning"`
+		Spec llm.Spec `json:"spec"` // the provider is built again from it
+		assistant.Plan
 	}
 	wireCompact struct {
 		Fixed int  `json:"fixed"`
@@ -65,8 +59,7 @@ type (
 		Payload map[string]any `json:"payload"`
 	}
 	wireCall struct {
-		Call   llm.Part `json:"call"`
-		CutOff bool     `json:"cutOff"`
+		Call llm.Part `json:"call"`
 	}
 	wireDone struct {
 		Error    string `json:"error,omitempty"`
@@ -86,7 +79,7 @@ type Assistants struct {
 }
 
 type remoteTurn struct {
-	host host
+	host assistant.Host
 	done chan wireDone
 	// in holds the turn's requests in the order they came: what is saved
 	// and shown keeps its order. Tool calls alone run beside it.
@@ -183,7 +176,7 @@ func (s *Assistants) attach(c io.ReadWriteCloser) {
 }
 
 // answer does what the assistant asked of the turn's host.
-func (s *Assistants) answer(h host, f frame) frame {
+func (s *Assistants) answer(h assistant.Host, f frame) frame {
 	out := frame{Op: "reply", Turn: f.Turn, ID: f.ID}
 	fail := func(err error) frame {
 		if err != nil {
@@ -223,7 +216,7 @@ func (s *Assistants) answer(h host, f frame) frame {
 		if err := json.Unmarshal(f.Body, &in); err != nil {
 			return fail(err)
 		}
-		out.Body = body(h.Call(in.Call, in.CutOff))
+		out.Body = body(h.Call(in.Call))
 	case "warn":
 		var in wireEmit
 		if err := json.Unmarshal(f.Body, &in); err == nil {
@@ -272,9 +265,7 @@ func (s *Assistants) run(l *local, spec llm.Spec) (started bool, err error) {
 		case <-time.After(callUnwind):
 		}
 	}()
-	start := wirePlan{Spec: spec, Kind: p.Kind, Model: p.Model, System: p.System, Tools: p.Tools, MaxIts: p.MaxIts,
-		MaxOut: p.MaxOut, Small: p.Small, Effort: p.Effort, Reasoning: p.Reasoning}
-	if err := w.Send(frame{Op: "start", Turn: id, Body: body(start)}); err != nil {
+	if err := w.Send(frame{Op: "start", Turn: id, Body: body(wirePlan{Spec: spec, Plan: p})}); err != nil {
 		return false, nil
 	}
 	ctx := l.Ctx()
@@ -408,7 +399,7 @@ func RunAssistant(ctx context.Context, c io.ReadWriteCloser, log *slog.Logger) e
 				defer func() { stop(); mu.Lock(); delete(stops, turn); mu.Unlock() }()
 				h := &remoteHost{ctx: tctx, turn: turn, plan: wp, ask: ask, tell: tell}
 				var d wireDone
-				if err := runTurn(h); err != nil {
+				if err := assistant.Run(h); err != nil {
 					d = wireDone{Error: err.Error(), Problem: llm.Problem(err), Canceled: errors.Is(err, context.Canceled)}
 				}
 				if err := w.Send(frame{Op: "done", Turn: turn, Body: body(d)}); err != nil {
@@ -432,14 +423,14 @@ type remoteHost struct {
 
 func (h *remoteHost) Ctx() context.Context { return h.ctx }
 
-func (h *remoteHost) Plan() (plan, error) {
-	p, err := h.plan.Spec.Build()
+func (h *remoteHost) Plan() (assistant.Plan, error) {
+	p, err := providers.Build(h.plan.Spec)
 	if err != nil {
-		return plan{}, err
+		return assistant.Plan{}, err
 	}
-	w := h.plan
-	return plan{Provider: p, Kind: w.Kind, Model: w.Model, System: w.System, Tools: w.Tools, MaxIts: w.MaxIts,
-		MaxOut: w.MaxOut, Small: w.Small, Effort: w.Effort, Reasoning: w.Reasoning}, nil
+	out := h.plan.Plan
+	out.Provider = p
+	return out, nil
 }
 
 func (h *remoteHost) History() ([]llm.Message, error) {
@@ -461,8 +452,8 @@ func (h *remoteHost) Save(role string, parts []llm.Part, kind, model string, u l
 	return err
 }
 
-func (h *remoteHost) Left() (owed, error) {
-	var next owed
+func (h *remoteHost) Left() (assistant.Owed, error) {
+	var next assistant.Owed
 	f, err := h.ask(h.ctx, h.turn, "left", nil)
 	if err != nil {
 		return next, err
@@ -475,9 +466,9 @@ func (h *remoteHost) Emit(event string, payload map[string]any) {
 	h.tell(h.turn, "emit", wireEmit{Event: event, Payload: payload})
 }
 
-func (h *remoteHost) Call(c llm.Part, cutOff bool) llm.Part {
+func (h *remoteHost) Call(c llm.Part) llm.Part {
 	res := llm.Part{Type: "tool_result", ID: c.ID, Name: c.Name, IsError: true}
-	f, err := h.ask(h.ctx, h.turn, "call", wireCall{Call: c, CutOff: cutOff})
+	f, err := h.ask(h.ctx, h.turn, "call", wireCall{Call: c})
 	if err != nil {
 		res.Content = "the tool could not be reached: " + err.Error()
 		return res

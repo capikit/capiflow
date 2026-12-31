@@ -20,19 +20,20 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/crypto"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/media"
 	"github.com/capikit/capiflow/internal/modules"
 	"github.com/capikit/capiflow/internal/modules/modulestest"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/nodes/native"
+	"github.com/capikit/capiflow/internal/providers"
 	"github.com/capikit/capiflow/internal/scheduler"
 	"github.com/capikit/capiflow/internal/script"
 	"github.com/capikit/capiflow/internal/serverbox"
@@ -143,7 +144,7 @@ func hookServer(t *testing.T) *hookFixture {
 	mods := &modules.Manager{Dir: t.TempDir(), Registry: reg, JS: script.New(2 * time.Second), Transport: toServer{base}}
 	modulestest.InstallAll(t, mods, os.DirFS("../../modules"))
 	bus := eventbus.New()
-	mgr := llm.NewManager(st, vault, llm.EnvConfig{})
+	mgr := providers.NewManager(st, vault, llm.EnvConfig{})
 	fake := &fakeLLM{}
 	ud := userdata.New(t.TempDir())
 	t.Cleanup(func() { ud.Close() })

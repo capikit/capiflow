@@ -3,7 +3,7 @@ package agent
 import (
 	"regexp"
 
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/assistant/llm"
 )
 
 // addressed matches an app or a workflow by its address, with the id a model

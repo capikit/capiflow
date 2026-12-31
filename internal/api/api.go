@@ -22,6 +22,7 @@ import (
 
 	"github.com/capikit/release/autoupdate"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/autodeploy"
@@ -30,10 +31,10 @@ import (
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/media"
 	"github.com/capikit/capiflow/internal/modules"
 	"github.com/capikit/capiflow/internal/oauthconn"
+	"github.com/capikit/capiflow/internal/providers"
 	"github.com/capikit/capiflow/internal/room"
 	"github.com/capikit/capiflow/internal/scheduler"
 	"github.com/capikit/capiflow/internal/serverbox"
@@ -47,7 +48,7 @@ type Deps struct {
 	Store         *store.Store
 	Engine        *engine.Engine
 	Agent         *agent.Agent
-	LLM           *llm.Manager
+	LLM           *providers.Manager
 	Scheduler     *scheduler.Scheduler
 	Bus           *eventbus.Bus
 	Vault         *crypto.Vault
@@ -275,7 +276,7 @@ func (s *Server) Handler() http.Handler {
 			r.Delete("/modules/{module}", s.signedIn(s.removeModule))
 			r.Post("/users", s.signedIn(s.createUser))
 			r.Get("/node-types", s.nodeTypes)
-			r.Get("/provider-kinds", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, llm.KindsWithStatus()) })
+			r.Get("/provider-kinds", func(w http.ResponseWriter, r *http.Request) { writeJSON(w, http.StatusOK, s.LLM.KindsWithStatus()) })
 			r.Get("/credential-types", s.credentialTypes)
 			r.Get("/workspaces", s.listWorkspaces)
 			r.Post("/workspaces", s.createWorkspace)
@@ -837,7 +838,7 @@ func (s *Server) fail(w http.ResponseWriter, r *http.Request, err error) {
 		writeError(w, http.StatusNotFound, "not_found", "not found")
 	case errors.Is(err, domain.ErrConflict):
 		writeError(w, http.StatusConflict, "conflict", err.Error())
-	case errors.Is(err, llm.ErrNoProvider):
+	case errors.Is(err, providers.ErrNoProvider):
 		writeError(w, http.StatusConflict, "no_provider", err.Error())
 	case errors.Is(err, domain.ErrUnavailable):
 		w.Header().Set("Retry-After", "30")

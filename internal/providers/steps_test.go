@@ -1,4 +1,4 @@
-package llm
+package providers
 
 import (
 	"context"
@@ -12,8 +12,14 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/nodes"
+	"github.com/capikit/netguard"
 )
+
+// The tests' servers listen on loopback, which the outbound guard refuses
+// in production; only these tests open it.
+func init() { netguard.AllowLoopbackForTests() }
 
 // fakeOpenAI is an OpenAI-compatible server (the shape llama.cpp serves)
 // that records request bodies and answers with scripted SSE streams.
@@ -56,7 +62,7 @@ func sseToolCall(id, name, args string) string {
 func testManager(t *testing.T, f *fakeOpenAI) *Manager {
 	srv := httptest.NewServer(f)
 	t.Cleanup(srv.Close)
-	return NewManager(nil, nil, EnvConfig{OpenAIKey: "test", OpenAIBaseURL: srv.URL})
+	return NewManager(nil, nil, llm.EnvConfig{OpenAIKey: "test", OpenAIBaseURL: srv.URL})
 }
 
 func TestCompleteSendsSchemaAndTemperature(t *testing.T) {
@@ -132,21 +138,18 @@ func TestChatToolLoopMessages(t *testing.T) {
 	}
 }
 
+// A provider that runs its own agent cannot take the tools of a step: the step
+// is told so, and what to choose.
 func TestToolsGatedForExternalAgents(t *testing.T) {
-	if SupportsTools(NewCodex("", "")) || SupportsTools(NewOpenCode("", "")) {
-		t.Fatal("external agents must not take workflow tools")
-	}
-	if !SupportsTools(NewOpenAICompat("openai_compat", "http://x", "", "")) || !SupportsTools(NewAnthropic("k", "", "")) {
-		t.Fatal("API providers support tools")
-	}
-	err := fmt.Errorf("%w: codex", nodes.ErrNoToolCalls)
-	if !errors.Is(err, nodes.ErrNoToolCalls) {
-		t.Fatal("wrapped error")
+	m := NewManager(storeOf{{ID: "p1", Kind: "codex", Name: "Plan"}}, nil, llm.EnvConfig{})
+	_, err := m.Chat(t.Context(), nodes.ChatRequest{WorkspaceID: "ws", ProviderID: "p1", Tools: []nodes.ToolSpec{{Name: "lookup"}}})
+	if !errors.Is(err, nodes.ErrNoToolCalls) || !strings.Contains(err.Error(), "codex runs its own agent") {
+		t.Fatal(err)
 	}
 }
 
 func TestToMessagesGroupsToolResults(t *testing.T) {
-	got := ToMessages([]nodes.ChatMessage{
+	got := toMessages([]nodes.ChatMessage{
 		{Role: "user", Text: "q"},
 		{Role: "assistant", ToolCalls: []nodes.ToolCall{{ID: "a", Name: "t"}, {ID: "b", Name: "t"}}},
 		{Role: "tool", ToolCallID: "a", Text: "1"},
@@ -154,5 +157,10 @@ func TestToMessagesGroupsToolResults(t *testing.T) {
 	})
 	if len(got) != 3 || len(got[2].Parts) != 2 || !got[2].Parts[1].IsError {
 		t.Fatalf("messages = %+v", got)
+	}
+	// The signature that Google puts on a call is kept between the calls of a step.
+	step := toMessages([]nodes.ChatMessage{{Role: "assistant", ToolCalls: []nodes.ToolCall{{ID: "c1", Name: "list", Signature: "sig-1", Origin: "gemini"}}}})
+	if step[0].Parts[0].Signature != "sig-1" || step[0].Parts[0].Origin != "gemini" {
+		t.Fatalf("step: %+v", step[0].Parts[0])
 	}
 }

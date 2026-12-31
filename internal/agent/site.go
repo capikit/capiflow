@@ -15,9 +15,10 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/capikit/assistant"
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/docs"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/mdpage"
 )
 
@@ -179,7 +180,7 @@ func (r *run) writeSite(in map[string]any) (any, error) {
 		window = min(window, n)
 	}
 	w := &siteWriter{lang: lang, notes: s(in, "notes"), part: partFor(window), readTwice: partFor(window) == sitePart, ask: func(system, text string) (string, error) {
-		resp, err := streamRetrying(&local{r: r}, provider, llm.Request{Model: model, System: system,
+		resp, err := assistant.Stream(&local{r: r}, provider, llm.Request{Model: model, System: system,
 			Messages:  []llm.Message{{Role: "user", Parts: []llm.Part{{Type: "text", Text: text}}}},
 			MaxTokens: min(16000, window/2), Effort: "low", Reasoning: offFor(r.opts.Effort)}, siteRetries, func(llm.Event) {})
 		if err != nil {

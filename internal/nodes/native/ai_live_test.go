@@ -4,9 +4,10 @@ import (
 	"os"
 	"testing"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/nodes"
+	"github.com/capikit/capiflow/internal/providers"
 )
 
 // TestAILocalModel runs the AI steps against a real OpenAI-compatible
@@ -18,7 +19,7 @@ func TestAILocalModel(t *testing.T) {
 	if base == "" || model == "" {
 		t.Skip("set CAPIFLOW_TEST_LLM_URL and CAPIFLOW_TEST_LLM_MODEL to run against a local model")
 	}
-	m := llm.NewManager(nil, nil, llm.EnvConfig{OpenAIKey: "local", OpenAIBaseURL: base})
+	m := providers.NewManager(nil, nil, llm.EnvConfig{OpenAIKey: "local", OpenAIBaseURL: base})
 	common := map[string]any{"provider": "env-openai", "model": model}
 	with := func(p map[string]any) map[string]any {
 		for k, v := range common {

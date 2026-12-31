@@ -5,8 +5,8 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // An app too large to be read at once comes as the list of its pages, and each

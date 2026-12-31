@@ -9,9 +9,9 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/oauthconn"
@@ -424,7 +424,7 @@ func (s *Server) updateProvider(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	s.LLM.Invalidate(wsID(r) + "/" + p.ID)
+	s.LLM.Invalidate(wsID(r), p.ID)
 	s.auditEvent(r, domain.AuditEvent{Action: "provider.update", Target: p.ID, TargetName: p.Name,
 		Details: map[string]any{"keyChanged": p.APIKey != nil}})
 	writeJSON(w, http.StatusOK, map[string]any{"ok": true})
@@ -440,7 +440,7 @@ func (s *Server) deleteProvider(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, r, err)
 		return
 	}
-	s.LLM.Invalidate(wsID(r) + "/" + id)
+	s.LLM.Invalidate(wsID(r), id)
 	s.auditEvent(r, domain.AuditEvent{Action: "provider.delete", Target: id, TargetName: name})
 	w.WriteHeader(http.StatusNoContent)
 }

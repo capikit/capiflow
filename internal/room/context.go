@@ -4,8 +4,8 @@ import (
 	"fmt"
 	"strings"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
-	"github.com/capikit/capiflow/internal/llm"
 )
 
 // What one agent receives, in this order:

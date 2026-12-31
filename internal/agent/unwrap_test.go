@@ -4,7 +4,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/capikit/capiflow/internal/llm"
+	"github.com/capikit/assistant/llm"
 )
 
 func TestUnwrapJSONText(t *testing.T) {

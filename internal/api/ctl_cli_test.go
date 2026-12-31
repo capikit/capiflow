@@ -13,6 +13,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/auth"
 	"github.com/capikit/capiflow/internal/agent"
 	"github.com/capikit/capiflow/internal/crypto"
@@ -20,11 +21,11 @@ import (
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/media"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/nodes/native"
+	"github.com/capikit/capiflow/internal/providers"
 	"github.com/capikit/capiflow/internal/room"
 	"github.com/capikit/capiflow/internal/scheduler"
 	"github.com/capikit/capiflow/internal/script"
@@ -68,7 +69,7 @@ func ctlServer(t *testing.T) *ctlFixture {
 	reg.Register(native.All()...)
 	reg.RegisterCredential(native.Credentials()...)
 	bus := eventbus.New()
-	mgr := llm.NewManager(st, vault, llm.EnvConfig{})
+	mgr := providers.NewManager(st, vault, llm.EnvConfig{})
 	ud := userdata.New(t.TempDir())
 	t.Cleanup(func() { ud.Close() })
 	eng := engine.New(reg, script.New(2*time.Second), st, bus, vault, mgr, engine.Options{Workers: 1, Timeout: time.Minute, UserData: ud}, log)

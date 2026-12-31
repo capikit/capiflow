@@ -9,6 +9,7 @@ import (
 	"sort"
 	"strings"
 
+	"github.com/capikit/assistant"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/nodes"
 )
@@ -342,7 +343,7 @@ func blankValue(v any) bool {
 
 func preview(v any) string {
 	b, _ := json.Marshal(v)
-	return truncate(string(b), 60)
+	return assistant.Truncate(string(b), 60)
 }
 
 func sortedKeys[V any](m map[string]V) []string {

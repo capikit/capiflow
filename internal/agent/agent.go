@@ -12,19 +12,19 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
-	"unicode/utf8"
 
+	"github.com/capikit/assistant"
+	"github.com/capikit/assistant/llm"
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
 	"github.com/capikit/capiflow/internal/eventbus"
-	"github.com/capikit/capiflow/internal/llm"
 	"github.com/capikit/capiflow/internal/media"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
 )
 
-// Providers resolves the model used for a workspace (llm.Manager).
+// Providers resolves the model used for a workspace (providers.Manager).
 type Providers interface {
 	Get(ctx context.Context, workspaceID, id string) (llm.Provider, llm.Info, error)
 }
@@ -652,7 +652,7 @@ func (r *run) loop() error {
 			}
 		}
 	}
-	return runTurn(l)
+	return assistant.Run(l)
 }
 
 // call validates a tool call's input and dispatches it.
@@ -681,13 +681,13 @@ func (r *run) call(c llm.Part) (string, bool) {
 		return err.Error(), true
 	}
 	if text, ok := out.(string); ok { // plain text, without the quotes of JSON
-		return truncate(text, 30000), false
+		return assistant.Truncate(text, 30000), false
 	}
 	b, err := json.Marshal(out)
 	if err != nil {
 		return fmt.Sprint(out), false
 	}
-	return truncate(string(b), 30000), false
+	return assistant.Truncate(string(b), 30000), false
 }
 
 // unwrapJSONText fixes a common slip of models: a list or object sent as JSON text
@@ -733,16 +733,6 @@ func unwrapJSONText(tools []llm.Tool, name string, input map[string]any) string 
 	return ""
 }
 
-func truncate(s string, n int) string {
-	if len(s) > n {
-		for n > 0 && !utf8.RuneStart(s[n]) {
-			n--
-		}
-		return s[:n] + "…[truncated]"
-	}
-	return s
-}
-
 // acting is a step that changes something when it runs.
 type acting struct {
 	Step string     `json:"step"`
@@ -773,48 +763,4 @@ func riskOf(reg *nodes.Registry, g domain.Graph) (nodes.Risk, []acting) {
 		}
 	}
 	return risk, risky
-}
-
-// coalescer batches streamed text into one event every deltaEvery.
-type coalescer struct {
-	emit  func(string, map[string]any)
-	event string
-	buf   strings.Builder
-	last  time.Time
-}
-
-const deltaEvery = 40 * time.Millisecond
-
-func newCoalescer(emit func(string, map[string]any), event string) *coalescer {
-	return &coalescer{emit: emit, event: event, last: time.Now()}
-}
-
-func (c *coalescer) add(s string) {
-	c.buf.WriteString(s)
-	if time.Since(c.last) >= deltaEvery {
-		c.flush()
-	}
-}
-
-func (c *coalescer) flush() {
-	if c.buf.Len() == 0 {
-		return
-	}
-	c.emit(c.event, map[string]any{"text": c.buf.String()})
-	c.buf.Reset()
-	c.last = time.Now()
-}
-
-// emptyAnswer reports a model answer with nothing to show or do: no text
-// and no tool call (thinking alone counts as nothing).
-func emptyAnswer(resp *llm.Response) bool {
-	if resp.StopReason == "refusal" {
-		return false
-	}
-	for _, p := range resp.Message.Parts {
-		if p.Type == "tool_call" || (p.Type == "text" && strings.TrimSpace(p.Text) != "") {
-			return false
-		}
-	}
-	return true
 }
