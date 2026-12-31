@@ -25,7 +25,7 @@ var webBuildFS embed.FS
 
 // SPA serves static assets and falls back to index.html for client routes.
 type SPA struct {
-	// The build, whose text files are kept compressed (scripts/pack):
+	// The build, whose text files are kept compressed (cmd/pack of kit):
 	// app.js is there as app.js.gz, and is sent as it is to browsers, which
 	// all take gzip.
 	staticFS fs.FS

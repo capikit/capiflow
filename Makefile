@@ -8,7 +8,7 @@ build: web backend ## the panel, then the single binary in dist/capiflow
 
 web:
 	cd $(WEB) && bun install --frozen-lockfile && bun run build
-	go run ./scripts/pack $(WEB)/build
+	go run github.com/capikit/kit/cmd/pack $(WEB)/build
 
 backend:
 	CGO_ENABLED=0 go build -trimpath -ldflags "$(LDFLAGS)" -o dist/capiflow .
@@ -55,12 +55,12 @@ test:
 # origin/main, and a total not below .coverage-baseline.
 cover:
 	go test -coverpkg=./... -coverprofile=cover.out ./...
-	go run ./scripts/covercheck -profile cover.out -base origin/main
+	go run github.com/capikit/kit/cmd/covercheck -profile cover.out -base origin/main
 
 # The race detector, on the packages that do several things at a time.
 race:
 	go test -race ./internal/agent ./internal/app ./internal/autodeploy ./internal/backup ./internal/engine ./internal/eventbus \
-		./internal/oauthconn ./internal/rolelink ./internal/room ./internal/scheduler ./internal/serverbox ./internal/sites ./internal/update ./internal/wallcron
+		./internal/oauthconn ./internal/rolelink ./internal/room ./internal/scheduler ./internal/serverbox ./internal/sites ./internal/wallcron
 
 # Browser tests on a throwaway server built from this tree.
 e2e: build

@@ -103,8 +103,8 @@ part go 'go test -coverpkg=./... -coverprofile="$OUT/cover.out" ./...'
 part web 'cd internal/ui/web && bun install --frozen-lockfile && bun run check && bun test src' bun
 part e2e 'CGO_ENABLED=0 go build -o "$OUT/capiflow" . && cd internal/ui/web && CAPIFLOW_BIN="$OUT/capiflow" bun run e2e' bun
 wait
-part cover 'go run ./scripts/covercheck -profile "$OUT/cover.out" ${base:+-base $base}'
-part leaks 'sh scripts/check-private.sh "${base:-all}" HEAD &&
+part cover 'go run github.com/capikit/kit/cmd/covercheck -profile "$OUT/cover.out" ${base:+-base $base}'
+part leaks 'go run github.com/capikit/kit/cmd/check-private "${base:-all}" HEAD &&
 	if command -v gitleaks >/dev/null; then gitleaks git --no-banner --redact --log-opts="${base:+$base..}HEAD" .; else echo "gitleaks is not here: CI runs it"; fi'
 wait
 part race 'make race' gcc
