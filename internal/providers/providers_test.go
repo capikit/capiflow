@@ -74,7 +74,7 @@ func TestCommandLineTools(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, k := range program.KindsWithStatus() {
+	for _, k := range Program.KindsWithStatus() {
 		if k.Kind == "antigravity" && !strings.Contains(k.SignIn, "agy --gemini_dir ~/.cache/capiflow/antigravity login") {
 			t.Errorf("Antigravity is signed in elsewhere: %s", k.SignIn)
 		}

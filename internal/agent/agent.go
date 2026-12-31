@@ -8,6 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
+	"net/http"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -20,6 +21,7 @@ import (
 	"github.com/capikit/capiflow/internal/eventbus"
 	"github.com/capikit/capiflow/internal/media"
 	"github.com/capikit/capiflow/internal/nodes"
+	"github.com/capikit/capiflow/internal/providers"
 	"github.com/capikit/capiflow/internal/store"
 	"github.com/capikit/capiflow/internal/userdata"
 )
@@ -132,9 +134,8 @@ type Agent struct {
 	runs   map[string]context.CancelFunc // conversation id -> cancel
 	asks   map[string]*interaction
 	maxIts int
-	appMu  sync.Mutex             // one change of an app at a time: a page is read, changed and written back
-	mcp    map[string]*mcpBinding // MCP token -> run, for external agents
-	mcpURL string
+	appMu  sync.Mutex    // one change of an app at a time: a page is read, changed and written back
+	mcp    assistant.MCP // the turns of the command-line tools
 	// publicURL says where people reach this server now; links are built on it.
 	publicURL func() string
 	data      *userdata.Store // the workspaces' tables; nil: none
@@ -146,6 +147,29 @@ type Agent struct {
 // SetAssistants has turns run in the assistant process whenever one is
 // connected.
 func (a *Agent) SetAssistants(s *Assistants) { a.remote = s }
+
+// SetMCPURL sets the URL where external agents reach the MCP endpoint.
+func (a *Agent) SetMCPURL(u string) { a.mcp.URL = u }
+
+// SetPublicURL tells the assistant where people reach this server
+// (https://flows.example.com), so the links it hands out are whole and it
+// never has to guess a domain. It is asked for each link, as an administrator
+// may give the server a domain while it runs.
+func (a *Agent) SetPublicURL(url func() string) { a.publicURL = url }
+
+// address is where people reach this server ("" when nobody said).
+func (a *Agent) address() string {
+	if a.publicURL == nil {
+		return ""
+	}
+	return strings.TrimSuffix(a.publicURL(), "/")
+}
+
+// link is the whole address of a path on this server.
+func (a *Agent) link(path string) string { return a.address() + path }
+
+// ServeMCP handles the MCP endpoint of the command-line tools.
+func (a *Agent) ServeMCP(w http.ResponseWriter, req *http.Request) { a.mcp.ServeHTTP(w, req) }
 
 // MediaLister lists the pictures a workspace uploaded for its apps.
 type MediaLister interface {
@@ -161,12 +185,12 @@ func (a *Agent) SetUserData(d *userdata.Store) { a.data = d }
 // New creates an agent.
 func New(store Store, eng *engine.Engine, mgr Providers, bus *eventbus.Bus, log *slog.Logger) *Agent {
 	return &Agent{store: store, eng: eng, llm: mgr, bus: bus, log: log, runs: map[string]context.CancelFunc{},
-		asks: map[string]*interaction{}, maxIts: 60, mcp: map[string]*mcpBinding{}}
+		asks: map[string]*interaction{}, maxIts: 60, mcp: assistant.MCP{Program: providers.Program,
+			Instructions: "Tools of the capiflow workflow builder. They act on the workflow open in the user's editor."}}
 }
 
 // run carries the state of one agent turn.
 type run struct {
-	extKind   string // provider kind of an external agent turn (codex, claudecode, antigravity, opencode)
 	a         *Agent
 	ctx       context.Context
 	user      domain.User
@@ -571,7 +595,7 @@ func (r *run) history() ([]llm.Message, error) {
 	if err != nil {
 		return nil, err
 	}
-	return buildHistory(msgs).models(), nil
+	return assistant.History(stored(msgs)), nil
 }
 
 func (r *run) contextNote() string {
@@ -633,10 +657,10 @@ func (r *run) loop() error {
 		}
 		r.emit("agent.subagent.model", map[string]any{"model": r.sub.modelLabel})
 	}
-	if ext, ok := provider.(llm.ExternalAgent); ok {
-		return r.external(ext, info, model)
-	}
 	l := &local{r: r, provider: provider, info: info, model: model}
+	if _, ok := provider.(llm.ExternalAgent); ok { // it has a loop of its own
+		return r.a.mcp.Run(l)
+	}
 	// With an assistant process connected, the loop runs there; this
 	// process keeps the conversation and runs the tools. A subagent's loop
 	// stays here (it lives inside a tool call), and so does any turn the

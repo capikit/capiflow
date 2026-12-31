@@ -8,6 +8,7 @@ import (
 	"sync"
 
 	"github.com/capikit/assistant/llm"
+	"github.com/capikit/capiflow/internal/domain"
 )
 
 // Subagents: the assistant hands self-contained tasks to helpers with a
@@ -122,7 +123,7 @@ func (r *run) delegateTask(in map[string]any) (any, error) {
 	}
 	id := s(in, "_callId")
 	if id == "" {
-		id = "sub_" + randID()
+		id = "sub_" + domain.NewID()
 	}
 	pick := r.opts.Subagents[role.ID]
 	st := &subState{id: id, role: role, providerID: pick.ProviderID, model: pick.Model, parent: r}
