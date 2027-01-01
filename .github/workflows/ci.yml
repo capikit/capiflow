@@ -148,7 +148,9 @@ jobs:
           shellcheck -S warning deploy/install.sh
       - name: Build the release binaries (Linux amd64, arm64)
         if: env.FULL == 'true'
-        run: make release VERSION=ci-${{ github.sha }}
+        run: |
+          make release VERSION=ci-${{ github.sha }}
+          cat dist/release/SHA256SUMS # the same commit built anywhere else gives the same
       # Go marks a cache entry as used by touching it (when it is over an hour
       # old). Entries this run did not touch are from older code: dropping
       # them keeps the cache to what the current code needs, instead of
