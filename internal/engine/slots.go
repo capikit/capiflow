@@ -5,21 +5,22 @@ import (
 	"sync"
 )
 
-// slots bounds how many executions run steps at the same time. A paused
-// execution (waiting for a date, a call or a person) gives its slot back,
-// so any number of them may wait without stopping the others from running.
+// slots bounds how many executions run steps at the same time. One that works
+// holds a slot, whatever its other branches do. One where all that is left
+// waits (for a date, a call or a person) gives it back, so any number of them
+// may wait without stopping the others from running. The workflows that a run
+// calls are in its slot.
 type slots struct {
 	free chan struct{}
 	mu   sync.Mutex
 	held map[string]*slotHold
 }
 
-// slotHold is what one execution holds: its slots (one, or for a moment
-// more when two branches come back from a pause together) and how many of
-// its steps are paused.
+// slotHold is what one execution has: a slot or not, and, while one of its
+// steps waits for a slot for all of them, what says that it no longer does.
 type slotHold struct {
-	tokens  int
-	waiting int
+	has    bool
+	asking chan struct{}
 }
 
 func newSlots(n int) *slots {
@@ -45,69 +46,76 @@ func (s *slots) release() { s.free <- struct{}{} }
 // begin records that an execution starts with the slot just acquired.
 func (s *slots) begin(id string) {
 	s.mu.Lock()
-	s.held[id] = &slotHold{tokens: 1}
+	s.held[id] = &slotHold{has: true}
 	s.mu.Unlock()
 }
 
 // join records an execution that goes on after a restart: it holds no slot
-// until a pause of it ends.
+// until a step of it works.
 func (s *slots) join(id string) {
 	s.mu.Lock()
 	s.held[id] = &slotHold{}
 	s.mu.Unlock()
 }
 
-// end gives back whatever the execution still holds.
+// end gives back the slot of an execution that is over.
 func (s *slots) end(id string) {
+	s.rest(id)
 	s.mu.Lock()
-	h := s.held[id]
 	delete(s.held, id)
 	s.mu.Unlock()
-	if h == nil {
-		return
-	}
-	for i := 0; i < h.tokens; i++ {
+}
+
+// rest gives the slot back while nothing of the execution is at work. It does
+// not block: there is room for every slot.
+func (s *slots) rest(id string) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if h := s.held[id]; h != nil && h.has {
+		h.has = false
 		s.release()
 	}
 }
 
-// pause is called when a step of the execution starts waiting: the first
-// one gives the slot back.
-func (s *slots) pause(id string) {
+// has reports whether the execution holds a slot, or needs none any more.
+func (s *slots) has(id string) bool {
 	s.mu.Lock()
+	defer s.mu.Unlock()
 	h := s.held[id]
-	give := 0
-	if h != nil {
-		h.waiting++
-		give, h.tokens = h.tokens, 0
-	}
-	s.mu.Unlock()
-	for i := 0; i < give; i++ {
-		s.release()
-	}
+	return h == nil || h.has
 }
 
-// resume is called when a step stops waiting: when it was the last one
-// paused, the execution takes a slot again before it goes on (it goes on
-// without one when ctx ends, which is a run being stopped).
-func (s *slots) resume(ctx context.Context, id string) {
-	s.mu.Lock()
-	h := s.held[id]
-	need := false
-	if h != nil {
-		h.waiting--
-		need = h.waiting == 0 && h.tokens == 0
-	}
-	s.mu.Unlock()
-	if !need || !s.acquire(ctx) {
-		return
-	}
-	s.mu.Lock()
-	if s.held[id] == h {
-		h.tokens++
+// work is called by a step that is counted at work (see tree), before it goes
+// on: it returns when the execution holds a slot, or false when ctx ends, which is
+// a run being stopped. Of many steps that come at once, one asks for all.
+func (s *slots) work(ctx context.Context, id string) bool {
+	for ctx.Err() == nil {
+		s.mu.Lock()
+		h := s.held[id]
+		if h == nil || h.has {
+			s.mu.Unlock()
+			return true
+		}
+		if asking := h.asking; asking != nil {
+			s.mu.Unlock()
+			select {
+			case <-asking:
+			case <-ctx.Done():
+			}
+			continue
+		}
+		asking := make(chan struct{})
+		h.asking = asking
 		s.mu.Unlock()
-		return
+		got := s.acquire(ctx)
+		s.mu.Lock()
+		if h.asking = nil; got && s.held[id] == h {
+			h.has = true
+		} else if got {
+			s.release()
+		}
+		s.mu.Unlock()
+		close(asking)
 	}
-	s.mu.Unlock()
-	s.release()
+	return false
 }

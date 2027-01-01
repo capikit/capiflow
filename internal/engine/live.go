@@ -40,6 +40,15 @@ type tree struct {
 	busy  int
 	held  int // steps that start only when the server is back (see holds)
 	waits map[string]Wait
+	rest  func() // called when nobody is at work any more: it gives the run's slot back
+}
+
+// add changes how many are at work. It is called with the lock held, so the slot
+// is given back before anybody else can come to work.
+func (t *tree) add(by int) {
+	if t.busy += by; t.busy == 0 {
+		t.rest()
+	}
 }
 
 // track starts following a run; the returned function forgets it.
@@ -48,7 +57,7 @@ func (e *Engine) track(ctx context.Context, id string) (context.Context, func())
 	if caller := liveOf(ctx); caller != nil {
 		l.tree = caller.tree
 	} else {
-		l.tree = &tree{root: id, busy: 1, waits: map[string]Wait{}}
+		l.tree = &tree{root: id, busy: 1, waits: map[string]Wait{}, rest: func() { e.slots.rest(id) }}
 	}
 	e.mu.Lock()
 	e.live[id] = l
@@ -100,7 +109,7 @@ func (l *liveRun) turn(by int) {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.busy += by
+	l.add(by)
 }
 
 // hold counts a step that does not start while the server stops; the
@@ -112,12 +121,12 @@ func (l *liveRun) hold() func() {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.held++
-	l.busy--
+	l.add(-1)
 	return func() {
 		l.mu.Lock()
 		defer l.mu.Unlock()
 		l.held--
-		l.busy++
+		l.add(+1)
 	}
 }
 
@@ -137,7 +146,7 @@ func (l *liveRun) pause(w Wait) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.waits[w.ID] = w
-	l.busy--
+	l.add(-1)
 }
 
 // goOn puts a step that waited back at work.
@@ -149,7 +158,7 @@ func (l *liveRun) goOn(id string) {
 	defer l.mu.Unlock()
 	if _, waits := l.waits[id]; waits {
 		delete(l.waits, id)
-		l.busy++
+		l.add(+1)
 	}
 }
 
