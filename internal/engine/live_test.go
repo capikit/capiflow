@@ -2,6 +2,7 @@ package engine_test
 
 import (
 	"context"
+	"errors"
 	"sort"
 	"strings"
 	"testing"
@@ -9,6 +10,7 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/engine"
+	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/store"
 )
 
@@ -158,6 +160,94 @@ func TestMorePausesThanStepsAtATime(t *testing.T) {
 	}
 	if len(waits) != 0 || res.Status != domain.StatusSuccess || len(res.NodeRuns) != 4 {
 		t.Fatalf("the end: %s, %s", res.Status, steps(res))
+	}
+}
+
+// pair does two items side by side, as an AI agent with tools does: for an item
+// with "ask" it calls a workflow, and the others take until free is closed.
+type pair struct{ free chan struct{} }
+
+func (pair) Descriptor() nodes.Descriptor {
+	return nodes.Descriptor{Type: "test.pair", Kind: nodes.KindAction, Risk: nodes.RiskWrite, Outputs: []string{"main"}, Inputs: []string{"main"}}
+}
+
+func (p pair) Execute(c nodes.Context) (nodes.Result, error) {
+	id, _ := c.Raw("workflow").(string)
+	out, err := nodes.PerItem(c, c.Input(), 2, func(_ int, it domain.Item) ([]domain.Item, error) {
+		if it["ask"] == true {
+			return c.CallWorkflow(id, []domain.Item{it})
+		}
+		select {
+		case <-p.free:
+		case <-c.Ctx().Done():
+		}
+		return []domain.Item{it}, c.Ctx().Err()
+	})
+	return nodes.Main(out), err
+}
+
+// A step that does items side by side is at rest only when all of them wait.
+func TestItemsSideBySide(t *testing.T) {
+	for name, c := range map[string]struct {
+		items string
+		works bool // an item is at work until free is closed
+		first int  // pauses while it is
+		waits int  // pauses when nothing is at work any more
+	}{
+		"one works":         {"[{ask: true}, {ask: false}]", true, 1, 1},
+		"the last one asks": {"[{ask: false}, {ask: false}, {ask: false}, {ask: true}]", true, 0, 1},
+		"both wait":         {"[{ask: true}, {ask: true}]", false, 0, 2},
+	} {
+		t.Run(name, func(t *testing.T) {
+			p := pair{make(chan struct{})}
+			st := openStore(t)
+			eng := startEngine(t, st, engine.Options{Workers: 2}, p)
+			ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
+			defer cancel()
+			callee := &domain.Workflow{WorkspaceID: "ws", Name: "Ask", Graph: graph(t, []domain.PatchOp{
+				{Op: "add_node", ID: "t", Type: "trigger.called", Name: "Called"}, ask("a", "Boss"), link("t", "", "a")})}
+			if err := st.CreateWorkflow(ctx, callee); err != nil {
+				t.Fatal(err)
+			}
+			ex := &domain.Execution{WorkspaceID: "ws", WorkflowID: "wf", Mode: domain.ModeManual, Graph: graph(t, []domain.PatchOp{
+				{Op: "add_node", ID: "t", Type: "trigger.manual", Name: "Start"},
+				{Op: "add_node", ID: "c", Type: "core.code", Name: "Items", Params: map[string]any{"code": "return " + c.items + ".map(json => ({json}))"}},
+				{Op: "add_node", ID: "p", Type: "test.pair", Name: "Pair", Params: map[string]any{"workflow": callee.ID}},
+				ask("z", "After"), link("t", "", "c"), link("c", "", "p"), link("p", "", "z")})}
+			if err := eng.Submit(ctx, ex); err != nil {
+				t.Fatal(err)
+			}
+			if c.works {
+				for len(eng.Waits("", "")) < c.first && ctx.Err() == nil {
+					time.Sleep(time.Millisecond)
+				}
+				short, stop := context.WithTimeout(ctx, 500*time.Millisecond)
+				_, waits, err := eng.WaitOrPause(short, "", ex.ID, 0)
+				stop()
+				if !errors.Is(err, context.DeadlineExceeded) || eng.Busy() != 1 {
+					t.Fatalf("at rest while an item is at work: %d pauses, %d runs at work, %v", len(waits), eng.Busy(), err)
+				}
+			}
+			close(p.free)
+			_, waits, err := eng.WaitOrPause(ctx, "", ex.ID, 0)
+			if err != nil || len(waits) != c.waits {
+				t.Fatalf("%d pauses, not %d: %v", len(waits), c.waits, err)
+			}
+			if n := eng.WaitIdle(ctx); n != 0 {
+				t.Fatalf("%d runs at work while all of it waits", n)
+			}
+			for _, w := range waits {
+				yes(t, eng, w)
+			}
+			if _, waits, err = eng.WaitOrPause(ctx, "", ex.ID, 0); err != nil || len(waits) != 1 || waits[0].NodeName != "After" || eng.Busy() != 0 {
+				t.Fatalf("at the step after it: %+v, %d runs at work, %v", waits, eng.Busy(), err)
+			}
+			yes(t, eng, waits[0])
+			end, waits, err := eng.WaitOrPause(ctx, "", ex.ID, 0)
+			if err != nil || len(waits) != 0 || end.Status != domain.StatusSuccess {
+				t.Fatalf("after the answers: %s %v %v", end.Status, waits, err)
+			}
+		})
 	}
 }
 

@@ -45,10 +45,11 @@ func openStore(t *testing.T) *store.Store {
 	return st
 }
 
-func startEngine(t *testing.T, st engine.Store, opts engine.Options) *engine.Engine {
+func startEngine(t *testing.T, st engine.Store, opts engine.Options, more ...nodes.Node) *engine.Engine {
 	t.Helper()
 	reg := nodes.NewRegistry()
 	reg.Register(core.All()...)
+	reg.Register(more...)
 	eng := engine.New(reg, script.New(time.Second), st, eventbus.New(), crypto.TestVault(), nil, opts,
 		slog.New(slog.NewTextHandler(io.Discard, nil)))
 	ctx, cancel := context.WithCancel(context.Background())
