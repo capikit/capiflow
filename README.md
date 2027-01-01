@@ -22,7 +22,7 @@
 
 ## 🇺🇸 English
 
-> capiflow is in beta (0.x): it works and it is tested, and things may still change before 1.0. There is no signed release yet, so the installer finds nothing to install: until then, build it from the code.
+> capiflow is in beta (0.x): it works and it is tested, and things may still change before 1.0.
 
 A workflow is a list of steps that runs by itself: at a time of day, when somebody sends a form, when another program calls, when a message arrives. You ask for it in plain words, draw it on the screen or write it in a file. All three make the same thing.
 
@@ -211,7 +211,7 @@ The commands follow a single rule: **the kind of thing and what to do with it**,
 
 **Automatize o trabalho no seu próprio servidor: fluxos, tabelas, pequenos apps e um assistente que monta tudo com você.**
 
-> O capiflow está em beta (0.x): funciona e é testado, e ainda pode mudar antes da versão 1.0. Ainda não há uma versão assinada, e o instalador não encontra o que instalar: até lá, compile a partir do código.
+> O capiflow está em beta (0.x): funciona e é testado, e ainda pode mudar antes da versão 1.0.
 
 Um fluxo é uma lista de passos que roda sozinha: em uma hora do dia, quando alguém envia um formulário, quando outro programa chama, quando chega uma mensagem. Você pede com as suas palavras, desenha na tela ou escreve em um arquivo. Os três jeitos fazem a mesma coisa.
 
@@ -400,7 +400,7 @@ Os comandos seguem uma regra só: **o tipo de coisa e o que fazer com ela**, com
 
 **Automatiza el trabajo en tu propio servidor: flujos, tablas, pequeñas apps y un asistente que lo monta todo contigo.**
 
-> capiflow está en beta (0.x): funciona y está probado, y todavía puede cambiar antes de la versión 1.0. Todavía no hay una versión firmada, y el instalador no encuentra qué instalar: hasta entonces, compílalo a partir del código.
+> capiflow está en beta (0.x): funciona y está probado, y todavía puede cambiar antes de la versión 1.0.
 
 Un flujo es una lista de pasos que se ejecuta sola: a una hora del día, cuando alguien envía un formulario, cuando otro programa llama, cuando llega un mensaje. Lo pides con tus palabras, lo dibujas en la pantalla o lo escribes en un archivo. Las tres formas hacen lo mismo.
 

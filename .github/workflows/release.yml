@@ -120,9 +120,15 @@ jobs:
         run: |
           # A pre-release until it is signed (tools/release), so
           # "latest" is always a version the installer and servers accept.
-          flags=(--target "$GITHUB_SHA" --generate-notes --title "$TAG" --prerelease)
-          # The list of modules is also a release, and not a version: the notes
-          # start after the last version.
-          last="$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(startswith("v"))][0] // empty')"
-          if [ -n "$last" ]; then flags+=(--notes-start-tag "$last"); fi
+          flags=(--target "$GITHUB_SHA" --title "$TAG" --prerelease)
+          notes=".github/notes/$TAG.md"
+          if [ -f "$notes" ]; then
+            flags+=(--notes-file "$notes") # written for people
+          else
+            # What was merged. The list of modules is also a release, and not a
+            # version: the notes start after the last version.
+            flags+=(--generate-notes)
+            last="$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(startswith("v"))][0] // empty')"
+            if [ -n "$last" ]; then flags+=(--notes-start-tag "$last"); fi
+          fi
           gh release create "$TAG" "${flags[@]}" dist/release/capiflow_* dist/release/SHA256SUMS dist/release/THIRD_PARTY_NOTICES.txt

@@ -180,7 +180,7 @@ CI runs what the change needs. When only the docs change, it runs the tests that
 
 ## Releases
 
-A release is a pull request that only raises `VERSION`. After the merge GitHub builds it and publishes a pre-release, which no server takes yet. Who has the release key then runs, on their own computer:
+A release is a pull request that only raises `VERSION`. After the merge GitHub builds it and publishes a pre-release, which no server takes yet. Its notes are the file `.github/notes/v1.2.3.md`, with the name of the version, or else the list of pull requests. Who has the release key then runs, on their own computer:
 
 1. `make sign-modules`, when an official module changed. It shows what is new, signs the list of the modules and publishes it, and servers take it within 12 hours. The next step refuses to go on without it.
 2. `make sign-release VERSION=v1.2.3`. It asks for the password of the key and does the rest by itself: it builds the same files, compares them with the published ones, signs their sums and marks the release as the latest. If one file is different, nothing is signed.
