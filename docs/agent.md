@@ -50,8 +50,8 @@ a capibox) may be made six times, each after a longer wait. Any change starts th
 calls three times in a row ends.
 
 **A call that did not finish.** A turn can stop while a tool waits for the person.
-`closeCalls` gives such a call a result that says it was interrupted, because providers refuse
-a call without one.
+`assistant.History` gives such a call a result that says it was interrupted, because
+providers refuse a call without one.
 
 **A message in the place of an earlier one.** `replaceFrom`, the id of a message of the
 person, removes it and all that follows before the new text is added. Only the conversation
@@ -242,7 +242,8 @@ them under 12,500.
 ### Long conversations
 
 Before each call the size of the conversation is estimated, at 3.5 characters a token. Past a
-share of the window, the same model summarises the older turns (`summarize.go`).
+share of the window, the same model summarises the older turns (`assistant.Summary`;
+`summarize.go` has what a summary must say of a workflow).
 
 | | Window under 24,576 tokens | Larger |
 |---|---|---|
@@ -278,8 +279,9 @@ a `reason` (`llm.Problem`), and the panel has a sentence for each.
 Codex, Claude Code, Antigravity and OpenCode run their own loop. They use a subscription in
 place of an API key, and reach the assistant's tools over MCP:
 
-1. Each turn gets a random token, bound to that run, and the address `/api/v1/mcp/agent`
-   (`external.go`). Tools, modes and approvals are the same as for any provider.
+1. Each turn gets a random token and the address `/api/v1/mcp/agent` (`assistant.MCP`). The
+   token reaches the tools of that turn only, and ends with it. Tools, modes and approvals are
+   the same as for any provider.
 2. capiflow's prompt takes the place of the program's own, and the tools of the program (shell,
    files, web, subagents) are off.
 3. The program runs in a folder of its own. Claude Code and Antigravity get only the

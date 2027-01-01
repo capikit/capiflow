@@ -175,7 +175,7 @@ func (r *run) writeSite(in map[string]any) (any, error) {
 	if err != nil {
 		return nil, err
 	}
-	window := r.contextWindow(provider, info.Kind, model)
+	window := assistant.Window(r.ctx, provider, info.Kind, model)
 	if n := llm.RequestLimit(provider, model); n > 0 {
 		window = min(window, n)
 	}

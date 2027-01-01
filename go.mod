@@ -7,7 +7,7 @@ require (
 	github.com/alicebob/miniredis/v2 v2.41.0
 	github.com/andybalholm/cascadia v1.3.3
 	github.com/caddyserver/certmagic v0.25.6
-	github.com/capikit/assistant v0.1.0
+	github.com/capikit/assistant v0.2.0
 	github.com/capikit/auth v0.1.0
 	github.com/capikit/containers v0.1.1
 	github.com/capikit/netguard v0.1.0

@@ -13,10 +13,10 @@ import (
 	"github.com/capikit/capiflow/internal/domain"
 )
 
-// program is what the command-line providers know capiflow by. The sign-in of
+// Program is what the command-line providers know capiflow by. The sign-in of
 // Antigravity is kept in a folder of this name, and the variables that begin
 // with it (CAPIFLOW_MASTER_KEY) never reach any of them.
-var program = llm.Program{Name: "capiflow"}
+var Program = llm.Program{Name: "capiflow"}
 
 // Store loads configured providers.
 type Store interface {
@@ -33,7 +33,7 @@ type Manager struct{ *llm.Manager }
 
 // NewManager creates a manager.
 func NewManager(store Store, vault *crypto.Vault, env llm.EnvConfig) *Manager {
-	m, err := llm.NewManager(program, stored{store, vault}, env)
+	m, err := llm.NewManager(Program, stored{store, vault}, env)
 	if err != nil { // only a program without a proper name is refused
 		panic(err)
 	}
@@ -51,7 +51,7 @@ func (m *Manager) Get(ctx context.Context, workspaceID, id string) (llm.Provider
 
 // Build constructs the provider a spec describes, as the manager that gave the
 // spec did, in the assistant's own process.
-func Build(s llm.Spec) (llm.Provider, error) { return program.Build(s) }
+func Build(s llm.Spec) (llm.Provider, error) { return Program.Build(s) }
 
 // stored gives what the database has in the values llm knows.
 type stored struct {

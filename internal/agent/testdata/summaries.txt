@@ -1,0 +1,501 @@
+== small window, a turn: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nUser: request 1\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(294 times)…[truncated]\n  get_workflow result: r(300 times)…[truncated]\nAssistant: answer 1 z(2500 times)\nUser: request 2\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(294 times)…[truncated]\n  get_workflow result: r(300 times)…[truncated]\nAssistant: answer 2 z(2500 times)\nUser: request 3\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(294 times)…[truncated]\n  get_workflow error: r(300 times)…[truncated]\nAssistant: answer 3 z(2500 times)\nUser: request 4\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(294 times)…[truncated]\n  get_workflow result: r(300 times)…[truncated]\nAssistant: answer 4 z(2500 times)\nUser: request 5\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(294 times)…[truncated]\n  get_workflow result: r(300 times)…[truncated]\nAssistant: answer 5 z(2500 times)\nUser: request 6\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(294 times)…[truncated]\n  get_workflow result: r(300 times)…[truncated]\nAssistant: answer 6 z(2500 times)\nUser: request 7\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(294 times)…[truncated]\n  get_workflow result: r(300 times)…[truncated]\nAssistant: answer 7 z(2500 times)\n\u003c/conversation\u003e\n\nIn at most 150 words, write: what the user wants; what is already built (step names and key settings); errors still open; the next step. Plain sentences. Write in the language the user writes in."
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 600,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "",
+ "Schema": null,
+ "Temperature": null
+}
+== small window, a turn: request 1
+[
+ {
+  "role": "user",
+  "parts": [
+   {
+    "type": "text",
+    "text": "Summary of the earlier conversation (older messages were summarised to save space):\n\nthe gist"
+   },
+   {
+    "type": "text",
+    "text": "go on"
+   },
+   {
+    "type": "text",
+    "text": "[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]",
+    "hidden": true
+   }
+  ]
+ }
+]
+== small window, a turn: events
+[
+ {
+  "agent.compacting": {
+   "auto": true
+  }
+ }
+]
+== small window, a turn: message 33 of 35, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID1","messages":32},"text":"the gist","type":"summary"}]
+== it keeps from
+32
+== small window, a turn: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 8192,
+ "compactAt": 4915,
+ "small": true
+}
+== small window, on request: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nEarlier summary:\nthe gist\n\nUser: go on\nAssistant: done\n\u003c/conversation\u003e\n\nIn at most 150 words, write: what the user wants; what is already built (step names and key settings); errors still open; the next step. Plain sentences. Write in the language the user writes in.\nKeep in detail: the names"
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 600,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "off",
+ "Schema": null,
+ "Temperature": null
+}
+== small window, on request: events
+[
+ {
+  "agent.compacting": {
+   "auto": false
+  }
+ }
+]
+== small window, on request: message 33 of 36, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID1","messages":32},"text":"the gist","type":"summary"}]
+== it keeps from
+32
+== small window, on request: message 35 of 36, user fake-1
+[{"meta":{"auto":false,"focus":" the names ","messages":2},"text":"the gist, again","type":"summary"}]
+== small window, on request: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 8192,
+ "compactAt": 4915,
+ "small": true
+}
+== small window, too long: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nEarlier summary:\nthe gist, again\n\nUser: and now?\n\u003c/conversation\u003e\n\nIn at most 150 words, write: what the user wants; what is already built (step names and key settings); errors still open; the next step. Plain sentences. Write in the language the user writes in."
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 600,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "",
+ "Schema": null,
+ "Temperature": null
+}
+== small window, too long: request 1
+[
+ {
+  "role": "user",
+  "parts": [
+   {
+    "type": "text",
+    "text": "Summary of the earlier conversation (older messages were summarised to save space):\n\nall of it"
+   }
+  ]
+ }
+]
+== small window, too long: events
+[
+ {
+  "agent.retry": {
+   "attempt": 1,
+   "max": 1,
+   "reason": "context",
+   "seconds": 0
+  }
+ },
+ {
+  "agent.compacting": {
+   "auto": true
+  }
+ }
+]
+== small window, too long: message 33 of 39, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID1","messages":32},"text":"the gist","type":"summary"}]
+== it keeps from
+32
+== small window, too long: message 35 of 39, user fake-1
+[{"meta":{"auto":false,"focus":" the names ","messages":2},"text":"the gist, again","type":"summary"}]
+== small window, too long: message 37 of 39, user fake-1
+[{"meta":{"auto":true,"messages":1},"text":"all of it","type":"summary"}]
+== small window, too long: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 8192,
+ "compactAt": 4915,
+ "small": true
+}
+== small window, an empty summary: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nEarlier summary:\nall of it\n\nAssistant: done\n\u003c/conversation\u003e\n\nIn at most 150 words, write: what the user wants; what is already built (step names and key settings); errors still open; the next step. Plain sentences. Write in the language the user writes in."
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 600,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "",
+ "Schema": null,
+ "Temperature": null
+}
+== small window, an empty summary: events
+[
+ {
+  "agent.compacting": {
+   "auto": false
+  }
+ }
+]
+== small window, an empty summary: message 33 of 39, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID1","messages":32},"text":"the gist","type":"summary"}]
+== it keeps from
+32
+== small window, an empty summary: message 35 of 39, user fake-1
+[{"meta":{"auto":false,"focus":" the names ","messages":2},"text":"the gist, again","type":"summary"}]
+== small window, an empty summary: message 37 of 39, user fake-1
+[{"meta":{"auto":true,"messages":1},"text":"all of it","type":"summary"}]
+== small window, an empty summary: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 8192,
+ "compactAt": 4915,
+ "small": true
+}
+== small window, an empty summary: the turn
+the model returned an empty summary
+== normal window, a turn: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nUser: request 1\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(794 times)…[truncated]\n  get_workflow result: r(1500 times)…[truncated]\nAssistant: answer 1 z(60000 times)\nUser: request 2\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(794 times)…[truncated]\n  get_workflow result: r(1500 times)…[truncated]\nAssistant: answer 2 z(60000 times)\nUser: request 3\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(794 times)…[truncated]\n  get_workflow error: r(1500 times)…[truncated]\nAssistant: answer 3 z(60000 times)\nUser: request 4\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(794 times)…[truncated]\n  get_workflow result: r(1500 times)…[truncated]\nAssistant: answer 4 z(60000 times)\nUser: request 5\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(794 times)…[truncated]\n  get_workflow result: r(1500 times)…[truncated]\nAssistant: answer 5 z(60000 times)\nUser: request 6\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(794 times)…[truncated]\n  get_workflow result: r(1500 times)…[truncated]\nAssistant: answer 6 z(60000 times)\n\u003c/conversation\u003e\n\nSummarise the conversation above in at most 900 words, with these sections:\n## Goal: what the user wants, in their words where it matters.\n## Decisions: choices made, preferences, things the user asked to avoid.\n## Current state: the workflow's steps and key settings as last changed, tables, connections, ids and values that matter.\n## Done: what was built and tested, with the results.\n## Open: errors not yet solved, questions waiting for the user.\n## Next step: what the assistant was about to do.\nBe specific (names, ids, values, URLs) and leave out pleasantries. Write in the language the user writes in."
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 4000,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "",
+ "Schema": null,
+ "Temperature": null
+}
+== normal window, a turn: request 1
+[
+ {
+  "role": "user",
+  "parts": [
+   {
+    "type": "text",
+    "text": "Summary of the earlier conversation (older messages were summarised to save space):\n\nthe gist"
+   },
+   {
+    "type": "text",
+    "text": "request 7"
+   },
+   {
+    "type": "text",
+    "text": "note",
+    "hidden": true
+   }
+  ]
+ },
+ {
+  "role": "assistant",
+  "parts": [
+   {
+    "type": "text",
+    "text": "on it "
+   },
+   {
+    "type": "tool_call",
+    "id": "c7",
+    "name": "get_workflow",
+    "input": {
+     "q": "q(1000 times)"
+    }
+   }
+  ]
+ },
+ {
+  "role": "user",
+  "parts": [
+   {
+    "type": "tool_result",
+    "id": "c7",
+    "name": "get_workflow",
+    "content": "r(4000 times)"
+   }
+  ]
+ },
+ {
+  "role": "assistant",
+  "parts": [
+   {
+    "type": "text",
+    "text": "answer 7 z(60000 times)"
+   }
+  ]
+ },
+ {
+  "role": "user",
+  "parts": [
+   {
+    "type": "text",
+    "text": "go on"
+   },
+   {
+    "type": "text",
+    "text": "[context: mode=auto; workflow \"Untitled\", revision 0, never published; nodes: empty canvas; user: A; now: NOW; the user's time zone is not known]",
+    "hidden": true
+   }
+  ]
+ }
+]
+== normal window, a turn: events
+[
+ {
+  "agent.compacting": {
+   "auto": true
+  }
+ }
+]
+== normal window, a turn: message 33 of 35, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID2","messages":28},"text":"the gist","type":"summary"}]
+== it keeps from
+28
+== normal window, a turn: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 128000,
+ "compactAt": 102400,
+ "small": false
+}
+== normal window, on request: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nEarlier summary:\nthe gist\n\nUser: request 7\nAssistant: on it\nAssistant called get_workflow {\"q\":\"q(794 times)…[truncated]\n  get_workflow result: r(1500 times)…[truncated]\nAssistant: answer 7 z(60000 times)\nUser: go on\nAssistant: done\n\u003c/conversation\u003e\n\nSummarise the conversation above in at most 900 words, with these sections:\n## Goal: what the user wants, in their words where it matters.\n## Decisions: choices made, preferences, things the user asked to avoid.\n## Current state: the workflow's steps and key settings as last changed, tables, connections, ids and values that matter.\n## Done: what was built and tested, with the results.\n## Open: errors not yet solved, questions waiting for the user.\n## Next step: what the assistant was about to do.\nBe specific (names, ids, values, URLs) and leave out pleasantries. Write in the language the user writes in.\nKeep in detail: the names"
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 4000,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "off",
+ "Schema": null,
+ "Temperature": null
+}
+== normal window, on request: events
+[
+ {
+  "agent.compacting": {
+   "auto": false
+  }
+ }
+]
+== normal window, on request: message 33 of 36, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID2","messages":28},"text":"the gist","type":"summary"}]
+== it keeps from
+28
+== normal window, on request: message 35 of 36, user fake-1
+[{"meta":{"auto":false,"focus":" the names ","messages":6},"text":"the gist, again","type":"summary"}]
+== normal window, on request: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 128000,
+ "compactAt": 102400,
+ "small": false
+}
+== normal window, too long: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nEarlier summary:\nthe gist, again\n\nUser: and now?\n\u003c/conversation\u003e\n\nSummarise the conversation above in at most 900 words, with these sections:\n## Goal: what the user wants, in their words where it matters.\n## Decisions: choices made, preferences, things the user asked to avoid.\n## Current state: the workflow's steps and key settings as last changed, tables, connections, ids and values that matter.\n## Done: what was built and tested, with the results.\n## Open: errors not yet solved, questions waiting for the user.\n## Next step: what the assistant was about to do.\nBe specific (names, ids, values, URLs) and leave out pleasantries. Write in the language the user writes in."
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 4000,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "",
+ "Schema": null,
+ "Temperature": null
+}
+== normal window, too long: request 1
+[
+ {
+  "role": "user",
+  "parts": [
+   {
+    "type": "text",
+    "text": "Summary of the earlier conversation (older messages were summarised to save space):\n\nall of it"
+   }
+  ]
+ }
+]
+== normal window, too long: events
+[
+ {
+  "agent.retry": {
+   "attempt": 1,
+   "max": 1,
+   "reason": "context",
+   "seconds": 0
+  }
+ },
+ {
+  "agent.compacting": {
+   "auto": true
+  }
+ }
+]
+== normal window, too long: message 33 of 39, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID2","messages":28},"text":"the gist","type":"summary"}]
+== it keeps from
+28
+== normal window, too long: message 35 of 39, user fake-1
+[{"meta":{"auto":false,"focus":" the names ","messages":6},"text":"the gist, again","type":"summary"}]
+== normal window, too long: message 37 of 39, user fake-1
+[{"meta":{"auto":true,"messages":1},"text":"all of it","type":"summary"}]
+== normal window, too long: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 128000,
+ "compactAt": 102400,
+ "small": false
+}
+== normal window, an empty summary: request 0
+{
+ "Model": "fake-1",
+ "System": "You summarise a conversation between a user and an assistant that builds automations (workflows) in capiflow, so the assistant can continue the work without the original messages. Write only the summary.",
+ "Messages": [
+  {
+   "role": "user",
+   "parts": [
+    {
+     "type": "text",
+     "text": "\u003cconversation\u003e\nEarlier summary:\nall of it\n\nAssistant: done\n\u003c/conversation\u003e\n\nSummarise the conversation above in at most 900 words, with these sections:\n## Goal: what the user wants, in their words where it matters.\n## Decisions: choices made, preferences, things the user asked to avoid.\n## Current state: the workflow's steps and key settings as last changed, tables, connections, ids and values that matter.\n## Done: what was built and tested, with the results.\n## Open: errors not yet solved, questions waiting for the user.\n## Next step: what the assistant was about to do.\nBe specific (names, ids, values, URLs) and leave out pleasantries. Write in the language the user writes in."
+    }
+   ]
+  }
+ ],
+ "Tools": null,
+ "MaxTokens": 4000,
+ "JSON": false,
+ "Effort": "low",
+ "Reasoning": "",
+ "Schema": null,
+ "Temperature": null
+}
+== normal window, an empty summary: events
+[
+ {
+  "agent.compacting": {
+   "auto": false
+  }
+ }
+]
+== normal window, an empty summary: message 33 of 39, user fake-1
+[{"meta":{"auto":true,"keepFrom":"ID2","messages":28},"text":"the gist","type":"summary"}]
+== it keeps from
+28
+== normal window, an empty summary: message 35 of 39, user fake-1
+[{"meta":{"auto":false,"focus":" the names ","messages":6},"text":"the gist, again","type":"summary"}]
+== normal window, an empty summary: message 37 of 39, user fake-1
+[{"meta":{"auto":true,"messages":1},"text":"all of it","type":"summary"}]
+== normal window, an empty summary: the window
+{
+ "model": "fake-1",
+ "used": 0,
+ "window": 128000,
+ "compactAt": 102400,
+ "small": false
+}
+== normal window, an empty summary: the turn
+the model returned an empty summary

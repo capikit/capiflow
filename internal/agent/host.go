@@ -40,7 +40,7 @@ func (l *local) Plan() (assistant.Plan, error) {
 		p.Fit(n)
 		l.small = true
 	}
-	l.window = r.contextWindow(l.provider, l.info.Kind, l.model)
+	l.window = assistant.Window(r.ctx, l.provider, l.info.Kind, l.model)
 	return p, nil
 }
 
@@ -48,14 +48,11 @@ func (l *local) History() ([]llm.Message, error) { return l.r.history() }
 
 func (l *local) Compact(fixed int, force bool) error {
 	r := l.r
-	if !force {
-		return r.autoCompact(l.provider, l.info, l.model, l.window, fixed)
-	}
 	msgs, err := r.a.store.Messages(r.ctx, r.conv.ID)
 	if err != nil {
 		return err
 	}
-	return r.compact(l.provider, l.info, l.model, l.window, buildHistory(msgs), true, true, "")
+	return said(r.summary(l.provider, l.info, l.model, l.window).Compact(l, stored(msgs), fixed, force))
 }
 
 func (l *local) Save(role string, parts []llm.Part, kind, model string, u llm.Usage) error {

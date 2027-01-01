@@ -114,7 +114,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/autodeploy` | the manifests folder |
 | `internal/oauthconn`, `mailbox`, `gitevent` | connections that sign in; mail; what git hosts send |
 | `internal/crypto` | whose the sealed secrets are, and where the master key comes from |
-| `github.com/capikit/…` | what the tools share, each in a repository of its own: `release` (with `autoupdate` and `signing`), `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `containers` (the client of the engine that runs them), `wallcron` (schedules), `assistant` (the loop of a turn, and the models in `llm`), `checks` (the commands of CI) |
+| `github.com/capikit/…` | what the tools share, each in a repository of its own: `release` (with `autoupdate` and `signing`), `auth` (passwords and keys), `vault` (sealed secrets), `netguard` (the way out), `containers` (the client of the engine that runs them), `wallcron` (schedules), `assistant` (the loop of a turn, summaries, the MCP server of the command-line tools, and the models in `llm`), `checks` (the commands of CI) |
 | `internal/backup`, `update` | copies of the whole server; whose releases these are (`release` finds and installs them) |
 | `internal/service`, `deploy/` | the systemd service; `install.sh` and the example of settings |
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |
