@@ -71,6 +71,8 @@ jobs:
           key: web-${{ hashFiles('internal/ui/web/**', 'go.mod') }}
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         if: steps.version.outputs.new == 'true'
+        with:
+          bun-version: "1.5"
       - name: Build the panel
         if: steps.version.outputs.new == 'true' && steps.web-cache.outputs.cache-hit != 'true'
         run: make web
@@ -119,4 +121,8 @@ jobs:
           # A pre-release until it is signed (tools/release), so
           # "latest" is always a version the installer and servers accept.
           flags=(--target "$GITHUB_SHA" --generate-notes --title "$TAG" --prerelease)
+          # The list of modules is also a release, and not a version: the notes
+          # start after the last version.
+          last="$(gh release list --limit 100 --json tagName --jq '[.[].tagName | select(startswith("v"))][0] // empty')"
+          if [ -n "$last" ]; then flags+=(--notes-start-tag "$last"); fi
           gh release create "$TAG" "${flags[@]}" dist/release/capiflow_* dist/release/SHA256SUMS dist/release/THIRD_PARTY_NOTICES.txt
