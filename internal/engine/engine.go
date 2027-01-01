@@ -635,6 +635,11 @@ func (e *Engine) runNode(ctx context.Context, ex *domain.Execution, node domain.
 		liveOf(ctx).passed(append(append([]domain.NodeRun{}, before.Branch...), run)...)
 		return nodeResult{nodeID: node.ID, out: trail.lots(node.Name, before.Out, before.From), run: run, branch: before.Branch}
 	}
+	// One that goes back to its pause needs no slot; one that gets none did not
+	// begin, and the run goes on with it when the server is back.
+	if !place.kept.waitsIn(path) && !e.takeSlot(ctx) {
+		return nodeResult{nodeID: node.ID, err: ctx.Err()}
+	}
 	in := itemsIn(got)
 	topic := eventbus.WorkflowTopic(ex.WorkflowID)
 	start := time.Now().UTC()

@@ -259,6 +259,19 @@ func (e *Engine) takeWait(id string) *waitEntry {
 	return w
 }
 
+// takeSlot waits until the run of a step that goes on holds a slot. That time
+// does not count in its limit. It reports false when the run was stopped before.
+func (e *Engine) takeSlot(ctx context.Context) bool {
+	l := liveOf(ctx)
+	if l == nil || e.slots.has(l.root) {
+		return true
+	}
+	b, _ := ctx.Value(budgetKey{}).(*budget)
+	b.pause()
+	defer b.resume()
+	return e.slots.work(ctx, l.root)
+}
+
 // rest takes the step at a pause out of those at work, unless the answer came
 // first.
 func (e *Engine) rest(w *waitEntry, live *liveRun) {
@@ -391,16 +404,10 @@ func (c *nodeContext) Suspend(req nodes.WaitRequest) (nodes.WaitAnswer, error) {
 	b, _ := c.ctx.Value(budgetKey{}).(*budget)
 	b.pause()
 	e.setWaiting(c.ex, c.node.ID, true)
-	root := c.ex.ID
-	live := liveOf(c.ctx)
-	if live != nil {
-		root = live.root // a called workflow runs in its caller's slot
-	}
-	e.slots.pause(root)
-	e.rest(w, live)
+	e.rest(w, liveOf(c.ctx))
 	defer func() {
 		e.takeWait(w.ID)
-		e.slots.resume(c.ctx, root)
+		e.takeSlot(c.ctx)
 		if !c.kept.leaving(c.ctx) {
 			e.setWaiting(c.ex, c.node.ID, false)
 		}

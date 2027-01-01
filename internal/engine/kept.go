@@ -466,6 +466,22 @@ func (k *keeper) waitAt(path string) *waitEntry {
 	return w
 }
 
+// waitsIn reports whether a step, or something it runs, is still to go back to
+// a pause it was in when the server stopped.
+func (k *keeper) waitsIn(path string) bool {
+	if k == nil {
+		return false
+	}
+	k.mu.Lock()
+	defer k.mu.Unlock()
+	for p := range k.waits {
+		if strings.HasPrefix(p, path+"/") {
+			return true
+		}
+	}
+	return false
+}
+
 // --- the server is back ---
 
 // pausedRun is a run that waited when the server stopped.
@@ -519,7 +535,7 @@ func (e *Engine) pausedRuns(ctx context.Context) (runs []pausedRun, alive []stri
 }
 
 // goOn continues a run that waited when the server stopped. One that still
-// waits takes a slot only when its pause ends.
+// waits takes a slot only when a step of it works.
 func (e *Engine) goOn(parent context.Context, p pausedRun) {
 	defer e.finished(p.ex.ID)
 	if len(p.kept.waits) == 0 {

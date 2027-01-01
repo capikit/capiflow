@@ -31,6 +31,7 @@ type server struct {
 	eng   *engine.Engine
 	stop  func()
 	opts  engine.Options
+	more  []nodes.Node // other step types
 
 	mu   sync.Mutex
 	did  []string // the work the steps of type test.work did
@@ -57,6 +58,7 @@ func (s *server) start() {
 	reg := nodes.NewRegistry()
 	reg.Register(core.All()...)
 	reg.Register(work{s, "test.work", nodes.RiskWrite}, work{s, "test.look", nodes.RiskRead}, asker{})
+	reg.Register(s.more...)
 	s.eng = engine.New(reg, script.New(time.Second), s.st, eventbus.New(), s.vault, nil, s.opts,
 		slog.New(slog.NewTextHandler(io.Discard, nil)))
 	ctx, cancel := context.WithCancel(context.Background())
