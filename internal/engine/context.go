@@ -283,6 +283,10 @@ func (c *nodeContext) Audit(action, target string, details map[string]any) {
 	c.logs.add(fmt.Sprintf("%s %s", action, target))
 }
 
+// AtWork counts the parts of the step that work side by side (see
+// nodes.PerItem and tree).
+func (c *nodeContext) AtWork(more int) { liveOf(c.ctx).turn(more) }
+
 func (c *nodeContext) CallWorkflow(workflowID string, items []domain.Item) ([]domain.Item, error) {
 	place := c.nextCall()
 	if r := c.kept.at(place); r != nil && r.Ended {

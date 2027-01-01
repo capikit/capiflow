@@ -35,33 +35,52 @@ func PerItem(c Context, in []domain.Item, concurrency int, f func(i int, it doma
 	ctx := c.Ctx()
 	results := make([][]domain.Item, len(in))
 	errs := make([]error, len(in))
-	sem := make(chan struct{}, concurrency)
-	var wg sync.WaitGroup
-	for i, it := range in {
-		sem <- struct{}{}
-		// One at a time, the first failure stops the rest: they are not sent
-		// by a step that has already failed.
-		if concurrency == 1 && !keepGoing && i > 0 && errs[i-1] != nil {
-			break
-		}
-		wg.Add(1)
-		go func(i int, it domain.Item) {
-			defer wg.Done()
-			defer func() { <-sem }()
-			for a := 0; a < attempts; a++ {
-				if a > 0 {
-					select {
-					case <-time.After(time.Duration(a) * time.Second):
-					case <-ctx.Done():
-						return
-					}
-				}
-				results[i], errs[i] = safeItem(f, i, it)
-				if errs[i] == nil || ctx.Err() != nil {
+	item := func(i int) {
+		for a := 0; a < attempts; a++ {
+			if a > 0 {
+				select {
+				case <-time.After(time.Duration(a) * time.Second):
+				case <-ctx.Done():
 					return
 				}
 			}
-		}(i, it)
+			results[i], errs[i] = safeItem(f, i, in[i])
+			if errs[i] == nil || ctx.Err() != nil {
+				return
+			}
+		}
+	}
+	// Each one that takes items counts as at work in the run: the first with
+	// the turn of the step, which the last to end leaves to it.
+	workers := min(concurrency, len(in))
+	atWork(c, workers-1)
+	var (
+		mu    sync.Mutex
+		next  int
+		alive = workers
+	)
+	take := func() (i int, ok bool) {
+		mu.Lock()
+		defer mu.Unlock()
+		// One at a time, the first failure stops the rest: they are not sent
+		// by a step that has already failed.
+		failed := concurrency == 1 && !keepGoing && next > 0 && errs[next-1] != nil
+		if next == len(in) || failed {
+			if alive--; alive > 0 {
+				atWork(c, -1)
+			}
+			return 0, false
+		}
+		next++
+		return next - 1, true
+	}
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Go(func() {
+			for i, ok := take(); ok; i, ok = take() {
+				item(i)
+			}
+		})
 	}
 	wg.Wait()
 	// A stopped run is not an item's failure: the step stops.
@@ -92,6 +111,15 @@ func PerItem(c Context, in []domain.Item, concurrency int, f func(i int, it doma
 		out = append(out, results[i]...)
 	}
 	return out, nil
+}
+
+// atWork tells the run that more parts of a step are at work side by side, or
+// fewer: each may come to wait (in a workflow it calls), and the run is at rest
+// only when all do.
+func atWork(c Context, more int) {
+	if r, ok := c.(interface{ AtWork(more int) }); ok && more != 0 {
+		r.AtWork(more)
+	}
 }
 
 // safeItem runs f for one item. A panic in a goroutine would stop the whole

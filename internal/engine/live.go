@@ -31,7 +31,8 @@ type liveRun struct {
 // that it never looks done between two steps. What runs a graph (runScope)
 // begins with the turn of who called it, and gives it up only while it waits for
 // a step to end. A step gets its turn before it starts, and the scope takes that
-// turn with the result. A step that waits gives its turn up, and whoever ends the
+// turn with the result. A step that does several items side by side has a turn for
+// each (see nodes.PerItem). A step that waits gives its turn up, and whoever ends the
 // wait gives it back, not the step when it notices (see takeWait).
 type tree struct {
 	root  string // the run that started it all
