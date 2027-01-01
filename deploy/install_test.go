@@ -116,6 +116,56 @@ func TestInstallerChecksWhoSigned(t *testing.T) {
 	}
 }
 
+// Before the first signed release the installer says that there is none, and
+// where they will be. Any other trouble keeps its own words.
+func TestInstallerWithNoRelease(t *testing.T) {
+	if runtime.GOOS != "linux" || os.Getuid() == 0 {
+		t.Skip("installs in a home folder, on Linux")
+	}
+	const none, failed = "there is no signed release of capiflow yet", "could not download"
+	for _, c := range []struct {
+		name, want, not string
+		there           []string // what the site has
+		args            []string
+	}{
+		{"none yet", none, "404", []string{"/releases"}, nil},
+		{"a version that is not there", failed, none, []string{"/releases"}, []string{"--version", "v9.9.9"}},
+		{"no such repository", failed, none, nil, nil},
+		{"a release without this file", failed, none, []string{"/releases", "/releases/latest/download/SHA256SUMS"}, nil},
+	} {
+		t.Run(c.name, func(t *testing.T) {
+			srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+				for _, path := range c.there {
+					if r.URL.Path == "/capikit/capiflow"+path {
+						return
+					}
+				}
+				http.NotFound(w, r)
+			}))
+			defer srv.Close()
+			script, err := os.Open("install.sh")
+			if err != nil {
+				t.Fatal(err)
+			}
+			defer script.Close()
+			home := t.TempDir()
+			cmd := exec.Command("sh", append([]string{"-s", "--"}, c.args...)...)
+			cmd.Dir, cmd.Stdin = home, script
+			cmd.Env = append(os.Environ(), "HOME="+home, "TMPDIR="+t.TempDir(), "CAPIFLOW_DOWNLOAD_URL="+srv.URL)
+			out, err := cmd.CombinedOutput()
+			if err == nil || !strings.Contains(string(out), c.want) || strings.Contains(string(out), c.not) {
+				t.Errorf("want %q and not %q: %v\n%s", c.want, c.not, err, out)
+			}
+			if c.want == none && !strings.Contains(string(out), srv.URL+"/capikit/capiflow/releases\n") {
+				t.Errorf("it does not say where they will be:\n%s", out)
+			}
+			if _, err := os.Stat(filepath.Join(home, ".capiflow")); err == nil {
+				t.Error("it left something behind")
+			}
+		})
+	}
+}
+
 // Installing puts the binary and its link in place, a newer one takes its
 // place, and uninstalling leaves only what the person's own server keeps.
 func TestInstallUpgradeUninstall(t *testing.T) {
