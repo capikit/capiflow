@@ -1,7 +1,6 @@
 package sites
 
 import (
-	"cmp"
 	"context"
 	"crypto/ecdsa"
 	"crypto/elliptic"
@@ -38,8 +37,8 @@ type fakeCA struct {
 	srv      *httptest.Server
 	requests atomic.Int32
 	orders   atomic.Int32
-	fail     atomic.Bool  // answer new orders with an error
-	life     atomic.Int64 // how long a certificate lasts, a time.Duration; 90 days when zero
+	fail     atomic.Bool // answer new orders with an error
+	old      atomic.Bool // sign as if 80 days ago: 10 are left, so it is time to renew
 	// prove makes orders wait for a proof of this kind (http-01,
 	// tls-alpn-01), which check looks for the way a CA does.
 	prove  string
@@ -135,8 +134,12 @@ func (f *fakeCA) serve(w http.ResponseWriter, r *http.Request) {
 			http.Error(w, err.Error(), http.StatusBadRequest)
 			return
 		}
+		from := time.Now().Add(-time.Minute)
+		if f.old.Load() {
+			from = from.Add(-80 * 24 * time.Hour)
+		}
 		leaf := &x509.Certificate{SerialNumber: big.NewInt(time.Now().UnixNano()), Subject: pkix.Name{CommonName: csr.DNSNames[0]},
-			DNSNames: csr.DNSNames, NotBefore: time.Now().Add(-time.Minute), NotAfter: time.Now().Add(cmp.Or(time.Duration(f.life.Load()), 90*24*time.Hour)),
+			DNSNames: csr.DNSNames, NotBefore: from, NotAfter: from.Add(90 * 24 * time.Hour),
 			ExtKeyUsage: []x509.ExtKeyUsage{x509.ExtKeyUsageServerAuth}, KeyUsage: x509.KeyUsageDigitalSignature}
 		ld, err := x509.CreateCertificate(rand.Reader, leaf, f.caCert, csr.PublicKey, f.caKey)
 		if err != nil {
@@ -263,35 +266,39 @@ func TestCertsBackOffAfterFailure(t *testing.T) {
 	}
 }
 
+// renewals counts the runs of TestCertsRenew. certmagic remembers in the whole
+// process which names failed, so each run has a name of its own.
+var renewals atomic.Int32
+
 // Certificates are renewed on their own; a renewal that fails keeps the
-// certificate in service until it expires. certmagic goes on trying a renewal
-// that failed, one for each name in a process, so each run has a name of its own.
+// certificate in service until it expires. The test says when certmagic looks
+// for what is due and what day it is: nothing here depends on how fast the
+// computer is.
 func TestCertsRenew(t *testing.T) {
 	t.Parallel()
 	ca := newFakeCA(t, false)
-	shop := fmt.Sprintf("shop%d.example.com", ca.srv.Listener.Addr().(*net.TCPAddr).Port)
-	ca.life.Store(int64(3 * time.Second))
+	shop := fmt.Sprintf("shop%d.example.com", renewals.Add(1))
 	dir, ctx := t.TempDir(), context.Background()
-	c := certsAt(t, ca, dir, func(cfg *ACMEConfig) { cfg.renewCheck = 100 * time.Millisecond })
+	c := certsAt(t, ca, dir)
 	c.SetHosts([]string{shop})
+	ca.old.Store(true)
 	c.pass(ctx)
 	first := c.current(shop)
 	if first == nil || ca.orders.Load() != 1 {
 		t.Fatalf("the first one: %v, %d orders", first != nil, ca.orders.Load())
 	}
-	wait := func(what string, ok func() bool) {
+	// look has certmagic see what is due, as it does by itself every few
+	// minutes. It renews in the background.
+	look := func() {
 		t.Helper()
-		for end := time.Now().Add(15 * time.Second); !ok(); time.Sleep(50 * time.Millisecond) {
-			if time.Now().After(end) {
-				t.Fatal("never happened: ", what)
-			}
+		if err := c.cache.RenewManagedCertificates(ctx); err != nil {
+			t.Fatal(err)
 		}
 	}
-	ca.life.Store(int64(4 * time.Second))
-	wait("the renewal", func() bool {
-		l := c.current(shop)
-		return l != nil && l.SerialNumber.Cmp(first.SerialNumber) != 0
-	})
+	look()
+	for c.current(shop).SerialNumber.Cmp(first.SerialNumber) == 0 {
+		time.Sleep(time.Millisecond)
+	}
 	second := c.current(shop)
 	if st, _ := c.Status(shop); st.State != "issued" || !st.NotAfter.Equal(second.NotAfter) {
 		t.Fatalf("after the renewal: %+v", st)
@@ -299,26 +306,37 @@ func TestCertsRenew(t *testing.T) {
 	if got, err := c.GetCertificate(ecdsaHello(shop)); err != nil || got.Leaf.SerialNumber.Cmp(second.SerialNumber) != 0 {
 		t.Fatalf("the new one must be served: %v", err)
 	}
+
+	// It looks again until it tries: the renewal before may be still ending.
 	ca.fail.Store(true)
-	wait("the failed renewal", func() bool {
+	failed := func() bool {
 		c.mu.Lock()
 		defer c.mu.Unlock()
 		return c.status[shop].renewing != ""
-	})
+	}
+	for look(); !failed(); look() {
+		time.Sleep(time.Millisecond)
+	}
+	if st, _ := c.Status(shop); st.State != "issued" || !st.NotAfter.Equal(second.NotAfter) {
+		t.Fatalf("still valid: %+v", st)
+	}
 	if _, err := c.GetCertificate(ecdsaHello(shop)); err != nil {
 		t.Fatalf("still valid, so still served: %v", err)
 	}
-	wait("the expiry", func() bool { return time.Now().After(second.NotAfter) })
+	later := func() time.Time { return second.NotAfter.Add(time.Hour) }
+	c.now = later
 	if st, _ := c.Status(shop); st.State != "error" || !strings.Contains(st.Error, "expired") || !strings.Contains(st.Error, "refuses") {
 		t.Fatalf("after it expired: %+v", st)
 	}
+
 	// A server that was off for long renews what expired meanwhile.
 	ca.fail.Store(false)
-	ca.life.Store(0)
+	ca.old.Store(false)
 	late := certsAt(t, ca, dir)
+	late.now = later
 	late.SetHosts([]string{shop})
 	late.pass(ctx)
-	if st, _ := late.Status(shop); st.State != "issued" || time.Until(*st.NotAfter) < time.Hour {
+	if st, _ := late.Status(shop); st.State != "issued" || !st.NotAfter.After(later()) {
 		t.Fatalf("expired while off: %+v", st)
 	}
 }
