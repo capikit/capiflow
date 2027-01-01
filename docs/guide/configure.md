@@ -85,7 +85,7 @@ The rows of your [tables](tables.md) stay in files on the server in any case.
 | Setting | Default | What it limits |
 |---|---|---|
 | `workers` | `8` | How many runs go on at the same time. The others wait their turn |
-| `exec.timeout` | `30m` | How long one run may take |
+| `exec.timeout` | `30m` | How long one run may work. The time when all of it waits, for a person or for a date, does not count |
 | `exec.retention_days` | `30` | Days the history of runs is kept |
 | `exec.drain_timeout` | `10m` | How long a restart waits for what is running |
 | `roles.worker_memory_mb` | `1024` | Memory, in MB, for the steps that only work on data. What asks for more fails, and the server goes on |
