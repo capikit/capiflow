@@ -7,28 +7,27 @@ import (
 	"log/slog"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/mailbox"
 	"github.com/capikit/capiflow/internal/nodes"
-	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/store"
 )
 
 // A trigger that cannot look for news starts no run: the workflow says so
 // after a while, without the connection's values, until a check works.
 func TestFailingChecksAreSaid(t *testing.T) {
-	oldPause, oldMail := pollPause, native.ReadMail
-	pollPause = 0
-	defer func() { pollPause, native.ReadMail = oldPause, oldMail }()
 	var mu sync.Mutex // the mailbox is also looked at when loaded
 	var broken error
+	var looked atomic.Bool
 	set := func(err error) { mu.Lock(); broken = err; mu.Unlock() }
-	native.ReadMail = func(context.Context, mailbox.Account, mailbox.Query) (mailbox.Result, error) {
+	readMail := func(context.Context, mailbox.Account, mailbox.Query) (mailbox.Result, error) {
 		mu.Lock()
 		defer mu.Unlock()
+		looked.Store(true)
 		return mailbox.Result{Validity: 1, LastUID: 1}, broken
 	}
 	trig := &newsTrigger{}
@@ -49,6 +48,7 @@ func TestFailingChecksAreSaid(t *testing.T) {
 			set(nil)
 			aw.Version.Graph.Nodes = []domain.Node{c.node}
 			s := New(&memStore{active: []store.ActiveWorkflow{aw}}, &queued{}, slog.New(slog.NewTextHandler(io.Discard, nil)))
+			s.pause, s.readMail = 0, readMail
 			s.Secrets = func(context.Context, string, string) (map[string]any, error) {
 				return map[string]any{"token": "made-up-token"}, nil
 			}
@@ -62,7 +62,12 @@ func TestFailingChecksAreSaid(t *testing.T) {
 				t.Fatal(err)
 			}
 			s.cron.Stop()
-			time.Sleep(20 * time.Millisecond) // the mailbox is looked at once when loaded
+			if c.name == "mailbox" { // it is looked at once when loaded
+				looking := func() bool { _, busy := s.polls.Load("wf/m"); return busy }
+				for !looked.Load() || looking() {
+					time.Sleep(time.Millisecond)
+				}
+			}
 			down := errors.New("https://api.example.com/made-up-token/news: " + strings.Repeat("no answer ", 60))
 			set(down)
 			trig.err = down

@@ -69,14 +69,12 @@ func (n *newsTrigger) Poll(_ context.Context, _, _, state map[string]any) ([]nod
 // The first check with a connection only notes where the news are; after it
 // each event starts one run, and what the trigger remembers is saved first.
 func TestModuleTriggerAsksForNews(t *testing.T) {
-	old := pollPause
-	pollPause = 0
-	defer func() { pollPause = old }()
 	aw := store.ActiveWorkflow{Workflow: domain.Workflow{ID: "wf", WorkspaceID: "ws"}, Version: domain.WorkflowVersion{ID: "v1"}}
 	n := domain.Node{ID: "t", Type: "trigger.telegram", Credential: "c1"}
 	aw.Version.Graph.Nodes = []domain.Node{n}
 	st, q, trig := &memStore{active: []store.ActiveWorkflow{aw}}, &queued{}, &newsTrigger{}
 	s := New(st, q, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s.pause = 0
 	secrets := error(nil)
 	s.Secrets = func(context.Context, string, string) (map[string]any, error) {
 		return map[string]any{"token": "T"}, secrets
@@ -134,6 +132,7 @@ func TestModuleTriggerAsksForNews(t *testing.T) {
 	if err := s.Reload(t.Context()); err != nil {
 		t.Fatal(err)
 	}
+	defer s.cron.Stop()
 	if got := s.HooksInUse([]string{"trigger.telegram"}); got != 1 {
 		t.Errorf("in use: %d", got)
 	}

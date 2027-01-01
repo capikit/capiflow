@@ -1,7 +1,6 @@
 package native
 
 import (
-	"context"
 	"errors"
 	"strconv"
 
@@ -110,9 +109,4 @@ func emailTrigger() nodes.Node {
 		c.Log("test run: the newest message of the folder")
 		return nodes.Main(mailItems(res.Messages)), nil
 	})
-}
-
-// ReadMail is mailbox.Read for the scheduler's check (replaced in tests).
-var ReadMail = func(ctx context.Context, a mailbox.Account, q mailbox.Query) (mailbox.Result, error) {
-	return mailbox.Read(ctx, a, q)
 }

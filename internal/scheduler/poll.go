@@ -112,7 +112,7 @@ func (s *Scheduler) pollFeed(aw store.ActiveWorkflow, n domain.Node) {
 }
 
 // pollPause is how long a trigger that failed waits before the next check.
-var pollPause = 10 * time.Second
+const pollPause = 10 * time.Second
 
 // pollModule asks a module trigger's service for news and starts one run for
 // each event. What the trigger remembers (the last message read) is kept in
@@ -135,7 +135,7 @@ func (s *Scheduler) pollModule(aw store.ActiveWorkflow, n domain.Node) {
 	fail := func(what string, err error) {
 		s.checked(aw.Workflow.ID, n.ID, err, cred)
 		s.log.Warn("trigger: "+what, "type", n.Type, "workflow", aw.Workflow.ID, "node", n.Name, "error", err)
-		time.Sleep(pollPause) // not every tick while it fails
+		time.Sleep(s.pause) // not every tick while it fails
 	}
 	var err error
 	if n.Credential != "" {
@@ -225,7 +225,7 @@ func (s *Scheduler) pollEmail(aw store.ActiveWorkflow, n domain.Node) {
 	}
 	known := state != nil && state["credential"] == n.Credential && state["folder"] == folder
 	if !known {
-		res, err := native.ReadMail(ctx, acc, mailbox.Query{Folder: folder, AfterUID: ^uint32(0) - 1})
+		res, err := s.readMail(ctx, acc, mailbox.Query{Folder: folder, AfterUID: ^uint32(0) - 1})
 		if err != nil {
 			warn("first check", err)
 			return
@@ -235,7 +235,7 @@ func (s *Scheduler) pollEmail(aw store.ActiveWorkflow, n domain.Node) {
 		return
 	}
 	last := uint32(numParam(state, "last", 0))
-	res, err := native.ReadMail(ctx, acc, mailbox.Query{Folder: folder, AfterUID: last, Limit: int(numParam(n.Params, "maxPerCheck", 20))})
+	res, err := s.readMail(ctx, acc, mailbox.Query{Folder: folder, AfterUID: last, Limit: int(numParam(n.Params, "maxPerCheck", 20))})
 	if err != nil {
 		warn("check", err)
 		return
