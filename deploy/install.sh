@@ -29,7 +29,7 @@ REPO="${CAPIFLOW_REPO:-capikit/capiflow}"
 DOWNLOAD_URL="${CAPIFLOW_DOWNLOAD_URL:-https://github.com}"
 # The minisign key the releases are signed with (internal/update/release.pub). A
 # repository of your own signs with its own key.
-PUBLIC_KEY="${CAPIFLOW_PUBLIC_KEY:-RWQX4dS0hN1LnnBen2VJ0lLEZoCegZ63vuY0mEg6mIIQLVbHqrQr0wN8}"
+PUBLIC_KEY="${CAPIFLOW_PUBLIC_KEY:-RWTq4pouwluAr/XxGD9aylFuX3JR556oisB32km/Cxax5eQhDFwOqbat}"
 UNIT=/etc/systemd/system/capiflow.service
 
 BINARY="" VERSION=latest SERVER=0 UNINSTALL=0 SKIP_SIGNATURE=0 TMP="" PREFIX="" LINK=""
