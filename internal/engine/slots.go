@@ -21,6 +21,7 @@ type slots struct {
 type slotHold struct {
 	has    bool
 	asking chan struct{}
+	limit  *budget // its time, which counts while it has a slot
 }
 
 func newSlots(n int) *slots {
@@ -58,6 +59,17 @@ func (s *slots) join(id string) {
 	s.mu.Unlock()
 }
 
+// limit gives an execution its time limit.
+func (s *slots) limit(id string, b *budget) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if h := s.held[id]; h != nil {
+		if h.limit = b; !h.has {
+			b.pause()
+		}
+	}
+}
+
 // end gives back the slot of an execution that is over.
 func (s *slots) end(id string) {
 	s.rest(id)
@@ -73,16 +85,9 @@ func (s *slots) rest(id string) {
 	defer s.mu.Unlock()
 	if h := s.held[id]; h != nil && h.has {
 		h.has = false
+		h.limit.pause()
 		s.release()
 	}
-}
-
-// has reports whether the execution holds a slot, or needs none any more.
-func (s *slots) has(id string) bool {
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	h := s.held[id]
-	return h == nil || h.has
 }
 
 // work is called by a step that is counted at work (see tree), before it goes
@@ -111,6 +116,7 @@ func (s *slots) work(ctx context.Context, id string) bool {
 		s.mu.Lock()
 		if h.asking = nil; got && s.held[id] == h {
 			h.has = true
+			h.limit.resume()
 		} else if got {
 			s.release()
 		}

@@ -21,8 +21,8 @@ type Flow interface {
 	// run, a schedule, or a response already sent).
 	Respond(r HTTPResponse) bool
 	// Suspend pauses the step until the pause is answered (Resume), its
-	// timeout passes, or the run stops. While paused, the run's time limit
-	// does not count down.
+	// timeout passes, or the run stops. While all that is left of the run waits,
+	// its time limit does not count down.
 	Suspend(w WaitRequest) (WaitAnswer, error)
 	// Links are the public addresses of the run's resume and approval pages.
 	Links() RunLinks

@@ -304,14 +304,14 @@ func (e *Engine) run(parent context.Context, ex domain.Execution, kept *keeper) 
 	if ex.StartedAt != nil {
 		started = *ex.StartedAt
 	}
-	// The time limit is a budget that stops counting while a step waits
-	// (for a date, a call or a person), so a run may pause for days.
+	// The time limit is a budget that stops counting while all that is left of
+	// the run waits (for a date, a call or a person), so it may pause for days.
 	ctx, cancelCause := context.WithCancelCause(context.Background())
 	cancel := func() { cancelCause(context.Canceled) }
 	defer cancel()
 	b := newBudget(e.opts.Timeout, cancelCause)
 	defer b.stop()
-	ctx = context.WithValue(ctx, budgetKey{}, b)
+	e.slots.limit(id, b)
 	ctx = inScope(ctx, scope{kept: kept})
 	ctx, forget := e.track(ctx, id)
 	defer forget()

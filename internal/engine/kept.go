@@ -415,9 +415,6 @@ func (e *Engine) holds(ctx context.Context, s scope) bool {
 	if !e.Draining() || s.whole || !s.kept.keeps() {
 		return false
 	}
-	b, _ := ctx.Value(budgetKey{}).(*budget)
-	b.pause()
-	defer b.resume()
 	defer liveOf(ctx).hold()()
 	<-ctx.Done()
 	return true

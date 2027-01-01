@@ -28,16 +28,14 @@ import (
 // errTimedOut is the cause of a run stopped by its time limit.
 var errTimedOut = errors.New("execution timed out")
 
-type budgetKey struct{}
-
-// budget is a run's time limit. It stops counting while a step of the run
-// is paused, so waiting for a person does not use up the run's time.
+// budget is a run's time limit. It counts while the run holds a slot, which is
+// while any part of it works (see slots, that calls pause and resume in turns):
+// waiting for a person, or for a slot, does not use up the run's time.
 type budget struct {
 	mu        sync.Mutex
 	remaining time.Duration
 	since     time.Time
 	timer     *time.Timer
-	paused    int
 	done      bool
 	cancel    context.CancelCauseFunc
 }
@@ -54,10 +52,9 @@ func (b *budget) pause() {
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	if b.paused == 0 && !b.done && b.timer.Stop() {
+	if !b.done && b.timer.Stop() {
 		b.remaining -= time.Since(b.since)
 	}
-	b.paused++
 }
 
 func (b *budget) resume() {
@@ -66,8 +63,7 @@ func (b *budget) resume() {
 	}
 	b.mu.Lock()
 	defer b.mu.Unlock()
-	b.paused--
-	if b.paused == 0 && !b.done {
+	if !b.done {
 		b.since = time.Now()
 		if b.remaining < time.Second {
 			b.remaining = time.Second
@@ -259,17 +255,11 @@ func (e *Engine) takeWait(id string) *waitEntry {
 	return w
 }
 
-// takeSlot waits until the run of a step that goes on holds a slot. That time
-// does not count in its limit. It reports false when the run was stopped before.
+// takeSlot waits until the run of a step that goes on holds a slot. It reports
+// false when the run was stopped before.
 func (e *Engine) takeSlot(ctx context.Context) bool {
 	l := liveOf(ctx)
-	if l == nil || e.slots.has(l.root) {
-		return true
-	}
-	b, _ := ctx.Value(budgetKey{}).(*budget)
-	b.pause()
-	defer b.resume()
-	return e.slots.work(ctx, l.root)
+	return l == nil || e.slots.work(ctx, l.root)
 }
 
 // rest takes the step at a pause out of those at work, unless the answer came
@@ -401,8 +391,6 @@ func (c *nodeContext) Suspend(req nodes.WaitRequest) (nodes.WaitAnswer, error) {
 		defer t.Stop()
 		timeout = t.C
 	}
-	b, _ := c.ctx.Value(budgetKey{}).(*budget)
-	b.pause()
 	e.setWaiting(c.ex, c.node.ID, true)
 	e.rest(w, liveOf(c.ctx))
 	defer func() {
@@ -411,7 +399,6 @@ func (c *nodeContext) Suspend(req nodes.WaitRequest) (nodes.WaitAnswer, error) {
 		if !c.kept.leaving(c.ctx) {
 			e.setWaiting(c.ex, c.node.ID, false)
 		}
-		b.resume()
 	}()
 	if req.Kind == "time" {
 		c.Log("waiting until %s", w.Deadline.Format(time.RFC3339))
