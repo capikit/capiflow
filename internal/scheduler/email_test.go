@@ -8,7 +8,6 @@ import (
 
 	"github.com/capikit/capiflow/internal/domain"
 	"github.com/capikit/capiflow/internal/mailbox"
-	"github.com/capikit/capiflow/internal/nodes/native"
 	"github.com/capikit/capiflow/internal/store"
 )
 
@@ -20,9 +19,7 @@ func TestEmailTrigger(t *testing.T) {
 		validity uint32
 		uids     []uint32
 	}{validity: 9, uids: []uint32{1, 2}}
-	old := native.ReadMail
-	defer func() { native.ReadMail = old }()
-	native.ReadMail = func(_ context.Context, a mailbox.Account, q mailbox.Query) (mailbox.Result, error) {
+	readMail := func(_ context.Context, a mailbox.Account, q mailbox.Query) (mailbox.Result, error) {
 		if a.Host != "mail.example.test" || q.Folder != "Orders" {
 			t.Errorf("read %q on %q", q.Folder, a.Host)
 		}
@@ -37,6 +34,7 @@ func TestEmailTrigger(t *testing.T) {
 	}
 	st, q := &memStore{}, &queued{}
 	s := New(st, q, slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s.readMail = readMail
 	s.Secrets = func(context.Context, string, string) (map[string]any, error) {
 		return map[string]any{"host": "mail.example.test", "username": "u", "password": "p"}, nil
 	}

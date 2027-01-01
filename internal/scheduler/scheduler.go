@@ -14,6 +14,7 @@ import (
 	"github.com/robfig/cron/v3"
 
 	"github.com/capikit/capiflow/internal/domain"
+	"github.com/capikit/capiflow/internal/mailbox"
 	"github.com/capikit/capiflow/internal/nodes"
 	"github.com/capikit/capiflow/internal/nodes/core"
 	"github.com/capikit/capiflow/internal/store"
@@ -111,6 +112,9 @@ type Scheduler struct {
 	// checks: how those that fail are failing (store.Failing).
 	asking map[string][]string
 	checks sync.Map
+	// What the tests change: pause is pollPause, and readMail looks at a mailbox.
+	pause    time.Duration
+	readMail func(context.Context, mailbox.Account, mailbox.Query) (mailbox.Result, error)
 }
 
 // ModuleHook is an active workflow that starts from a module trigger's
@@ -128,7 +132,8 @@ type ModuleHook struct {
 
 // New creates a scheduler.
 func New(st Store, sub Submitter, log *slog.Logger) *Scheduler {
-	return &Scheduler{store: st, sub: sub, log: log, hooks: map[string]Webhook{}, forms: map[string]Form{}, mods: map[string]ModuleHook{}}
+	return &Scheduler{store: st, sub: sub, log: log, hooks: map[string]Webhook{}, forms: map[string]Form{}, mods: map[string]ModuleHook{},
+		pause: pollPause, readMail: mailbox.Read}
 }
 
 // Start loads triggers.
