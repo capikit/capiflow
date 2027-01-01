@@ -70,11 +70,9 @@ func (e *Engine) callWorkflow(ctx context.Context, parent *domain.Execution, wor
 		e.changed(child, domain.StatusRunning)
 	}
 
-	back := liveOf(ctx).aside(nil)
 	childCtx, forget := e.track(context.WithValue(calledBy(ctx, parent), depthKey{}, depth), child.ID)
 	runs, out, from, runErr := e.runGraph(childCtx, child)
 	forget()
-	back()
 	if runErr != nil && place.kept.leaving(ctx) {
 		return nil, nil, runErr // it goes on when the server is back
 	}

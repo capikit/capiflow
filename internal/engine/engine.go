@@ -422,7 +422,8 @@ func (e *Engine) runGraph(ctx context.Context, ex *domain.Execution) (runs []dom
 // bodies of loops (steps after a branch output, which the loop step runs
 // itself through Flow.RunBranch). seed gives $node the outputs of steps that
 // ran outside the scope. Only this goroutine mutates the scheduling state;
-// node goroutines report back on a channel.
+// node goroutines report back on a channel. Who is at work is always counted
+// (see tree).
 func (e *Engine) runScope(ctx context.Context, ex *domain.Execution, starts []string, inputs map[string]map[string]lot,
 	seed map[string][]domain.Item, exclude map[string]bool) ([]domain.NodeRun, lot, error) {
 	g := ex.Graph
@@ -450,8 +451,8 @@ func (e *Engine) runScope(ctx context.Context, ex *domain.Execution, starts []st
 	runCtx, cancel := context.WithCancel(ctx)
 	defer cancel()
 	results := make(chan nodeResult)
-	sem := make(chan struct{}, e.opts.NodeParallelism)
 	running := 0
+	live := liveOf(ctx)
 	var firstErr error
 	var ready []string
 	for _, s := range starts {
@@ -461,6 +462,7 @@ func (e *Engine) runScope(ctx context.Context, ex *domain.Execution, starts []st
 	}
 
 	launch := func(id string) {
+		live.turn(+1)
 		node := g.Node(id)
 		path := place.step(id)
 		in, order := gather(inputs[id], arrived[id], place.kept.at(path))
@@ -473,7 +475,7 @@ func (e *Engine) runScope(ctx context.Context, ex *domain.Execution, starts []st
 			skipped := domain.NodeRun{ExecutionID: ex.ID, NodeID: id, NodeName: node.Name, Status: domain.StatusSkipped,
 				StartedAt: now, FinishedAt: &now, Input: []domain.Item{}, Output: map[string][]domain.Item{}}
 			runs = append(runs, skipped)
-			liveOf(ctx).passed(skipped)
+			live.passed(skipped)
 			e.bus.Publish(eventbus.WorkflowTopic(ex.WorkflowID), "node.finished", map[string]any{
 				"executionId": ex.ID, "nodeId": id, "status": domain.StatusSkipped})
 			// Propagate an empty result so downstream nodes are not blocked.
@@ -491,8 +493,6 @@ func (e *Engine) runScope(ctx context.Context, ex *domain.Execution, starts []st
 		}
 		outMu.RUnlock()
 		go func() {
-			sem <- struct{}{}
-			defer func() { <-sem }()
 			if place.kept.at(path) == nil && e.holds(runCtx, place) {
 				results <- nodeResult{nodeID: id, err: runCtx.Err()}
 				return
@@ -502,7 +502,7 @@ func (e *Engine) runScope(ctx context.Context, ex *domain.Execution, starts []st
 	}
 
 	for {
-		for len(ready) > 0 && firstErr == nil {
+		for len(ready) > 0 && running < e.opts.NodeParallelism && firstErr == nil {
 			id := ready[0]
 			ready = ready[1:]
 			launch(id)
@@ -510,6 +510,7 @@ func (e *Engine) runScope(ctx context.Context, ex *domain.Execution, starts []st
 		if running == 0 {
 			break
 		}
+		live.turn(-1) // the step that ends hands its own over
 		res := <-results
 		running--
 		runs = append(runs, res.branch...)

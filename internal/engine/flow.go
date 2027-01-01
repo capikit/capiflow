@@ -100,6 +100,8 @@ type waitEntry struct {
 	// kept and path are where the run remembers the pause (kept.go).
 	kept *keeper
 	path string
+	// live is the run whose step rests at the pause (nil: it does not yet).
+	live *liveRun
 	// copied: the run waited before this server was opened paused, and goes
 	// on in the server this one is a copy of.
 	copied bool
@@ -251,7 +253,21 @@ func (e *Engine) takeWait(id string) *waitEntry {
 	e.flow.init()
 	w := e.flow.waits[id]
 	delete(e.flow.waits, id)
+	if w != nil {
+		w.live.goOn(id)
+	}
 	return w
+}
+
+// rest takes the step at a pause out of those at work, unless the answer came
+// first.
+func (e *Engine) rest(w *waitEntry, live *liveRun) {
+	e.flow.mu.Lock()
+	defer e.flow.mu.Unlock()
+	if e.flow.waits[w.ID] == w {
+		w.live = live
+		live.pause(w.Wait)
+	}
 }
 
 // ExpectResponse registers an HTTP request waiting for the run's Respond
@@ -381,11 +397,10 @@ func (c *nodeContext) Suspend(req nodes.WaitRequest) (nodes.WaitAnswer, error) {
 		root = live.root // a called workflow runs in its caller's slot
 	}
 	e.slots.pause(root)
-	back := live.aside(&w.Wait)
+	e.rest(w, live)
 	defer func() {
-		back()
-		e.slots.resume(c.ctx, root)
 		e.takeWait(w.ID)
+		e.slots.resume(c.ctx, root)
 		if !c.kept.leaving(c.ctx) {
 			e.setWaiting(c.ex, c.node.ID, false)
 		}
@@ -492,7 +507,6 @@ func (c *nodeContext) RunBranch(port string, items []domain.Item) ([]domain.Item
 		liveOf(c.ctx).passed(r.Branch...)
 		return c.gaveBack(items, r)
 	}
-	defer liveOf(c.ctx).aside(nil)()
 	runs, gave, err := c.eng.runScope(c.inside(place), c.ex, starts, inputs, c.outputs, exclude)
 	*c.branch = append(*c.branch, runs...)
 	out, from := gave.items, within(given.from, gave.from)

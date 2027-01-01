@@ -24,15 +24,20 @@ type liveRun struct {
 	next int
 }
 
-// tree is what a run and the workflows it calls share: how many steps are at
-// work (not the ones that wait, nor the ones that only run others) and the
-// ones that wait.
+// tree is what a run and the workflows it calls share: who is at work, and the
+// steps that wait.
+//
+// Whoever is at work counts once in busy, and work is always handed over, so
+// that it never looks done between two steps. What runs a graph (runScope)
+// begins with the turn of who called it, and gives it up only while it waits for
+// a step to end. A step gets its turn before it starts, and the scope takes that
+// turn with the result. A step that waits gives its turn up, and whoever ends the
+// wait gives it back, not the step when it notices (see takeWait).
 type tree struct {
 	root  string // the run that started it all
 	mu    sync.Mutex
 	busy  int
 	held  int // steps that start only when the server is back (see holds)
-	moves int // grows with every change
 	waits map[string]Wait
 }
 
@@ -42,7 +47,7 @@ func (e *Engine) track(ctx context.Context, id string) (context.Context, func())
 	if caller := liveOf(ctx); caller != nil {
 		l.tree = caller.tree
 	} else {
-		l.tree = &tree{root: id, waits: map[string]Wait{}}
+		l.tree = &tree{root: id, busy: 1, waits: map[string]Wait{}}
 	}
 	e.mu.Lock()
 	e.live[id] = l
@@ -68,14 +73,10 @@ func (l *liveRun) begin(run domain.NodeRun) func(domain.NodeRun) {
 	defer l.mu.Unlock()
 	n := l.next
 	l.next++
-	l.busy++
-	l.moves++
 	l.now[n] = run
 	return func(run domain.NodeRun) {
 		l.mu.Lock()
 		defer l.mu.Unlock()
-		l.busy--
-		l.moves++
 		delete(l.now, n)
 		l.done = append(l.done, run)
 	}
@@ -88,8 +89,17 @@ func (l *liveRun) passed(runs ...domain.NodeRun) {
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
-	l.moves++
 	l.done = append(l.done, runs...)
+}
+
+// turn adds one to those at work, or takes one out.
+func (l *liveRun) turn(by int) {
+	if l == nil {
+		return
+	}
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	l.busy += by
 }
 
 // hold counts a step that does not start while the server stops; the
@@ -101,10 +111,12 @@ func (l *liveRun) hold() func() {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	l.held++
+	l.busy--
 	return func() {
 		l.mu.Lock()
 		defer l.mu.Unlock()
 		l.held--
+		l.busy++
 	}
 }
 
@@ -116,27 +128,27 @@ func (l *liveRun) idle() bool {
 	return l.busy == 0 && len(l.waits)+l.held > 0
 }
 
-// aside takes a step out of those at work, while it waits (w says for what)
-// or while the steps it runs do the work; the returned function puts it back.
-func (l *liveRun) aside(w *Wait) func() {
+// pause takes a step out of those at work while it waits.
+func (l *liveRun) pause(w Wait) {
 	if l == nil {
-		return func() {}
+		return
 	}
 	l.mu.Lock()
 	defer l.mu.Unlock()
+	l.waits[w.ID] = w
 	l.busy--
-	l.moves++
-	if w != nil {
-		l.waits[w.ID] = *w
+}
+
+// goOn puts a step that waited back at work.
+func (l *liveRun) goOn(id string) {
+	if l == nil {
+		return
 	}
-	return func() {
-		l.mu.Lock()
-		defer l.mu.Unlock()
+	l.mu.Lock()
+	defer l.mu.Unlock()
+	if _, waits := l.waits[id]; waits {
+		delete(l.waits, id)
 		l.busy++
-		l.moves++
-		if w != nil {
-			delete(l.waits, w.ID)
-		}
 	}
 }
 
@@ -160,23 +172,21 @@ func (l *liveRun) steps(id string) []domain.NodeRun {
 }
 
 // resting returns what a run waits for when nothing else of it is at work,
-// leaving out pauses that end by themselves within soon. moves tells whether
-// anything changed since the last look: between two steps nothing is at work
-// for an instant.
-func (l *liveRun) resting(soon time.Duration) (waits []Wait, moves int) {
+// leaving out pauses that end by themselves within soon.
+func (l *liveRun) resting(soon time.Duration) (waits []Wait) {
 	l.mu.Lock()
 	defer l.mu.Unlock()
 	if l.busy > 0 {
-		return nil, l.moves
+		return nil
 	}
 	for _, w := range l.waits {
 		if w.Deadline != nil && time.Until(*w.Deadline) < soon {
-			return nil, l.moves
+			return nil
 		}
 		waits = append(waits, w)
 	}
 	sort.Slice(waits, func(i, j int) bool { return waits[i].CreatedAt.Before(waits[j].CreatedAt) })
-	return waits, l.moves
+	return waits
 }
 
 func (e *Engine) liveRun(id string) *liveRun {
@@ -216,7 +226,6 @@ func (e *Engine) WaitOrPause(ctx context.Context, workspaceID, id string, soon t
 	e.mu.Unlock()
 	tick := time.NewTicker(lookEvery)
 	defer tick.Stop()
-	seen := -1
 	for {
 		select {
 		case <-ended:
@@ -235,15 +244,14 @@ func (e *Engine) WaitOrPause(ctx context.Context, workspaceID, id string, soon t
 			}
 			continue
 		}
-		waits, moves := l.resting(soon)
-		if held := e.Draining() && l.idle(); moves == seen && (held || len(waits) > 0) {
+		waits := l.resting(soon)
+		if len(waits) > 0 || e.Draining() && l.idle() {
 			ex, err := e.Execution(ctx, workspaceID, id)
 			if err == nil && len(waits) == 0 {
 				err = domain.ErrUnavailable
 			}
 			return ex, waits, err
 		}
-		seen = moves
 	}
 }
 

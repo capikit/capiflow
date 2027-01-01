@@ -27,6 +27,12 @@ func setup(t *testing.T) (*engine.Engine, *store.Store) {
 
 func setupWorkers(t *testing.T, workers int) (*engine.Engine, *store.Store) {
 	t.Helper()
+	st := openStore(t)
+	return startEngine(t, st, engine.Options{Workers: workers}), st
+}
+
+func openStore(t *testing.T) *store.Store {
+	t.Helper()
 	dir := t.TempDir()
 	st, err := store.Open("sqlite", "file:"+filepath.Join(dir, "t.db")+"?_pragma=journal_mode(WAL)")
 	if err != nil {
@@ -36,15 +42,19 @@ func setupWorkers(t *testing.T, workers int) (*engine.Engine, *store.Store) {
 	if _, err := st.Migrate(context.Background()); err != nil {
 		t.Fatal(err)
 	}
-	vault := crypto.TestVault()
+	return st
+}
+
+func startEngine(t *testing.T, st engine.Store, opts engine.Options) *engine.Engine {
+	t.Helper()
 	reg := nodes.NewRegistry()
 	reg.Register(core.All()...)
-	eng := engine.New(reg, script.New(time.Second), st, eventbus.New(), vault, nil, engine.Options{Workers: workers},
+	eng := engine.New(reg, script.New(time.Second), st, eventbus.New(), crypto.TestVault(), nil, opts,
 		slog.New(slog.NewTextHandler(io.Discard, nil)))
 	ctx, cancel := context.WithCancel(context.Background())
 	t.Cleanup(func() { cancel(); eng.Stop() })
 	eng.Start(ctx)
-	return eng, st
+	return eng
 }
 
 func TestBranchingWorkflow(t *testing.T) {
