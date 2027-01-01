@@ -120,6 +120,7 @@ repository, tests and releases. Read it once. Here is what is particular to capi
 | `internal/ui/web` | the panel; its browser tests are in `e2e/` |
 | `docs/guide` | the pages for people; they are inside the program (`docs/guide.go`) |
 | `scenarios/`, `brand/` | requests that measure the assistant; the pictures of the mascot |
+| `tools/release`, `tools/modules` | makes the key and signs what is published, over `signing` of [release](https://github.com/capikit/release); packs the official modules |
 | `scripts/`, `.github/` | what the Makefile and CI run |
 
 ## Read next

@@ -2,7 +2,7 @@ WEB     := internal/ui/web
 VERSION ?= $(shell git describe --tags --always --dirty 2>/dev/null || echo dev)
 LDFLAGS := -s -w -X github.com/capikit/capiflow/internal/app.Version=$(VERSION)
 
-.PHONY: build web backend release sign-release modules sign-modules dev dev-web test cover race e2e check
+.PHONY: build web backend release new-key sign-release modules sign-modules dev dev-web test cover race e2e check
 
 build: web backend ## the panel, then the single binary in dist/capiflow
 
@@ -29,17 +29,27 @@ release:
 		(cd dist/release && sha256sum $$name >> SHA256SUMS); \
 	done
 
-# Signs a published release after building the same files here (only who has the release key).
+# Makes the key that signs the releases, only once.
+new-key:
+	@go run ./tools/release new-key
+
+# Signs a published release after building the same files here (only who has the
+# release key): make sign-release VERSION=v1.2.3. The version is said by who
+# signs, and is never the one that git describes.
 sign-release:
-	scripts/sign-release.sh $(VERSION)
+ifeq ($(origin VERSION),file)
+	@echo 'Say which version to sign: make sign-release VERSION=v1.2.3' >&2; exit 1
+else
+	@go run ./tools/release sign '$(VERSION)'
+endif
 
 # After changing an official module and its version: records the new version.
 modules:
-	go run ./scripts/modules note
+	go run ./tools/modules note
 
 # Signs and publishes the official modules of main (only who has the release key).
 sign-modules:
-	scripts/sign-modules.sh
+	@go run ./tools/release modules
 
 dev: ## the server on :7272 (`make dev-web` in another terminal reloads the panel as it changes, on :5173)
 	@test -n "$$CAPIFLOW_MASTER_KEY$$CAPIFLOW_MASTER_KEY_FILE" || { echo "Set CAPIFLOW_MASTER_KEY first (generate one with: go run . local keygen)"; exit 1; }

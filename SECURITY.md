@@ -19,7 +19,7 @@ Releases are signed with a key kept outside GitHub. A server checks the signatur
 To check a download by hand, use [minisign](https://jedisct1.github.io/minisign/) in the folder with the release's files:
 
 ```sh
-minisign -Vm SHA256SUMS -P RWQX4dS0hN1LnnBen2VJ0lLEZoCegZ63vuY0mEg6mIIQLVbHqrQr0wN8
+minisign -Vm SHA256SUMS -P RWTq4pouwluAr/XxGD9aylFuX3JR556oisB32km/Cxax5eQhDFwOqbat
 sha256sum --check --ignore-missing SHA256SUMS
 ```
 

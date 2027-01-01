@@ -14,7 +14,7 @@ import (
 )
 
 // The key that signs the releases. Its owner keeps the private half outside
-// GitHub (scripts/release-sign).
+// GitHub (tools/release).
 //
 //go:embed release.pub
 var key string
