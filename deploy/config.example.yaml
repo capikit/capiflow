@@ -145,9 +145,9 @@ roles:
   # the most memory the process of roles.worker may take, in MB (0: no limit); past it that process ends and is started again, and the steps it was running fail. Linux only
   worker_memory_mb: 1024
 
-# Outbound connections that workflows, the assistant, providers and connections make (HTTP steps, feeds, models, mail, SSH, databases, Docker hosts, a capibox). Loopback, link-local (cloud metadata) and multicast addresses are refused unless listed in allow, private ranges unless allow_private is on; see docs/guide/configure.md
+# Outbound connections that workflows, the assistant, providers and connections make (HTTP steps, feeds, models, mail, SSH, databases, Docker hosts, a capibox). Loopback, link-local, cloud metadata and multicast addresses are refused unless listed in allow, private ranges unless allow_private is on; see docs/guide/configure.md
 outbound:
-  # let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN
+  # let outbound connections reach private ranges (10/8, 172.16/12, 192.168/16, fc00::/7, 100.64/10): servers on the LAN, never the metadata of a cloud
   allow_private: false
   # CIDR ranges, addresses or host names always allowed, even loopback, e.g. [127.0.0.1/32] for a model server on this machine or [192.168.1.20] for a LAN Jenkins
   allow: []

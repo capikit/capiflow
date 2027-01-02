@@ -10,7 +10,7 @@ require (
 	github.com/capikit/assistant v0.2.0
 	github.com/capikit/auth v0.1.0
 	github.com/capikit/containers v0.1.1
-	github.com/capikit/netguard v0.1.0
+	github.com/capikit/netguard v0.1.1-0.20270102132208-375c3bb4d650
 	github.com/capikit/release v0.2.1
 	github.com/capikit/vault v0.1.0
 	github.com/capikit/wallcron v0.1.0
